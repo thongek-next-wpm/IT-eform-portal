@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>จัดการฐานข้อมูล IMH-IT</title>
+    <link rel="stylesheet" href="/db/styles.css?v=20261124d" />
+  </head>
+  <body>
+    <!-- Login Screen -->
+    <div id="auth-screen" class="auth-screen">
+      <div class="auth-card">
+        <div class="auth-head">
+          <div class="auth-logo" aria-hidden="true">
+            <svg
+              class="ico ico-xl"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h2>เข้าสู่ระบบหลังบ้าน IMH-IT</h2>
+        </div>
+        <form id="login-form" class="auth-body">
+          <div id="login-error" class="error-box hidden"></div>
+          <div class="auth-field">
+            <label for="login-identifier">ชื่อผู้ใช้ หรือ รหัสพนักงาน</label>
+            <div class="input-ico-wrap">
+              <svg
+                class="ico input-ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input
+                id="login-identifier"
+                type="text"
+                class="auth-input"
+                placeholder="กรอกชื่อผู้ใช้ หรือ รหัสพนักงาน"
+                autocomplete="username"
+                required
+              />
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="login-password">รหัสผ่าน</label>
+            <div class="input-ico-wrap">
+              <svg
+                class="ico input-ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+              <input
+                id="login-password"
+                type="password"
+                class="auth-input has-eye"
+                placeholder="กรอกรหัสผ่าน"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                id="login-eye-btn"
+                type="button"
+                class="pw-eye-btn"
+                title="แสดง/ซ่อนรหัสผ่าน"
+              ></button>
+            </div>
+          </div>
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="btn btn-primary auth-submit"
+          >
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>เข้าสู่ระบบ</span>
+          </button>
+          <div class="auth-note">
+            เฉพาะเจ้าหน้าที่ IT และผู้ดูแลระบบที่มีสิทธิ์ใช้งานเท่านั้น
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Workspace Shell -->
+    <div id="app-shell" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg
+              class="ico ico-lg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+              <path d="M3 12a9 3 0 0 0 18 0"></path>
+            </svg>
+          </div>
+          <h1>จัดการฐานข้อมูล IMH-IT</h1>
+        </div>
+        <div class="actions">
+          <div id="user-badge" class="user-profile hidden">
+            <div class="user-avatar-wrap">
+              <div id="current-user-avatar" class="user-avatar">U</div>
+              <span class="user-online-dot"></span>
+            </div>
+            <div class="user-profile-info">
+              <div id="current-user-name" class="user-fullname"></div>
+              <div id="current-user-dept" class="user-dept"></div>
+            </div>
+          </div>
+          <div class="notif-wrap">
+            <button
+              id="notif-btn"
+              type="button"
+              class="btn btn-secondary notif-btn"
+              title="การแจ้งเตือนหลังบ้าน"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+              </svg>
+              <span>แจ้งเตือน</span>
+              <span id="notif-badge" class="notif-badge hidden">0</span>
+            </button>
+            <div
+              id="notif-panel"
+              class="notif-panel hidden"
+              role="dialog"
+              aria-label="รายการแจ้งเตือนหลังบ้าน"
+            >
+              <div class="notif-header">
+                <div class="notif-header-title">
+                  <span>การแจ้งเตือนระบบหลังบ้าน</span>
+                  <span id="notif-count-meta" class="notif-count-meta"
+                    >0 รายการ</span
+                  >
+                </div>
+                <button
+                  id="notif-mark-all-btn"
+                  type="button"
+                  class="notif-mark-btn"
+                >
+                  อ่านแล้วทั้งหมด
+                </button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+          <button
+            id="open-settings-btn"
+            type="button"
+            class="btn btn-secondary"
+          >
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+              ></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>ตั้งค่า</span>
+          </button>
+          <button id="logout-btn" type="button" class="btn btn-danger">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <button id="home-nav-btn" type="button" class="home-nav-btn active">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span>หน้าแรก &amp; แดชบอร์ด</span>
+          </button>
+          <div class="sidebar-head">
+            <div class="sidebar-head-title">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span>หมวดหมู่ข้อมูล</span>
+            </div>
+            <button
+              id="toggle-all-groups-btn"
+              type="button"
+              class="sidebar-toggle-btn"
+            >
+              ย่อทั้งหมด
+            </button>
+          </div>
+          <div id="table-list" class="table-list"></div>
+        </aside>
+
+        <main class="content">
+          <div id="status-banner" class="status-banner hidden"></div>
+          <div id="error-box" class="error-box hidden"></div>
+
+          <!-- Home Dashboard Landing Panel -->
+          <section id="home-panel" class="home-panel">
+            <div class="home-banner">
+              <div class="home-banner-text">
+                <h2>หน้าหลักระบบหลังบ้านฝ่ายสารสนเทศ (IT Backoffice)</h2>
+                <p>
+                  ศูนย์รวมดำเนินการคำขอ IMH-IT-001..008, บันทึกงานประจำ IT
+                  (F-COM), ติดตามตรวจ Audit และจัดการฐานข้อมูล
+                </p>
+              </div>
+              <div class="home-banner-actions">
+                <a
+                  id="open-frontend-link"
+                  href="http://localhost:5173"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-light"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                    ></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                  <span>เปิดหน้ายื่นคำขอ (หน้าบ้าน)</span>
+                </a>
+                <button
+                  id="home-refresh-btn"
+                  type="button"
+                  class="btn btn-primary"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                  <span>อัปเดตภาพรวม</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="home-kpi-grid" class="kpi-grid"></div>
+
+            <div class="home-section">
+              <div class="home-section-head">
+                <h3>ทางลัดงานฝ่าย IT และจัดการระบบ</h3>
+                <span class="home-section-hint"
+                  >คลิกเพื่อเข้าสู่หน้าจัดการข้อมูลทันที</span
+                >
+              </div>
+              <div id="home-quick-grid" class="quick-grid"></div>
+            </div>
+
+            <div class="home-section">
+              <div class="home-section-head">
+                <div>
+                  <h3>
+                    แชทสอบถาม / แจ้งปัญหา IT ล่าสุด (ตอบแชทจากหลังบ้านได้ทันที)
+                  </h3>
+                  <span class="home-section-hint"
+                    >คลิก "ตอบแชท"
+                    เพื่อเปิดห้องแชทคุยโต้ตอบกับผู้แจ้งและอัปเดตสถานะ</span
+                  >
+                </div>
+                <button
+                  id="home-open-inbox-btn"
+                  type="button"
+                  class="btn btn-light btn-sm"
+                >
+                  ดูกล่องข้อความทั้งหมด →
+                </button>
+              </div>
+              <div id="home-messages-list" class="home-msg-grid"></div>
+            </div>
+
+            <div class="home-section">
+              <div class="home-section-head">
+                <div>
+                  <h3>รายการคำขอล่าสุดในระบบ (ติดตามและกรอกส่วน IT)</h3>
+                  <span class="home-section-hint"
+                    >คลิก "กรอกฟอร์ม IT" เพื่อบันทึกรายละเอียด หรือ
+                    "จัดการสถานะ" เพื่ออัปเดตใบคำขอ</span
+                  >
+                </div>
+                <div class="search-wrap">
+                  <svg
+                    class="ico search-ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                  <input
+                    id="home-search-input"
+                    type="search"
+                    placeholder="ค้นหารหัสคำขอ, ผู้แจ้ง, แผนก..."
+                    class="search"
+                  />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="home-requests-table">
+                  <thead>
+                    <tr>
+                      <th>รหัสคำขอ</th>
+                      <th>แบบฟอร์ม</th>
+                      <th>หัวข้อคำขอ</th>
+                      <th>ผู้ขอใช้งาน</th>
+                      <th>แผนก</th>
+                      <th>สถานะ</th>
+                      <th>ดำเนินการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="home-requests-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <div id="table-workspace" class="hidden">
+            <div class="panel-header">
+              <div class="title-group">
+                <span
+                  id="active-table-icon"
+                  class="table-icon tone-blue"
+                  aria-hidden="true"
+                ></span>
+                <h2 id="active-table-title">เลือกตารางทางซ้าย</h2>
+                <span id="active-table-count" class="count-pill hidden"></span>
+                <span id="readonly-pill" class="readonly-pill hidden">
+                  <svg
+                    class="ico ico-sm"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect
+                      x="3"
+                      y="11"
+                      width="18"
+                      height="11"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>ดูประวัติอย่างเดียว</span>
+                </span>
+              </div>
+              <div class="toolbar">
+                <div class="search-wrap">
+                  <svg
+                    class="ico search-ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                  <input
+                    id="search-input"
+                    type="search"
+                    placeholder="ค้นหาในหน้านี้..."
+                    class="search"
+                  />
+                </div>
+                <div class="tabs">
+                  <button id="tab-data" type="button" class="tab active">
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                      <path d="M3 9h18"></path>
+                      <path d="M3 15h18"></path>
+                      <path d="M9 3v18"></path>
+                    </svg>
+                    <span>ดูข้อมูล</span>
+                  </button>
+                  <button id="tab-schema" type="button" class="tab">
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>คำอธิบายช่อง</span>
+                  </button>
+                </div>
+                <div id="audit-export-group" class="export-group hidden">
+                  <button
+                    id="export-csv-btn"
+                    type="button"
+                    class="btn btn-primary"
+                    title="ดาวน์โหลดไฟล์ CSV (UTF-8 รองรับภาษาไทย)"
+                  >
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                      ></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>ดาวน์โหลด CSV</span>
+                  </button>
+                  <button
+                    id="export-excel-btn"
+                    type="button"
+                    class="btn btn-success"
+                    title="ดาวน์โหลดไฟล์ Excel (.xls รองรับภาษาไทย)"
+                  >
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      ></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="12" y1="18" x2="12" y2="12"></line>
+                      <polyline points="9 15 12 18 15 15"></polyline>
+                    </svg>
+                    <span>ดาวน์โหลด Excel</span>
+                  </button>
+                </div>
+                <button
+                  id="print-table-btn"
+                  type="button"
+                  class="btn btn-secondary hidden"
+                  title="พิมพ์รายงานเอกสาร Audit / บันทึกงานประจำ IT"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path
+                      d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                    ></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                  <span>พิมพ์รายงาน</span>
+                </button>
+                <button
+                  id="open-import-btn"
+                  type="button"
+                  class="btn btn-primary hidden"
+                  title="นำเข้าข้อมูลจากไฟล์ CSV หรือ Excel"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>นำเข้าไฟล์</span>
+                </button>
+                <button id="add-row-btn" type="button" class="btn btn-success">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                  <span>เพิ่มข้อมูลใหม่</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="employee-filter-bar" class="filter-bar hidden">
+              <span class="filter-label">แสดงสถานะพนักงาน:</span>
+              <div id="employee-filter-pills" class="filter-pills"></div>
+            </div>
+
+            <div id="data-panel" class="table-wrap">
+              <table id="data-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div id="schema-panel" class="table-wrap hidden">
+              <table id="schema-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อช่อง</th>
+                    <th>ชนิดข้อมูล</th>
+                    <th>รหัสหลัก</th>
+                    <th>รันเลขอัตโนมัติ</th>
+                    <th>บังคับกรอก</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="pager">
+              <span id="pager-info" class="meta"></span>
+              <div class="pager-btns">
+                <button
+                  id="prev-btn"
+                  type="button"
+                  class="btn btn-secondary"
+                  disabled
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                  <span>ก่อนหน้า</span>
+                </button>
+                <button
+                  id="next-btn"
+                  type="button"
+                  class="btn btn-secondary"
+                  disabled
+                >
+                  <span>ถัดไป</span>
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Add / Edit Row Modal -->
+      <div
+        id="row-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="modal row-modal-dialog">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span
+                id="modal-icon"
+                class="table-icon tone-blue"
+                aria-hidden="true"
+              ></span>
+              <h3 id="modal-title">เพิ่มข้อมูลใหม่</h3>
+            </div>
+            <button
+              id="modal-close-btn"
+              type="button"
+              class="icon-btn"
+              title="ปิด"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <form id="row-form" class="modal-body">
+            <div id="modal-error" class="error-box hidden"></div>
+            <div id="modal-fields" class="form-grid"></div>
+            <div class="modal-footer row-modal-footer">
+              <div id="modal-doc-actions" class="row-modal-doc-actions hidden">
+                <button
+                  id="modal-doc-fullview-btn"
+                  type="button"
+                  class="btn btn-light"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    ></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span id="modal-doc-fullview-label">ดูฟอร์มตัวเต็ม</span>
+                </button>
+                <button
+                  id="modal-doc-print-btn"
+                  type="button"
+                  class="btn btn-secondary"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path
+                      d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                    ></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                  <span>พิมพ์ A4 / PDF</span>
+                </button>
+              </div>
+              <div class="row-modal-main-actions">
+                <button
+                  id="modal-cancel-btn"
+                  type="button"
+                  class="btn btn-light"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  id="modal-submit-btn"
+                  type="submit"
+                  class="btn btn-primary"
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>บันทึกข้อมูล</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation Modal -->
+      <div
+        id="delete-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="modal modal-sm">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="table-icon tone-red" aria-hidden="true">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
+                  ></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+              <h3>ยืนยันการลบข้อมูล</h3>
+            </div>
+            <button
+              id="delete-close-btn"
+              type="button"
+              class="icon-btn"
+              title="ปิด"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p id="delete-message" class="delete-msg"></p>
+            <div id="delete-error" class="error-box hidden"></div>
+            <div id="delete-emp-actions" class="delete-emp-actions hidden">
+              <button
+                id="delete-resign-btn"
+                type="button"
+                class="btn btn-success btn-sm"
+              >
+                ตั้งสถานะเป็น "ลาออกแล้ว" (แนะนำ)
+              </button>
+              <button
+                id="delete-force-btn"
+                type="button"
+                class="btn btn-danger btn-sm"
+              >
+                ลบถาวรพร้อมคำขอของพนักงานนี้
+              </button>
+            </div>
+            <div class="modal-footer">
+              <button
+                id="delete-cancel-btn"
+                type="button"
+                class="btn btn-light"
+              >
+                ยกเลิก
+              </button>
+              <button
+                id="delete-confirm-btn"
+                type="button"
+                class="btn btn-danger"
+              >
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 6h18"></path>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                </svg>
+                <span>ยืนยันลบ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Settings Modal -->
+      <div
+        id="settings-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="modal modal-sm">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="table-icon tone-blue" aria-hidden="true">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                  ></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+              <h3>ตั้งค่าระบบหลังบ้าน</h3>
+            </div>
+            <button
+              id="settings-close-btn"
+              type="button"
+              class="icon-btn"
+              title="ปิด"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="settings-stack">
+              <div class="field-card">
+                <div class="field-label">
+                  <span>สถานะฐานข้อมูลและระบบ</span>
+                </div>
+                <div class="settings-row">
+                  <span id="db-meta" class="status-pill">
+                    <span class="status-dot"></span>
+                    <span id="db-meta-text">กำลังเชื่อมต่อ...</span>
+                  </span>
+                  <button
+                    id="settings-check-health-btn"
+                    type="button"
+                    class="btn btn-light btn-sm"
+                  >
+                    <svg
+                      class="ico ico-sm"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                    <span>เช็กสถานะระบบ</span>
+                  </button>
+                </div>
+                <div
+                  id="settings-health-result"
+                  class="hidden"
+                  style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:12px;line-height:1.6;color:#334155;"
+                ></div>
+              </div>
+
+              <div id="settings-backup-card" class="field-card">
+                <div class="field-label">
+                  <span>สำรองฐานข้อมูล (Backup)</span>
+                </div>
+                <div class="settings-row">
+                  <span class="settings-hint"
+                    >ดาวน์โหลดไฟล์สำรองฐานข้อมูลทั้งหมดเก็บไว้ที่เครื่อง</span
+                  >
+                  <button
+                    id="settings-backup-btn"
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                  >
+                    <svg
+                      class="ico ico-sm"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>สำรองข้อมูลทันที</span>
+                  </button>
+                </div>
+                <div
+                  id="settings-backup-result"
+                  class="hidden"
+                  style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:12px;line-height:1.6;color:#334155;"
+                ></div>
+              </div>
+
+              <div class="field-card">
+                <div class="field-label"><span>บัญชีผู้ใช้งาน</span></div>
+                <div class="settings-row">
+                  <span class="settings-hint"
+                    >จัดการรหัสผ่านของบัญชีที่กำลังเข้าใช้งาน</span
+                  >
+                  <button
+                    id="open-pw-modal-btn"
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    <svg
+                      class="ico ico-sm"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                      <path d="m21 2-9.6 9.6"></path>
+                      <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+                    </svg>
+                    <span>เปลี่ยนรหัสผ่าน</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                id="settings-done-btn"
+                type="button"
+                class="btn btn-light"
+              >
+                ปิดหน้าต่าง
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk File Import Modal (Employees & Departments) -->
+      <div
+        id="import-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="table-icon tone-teal" aria-hidden="true">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </span>
+              <h3 id="import-modal-title">นำเข้าข้อมูลจากไฟล์</h3>
+            </div>
+            <button
+              id="import-close-btn"
+              type="button"
+              class="icon-btn"
+              title="ปิด"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <form id="import-form" class="modal-body">
+            <div id="import-error" class="error-box hidden"></div>
+            <div class="settings-stack">
+              <div class="field-card">
+                <div class="field-label">
+                  <span>1. ไฟล์ต้นแบบ (Template)</span>
+                  <span class="tag tag-auto">รองรับภาษาไทย</span>
+                </div>
+                <div class="settings-row">
+                  <span id="import-template-hint" class="settings-hint"
+                    >ดาวน์โหลดไฟล์ตัวอย่างเพื่อกรอกข้อมูลใน Excel
+                    แล้วอัปโหลดเป็น .xlsx หรือ .csv</span
+                  >
+                  <button
+                    id="download-template-btn"
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    <svg
+                      class="ico ico-sm"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                      ></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>ดาวน์โหลดไฟล์ตัวอย่าง (.csv)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-card">
+                <div class="field-label">
+                  <span
+                    >2. เลือกไฟล์ที่ต้องการนำเข้า (.xlsx, .xls หรือ .csv)</span
+                  >
+                  <span class="tag tag-req">จำเป็น</span>
+                </div>
+                <input
+                  id="import-file-input"
+                  type="file"
+                  accept=".xlsx,.xls,.csv,.txt,.tsv"
+                  class="field-input"
+                  required
+                />
+                <span class="settings-hint"
+                  >รองรับไฟล์ Microsoft Excel (.xlsx / .xls) และ CSV ภาษาไทย
+                  (UTF-8 / Windows-874) — หากมีหลายชีตสามารถเลือกชีตได้
+                  (ถ้ารหัสซ้ำ ระบบจะอัปเดตให้เป็นปัจจุบันอัตโนมัติ)</span
+                >
+                <div
+                  id="import-sheet-row"
+                  class="settings-row hidden"
+                  style="margin-top: 8px"
+                >
+                  <label
+                    for="import-sheet-select"
+                    class="settings-hint"
+                    style="font-weight: 700; color: #0f172a"
+                    >เลือกแผ่นงาน (Sheet):</label
+                  >
+                  <select
+                    id="import-sheet-select"
+                    class="field-input"
+                    style="max-width: 260px"
+                  ></select>
+                </div>
+              </div>
+
+              <div id="import-preview-box" class="field-card hidden">
+                <div class="field-label">
+                  <span id="import-preview-summary"
+                    >ตัวอย่างข้อมูลที่อ่านได้</span
+                  >
+                </div>
+                <div class="import-preview-wrap">
+                  <table id="import-preview-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                id="import-cancel-btn"
+                type="button"
+                class="btn btn-light"
+              >
+                ยกเลิก
+              </button>
+              <button
+                id="import-submit-btn"
+                type="submit"
+                class="btn btn-success"
+                disabled
+              >
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>ยืนยันนำเข้าข้อมูล</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change My Password Modal (also enforces first-login / reset password setup) -->
+    <div
+      id="pw-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="table-icon tone-violet" aria-hidden="true">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </span>
+            <h3 id="pw-modal-title">เปลี่ยนรหัสผ่าน</h3>
+          </div>
+          <button id="pw-close-btn" type="button" class="icon-btn" title="ปิด">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <form id="pw-form" class="modal-body">
+          <div
+            id="pw-force-notice"
+            class="readonly-pill hidden"
+            style="
+              margin-bottom: 10px;
+              width: 100%;
+              border-radius: 8px;
+              padding: 8px 10px;
+              line-height: 1.45;
+            "
+          >
+            บัญชีนี้ใช้รหัสผ่านชั่วคราว (สร้างใหม่หรือถูกรีเซ็ต)
+            กรุณาตั้งรหัสผ่านใหม่ของคุณเองก่อนเข้าใช้งาน
+          </div>
+          <div id="pw-error" class="error-box hidden"></div>
+          <div class="pw-stack">
+            <div id="pw-current-field" class="field-card">
+              <div class="field-label"><span>รหัสผ่านเดิม</span></div>
+              <input
+                id="pw-current"
+                type="password"
+                class="field-input"
+                placeholder="กรอกรหัสผ่านปัจจุบัน"
+              />
+            </div>
+            <div class="field-card">
+              <div class="field-label">
+                <span>รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</span>
+              </div>
+              <input
+                id="pw-new"
+                type="password"
+                class="field-input"
+                autocomplete="new-password"
+                placeholder="กรอกรหัสผ่านใหม่"
+                required
+              />
+            </div>
+            <div class="field-card">
+              <div class="field-label"><span>ยืนยันรหัสผ่านใหม่</span></div>
+              <input
+                id="pw-confirm"
+                type="password"
+                class="field-input"
+                autocomplete="new-password"
+                placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง"
+                required
+              />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="pw-logout-btn"
+              type="button"
+              class="btn btn-danger hidden"
+            >
+              ออกจากระบบ
+            </button>
+            <button id="pw-cancel-btn" type="button" class="btn btn-light">
+              ยกเลิก
+            </button>
+            <button id="pw-submit-btn" type="submit" class="btn btn-primary">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>บันทึกรหัสผ่านใหม่</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Report Progress Status & IT Chat Modal -->
+    <div
+      id="report-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-modal-title"
+    >
+      <div class="modal report-modal-dialog">
+        <div class="modal-header report-modal-header">
+          <div class="modal-title-wrap">
+            <span
+              id="report-modal-icon"
+              class="table-icon tone-green"
+              aria-hidden="true"
+            >
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                ></path>
+              </svg>
+            </span>
+            <div class="report-title-stack">
+              <h3 id="report-modal-title">ตอบแชทและอัปเดตสถานะ IT Helpdesk</h3>
+              <div id="report-modal-subtitle" class="report-modal-subtitle">
+                โต้ตอบกับผู้แจ้งและอัปเดตสถานะงานในหน้าเดียว
+              </div>
+            </div>
+          </div>
+          <button
+            id="report-close-btn"
+            type="button"
+            class="icon-btn"
+            title="ปิดหน้าต่าง (Esc)"
+          >
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <form id="report-form" class="modal-body report-modal-body">
+          <div id="report-error" class="error-box hidden"></div>
+          <div id="report-context-box" class="report-context-box"></div>
+
+          <div id="report-chat-wrap" class="report-chat-wrap hidden">
+            <div class="report-chat-head">
+              <div class="report-chat-head-left">
+                <span class="report-live-dot" aria-hidden="true"></span>
+                <span>ประวัติการสนทนา (User ↔ IT)</span>
+              </div>
+              <span id="report-chat-count" class="report-chat-count"></span>
+            </div>
+            <div id="report-chat-thread" class="chat-thread"></div>
+          </div>
+
+          <div class="report-controls-dock">
+            <div class="report-status-section">
+              <div class="report-section-head">
+                <span id="report-status-label">สถานะปัจจุบัน</span>
+                <span class="report-section-hint">คลิกเพื่อเปลี่ยนขั้นตอน</span>
+              </div>
+              <div id="report-status-choices" class="report-choices"></div>
+            </div>
+
+            <div
+              id="report-form-assign-wrap"
+              class="report-form-assign-wrap hidden"
+            >
+              <div class="report-form-assign-head">
+                <svg
+                  class="ico ico-sm report-form-ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  ></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <label for="report-form-select" class="report-form-assign-label"
+                  >แบบฟอร์ม IMH-IT</label
+                >
+                <span
+                  id="report-form-suggest-badge"
+                  class="report-form-suggest hidden"
+                  >แนะนำ</span
+                >
+              </div>
+              <div class="report-form-assign-controls">
+                <select
+                  id="report-form-select"
+                  class="field-input report-form-select"
+                ></select>
+                <button
+                  id="report-send-form-btn"
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                >
+                  ส่งฟอร์มให้ผู้แจ้ง
+                </button>
+                <button
+                  id="report-open-form-btn"
+                  type="button"
+                  class="btn btn-light btn-sm"
+                  title="เปิดดูแบบฟอร์มบนหน้าเว็บหลัก"
+                >
+                  เปิดฟอร์ม
+                </button>
+              </div>
+            </div>
+
+            <div class="report-composer-card">
+              <div class="report-composer-top">
+                <label
+                  for="report-note-input"
+                  id="report-note-label"
+                  class="report-composer-label"
+                  >ข้อความตอบกลับผู้แจ้ง</label
+                >
+                <span id="report-note-hint" class="report-composer-hint"
+                  >Enter ส่งทันที • Shift+Enter ขึ้นบรรทัดใหม่</span
+                >
+              </div>
+              <div id="report-presets-wrap" class="report-presets-wrap">
+                <span class="report-presets-tag">ข้อความด่วน:</span>
+                <div id="report-presets" class="report-presets"></div>
+              </div>
+              <textarea
+                id="report-note-input"
+                rows="2"
+                class="field-input report-textarea"
+                placeholder="พิมพ์ข้อความตอบกลับในแชท (หรือเลือกข้อความด่วนด้านบน)..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer report-modal-footer">
+            <div class="report-actor-inline">
+              <svg
+                class="ico ico-sm report-actor-ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <label for="report-actor-input" class="report-actor-label"
+                >ผู้ดำเนินการ</label
+              >
+              <input
+                id="report-actor-input"
+                type="text"
+                class="field-input report-actor-input"
+                placeholder="ชื่อเจ้าหน้าที่ IT"
+              />
+            </div>
+            <div class="report-footer-actions">
+              <button
+                id="report-cancel-btn"
+                type="button"
+                class="btn btn-light"
+              >
+                ปิดหน้าต่าง
+              </button>
+              <button
+                id="report-submit-btn"
+                type="submit"
+                class="btn btn-success"
+              >
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span id="report-submit-label">ส่งข้อความ / บันทึกสถานะ</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="db-toast-wrap" class="db-toast-wrap" aria-live="polite"></div>
+    <script src="/db/app.js?v=20261125g" defer></script>
+  </body>
+</html>

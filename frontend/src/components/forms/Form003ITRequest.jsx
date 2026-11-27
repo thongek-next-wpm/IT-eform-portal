@@ -1,0 +1,456 @@
+import React, { useState } from 'react';
+import PrintHeader from '../common/PrintHeader';
+import SignatureBox from '../common/SignatureBox';
+import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
+import { DEPARTMENTS, isItRole, isExecutiveOrAdminRole } from '../../data/masterData';
+import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
+import { User, ClipboardList, ShieldCheck } from 'lucide-react';
+
+export default function Form003ITRequest({
+  formData = {},
+  onChange = () => {},
+  readOnly = false,
+  isDigitalSign = true,
+  currentRole = 'REQUESTER',
+  workflowApprovals = [],
+}) {
+  const [currentStep, setCurrentStep] = useState(1);
+
+  const STEPS = [
+    { id: 1, title: '1. ข้อมูลผู้ขอ', desc: 'ผู้ขอ & วัตถุประสงค์งาน', icon: User },
+    { id: 2, title: '2. ความเห็น & ผล IT', desc: 'ความเห็นหัวหน้า & การดำเนินงาน IT', icon: ClipboardList },
+    { id: 3, title: '3. อนุมัติผู้บริหาร', desc: 'Executive Sign-off & ลายเซ็น', icon: ShieldCheck },
+  ];
+  const data = {
+    requestDate: formData.requestDate || new Date().toISOString().split('T')[0],
+    name: formData.name || '',
+    position: formData.position || '',
+    department: formData.department || DEPARTMENTS[0],
+    phone: formData.phone || '',
+    purposes: {
+      buyHardware: false,
+      installSoftware: false,
+      requestEmail: false,
+      requestInternet: false,
+      requestPhone: false,
+      requestAccess: false,
+      other: false,
+      ...(formData.purposes || {}),
+    },
+    purposeDetails: formData.purposeDetails || '',
+    reasons: formData.reasons || '',
+    approvals: {
+      requesterSign: '',
+      requesterDate: '',
+      deptHeadOpinion: '',
+      deptHeadApproved: null,
+      deptHeadSign: '',
+      deptHeadDate: '',
+      itOpinion: '',
+      itFeasible: true,
+      itStaffSign: '',
+      itStaffDate: '',
+      executiveSign: '',
+      executivePosition: 'ประธานเจ้าหน้าที่บริหาร (CEO)',
+      executiveDate: '',
+      executiveApproved: null,
+      ...(formData.approvals || {}),
+    },
+  };
+
+  const isDeptHead = currentRole === 'DEPT_HEAD' || currentRole === 'IT_HEAD';
+  const isExecutive = isExecutiveOrAdminRole(currentRole);
+  const hasItReview = Boolean(data.approvals.itOpinion || data.approvals.itStaffSign);
+
+  const deptHeadSig = getSignatureProps(
+    workflowApprovals,
+    ['DEPT_HEAD'],
+    {
+      signerName: data.approvals.deptHeadSign,
+      date: data.approvals.deptHeadDate,
+    },
+    isDigitalSign,
+  );
+  const itSig = getSignatureProps(
+    workflowApprovals,
+    ['IT_ACTION'],
+    {
+      signerName: data.approvals.itStaffSign,
+      date: data.approvals.itStaffDate,
+    },
+    isDigitalSign,
+  );
+  const executiveSig = getSignatureProps(
+    workflowApprovals,
+    ['EXECUTIVE'],
+    {
+      signerName: data.approvals.executiveSign,
+      position: data.approvals.executivePosition || 'ประธานเจ้าหน้าที่บริหาร (CEO)',
+      date: data.approvals.executiveDate,
+    },
+    isDigitalSign,
+  );
+
+  const updateField = (key, val) => {
+    if (readOnly) return;
+    onChange({ ...data, [key]: val });
+  };
+
+  const updatePurpose = (key, val) => {
+    if (readOnly) return;
+    onChange({
+      ...data,
+      purposes: { ...data.purposes, [key]: val },
+    });
+  };
+
+  const updateApprovals = (key, val) => {
+    onChange({
+      ...data,
+      approvals: { ...data.approvals, [key]: val },
+    });
+  };
+
+  return (
+    <div className="bg-white p-6 sm:p-8 rounded-xl shadow-xs border border-slate-200 a4-print-container">
+      {/* Header */}
+      <PrintHeader
+        formCode="IMH-IT-003"
+        titleTh="แบบฟอร์มร้องขอดำเนินการด้าน IT"
+        titleEn="IT Service Request Form"
+      />
+
+      <FormStepperBar steps={STEPS} currentStep={currentStep} onStepClick={setCurrentStep} />
+
+      {/* Step 1: ส่วนผู้ร้องขอ */}
+      <div className={`mb-5 print:mb-3 ${currentStep === 1 ? 'block' : 'hidden print:block'}`}>
+        <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-indigo-600 print:bg-slate-200">
+          <span>ส่วนผู้ร้องขอ</span>
+          <span className="text-xs font-normal text-slate-500 print:text-black">
+            (กรอกรายละเอียดคำขอและเหตุผลความจำเป็น)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-3">
+          <div>
+            <label className="block text-slate-600 font-medium mb-1">วันที่ร้องขอ</label>
+            <input
+              type="date"
+              disabled={readOnly}
+              value={data.requestDate}
+              onChange={(e) => updateField('requestDate', e.target.value)}
+              className="w-full border border-slate-300 rounded px-2 py-1 text-xs disabled:bg-slate-50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-slate-600 font-medium mb-1">ชื่อ (นาย/นาง/น.ส.) นามสกุล</label>
+            <input
+              type="text"
+              placeholder="ชื่อ-นามสกุล ผู้ร้องขอ"
+              disabled={readOnly}
+              value={data.name}
+              onChange={(e) => updateField('name', e.target.value)}
+              className="w-full border border-slate-300 rounded px-2 py-1 text-xs disabled:bg-slate-50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-slate-600 font-medium mb-1">ตำแหน่ง</label>
+            <input
+              type="text"
+              disabled={readOnly}
+              value={data.position}
+              onChange={(e) => updateField('position', e.target.value)}
+              className="w-full border border-slate-300 rounded px-2 py-1 text-xs disabled:bg-slate-50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-slate-600 font-medium mb-1">หน่วยงาน / แผนก</label>
+            <select
+              disabled={readOnly}
+              value={data.department}
+              onChange={(e) => updateField('department', e.target.value)}
+              className="w-full border border-slate-300 rounded px-2 py-1 text-xs disabled:bg-slate-50"
+            >
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-slate-600 font-medium mb-1">เบอร์ติดต่อ</label>
+            <input
+              type="text"
+              placeholder="เบอร์โทรศัพท์ / ต่อภายใน"
+              disabled={readOnly}
+              value={data.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className="w-full border border-slate-300 rounded px-2 py-1 text-xs disabled:bg-slate-50"
+            />
+          </div>
+        </div>
+
+        {/* Purpose Checkboxes */}
+        <div className="p-3 bg-slate-50 rounded border border-slate-200 mb-3 print:bg-white print:border-slate-800">
+          <label className="block text-xs font-bold text-slate-800 mb-2">วัตถุประสงค์ในการร้องขอ:</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.buyHardware}
+                onChange={(e) => updatePurpose('buyHardware', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>ขอซื้ออุปกรณ์คอมพิวเตอร์</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.installSoftware}
+                onChange={(e) => updatePurpose('installSoftware', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>ขอติดตั้งโปรแกรม</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.requestEmail}
+                onChange={(e) => updatePurpose('requestEmail', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>ขอ E-Mail Address</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.requestInternet}
+                onChange={(e) => updatePurpose('requestInternet', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>ขอใช้งาน Internet</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.requestPhone}
+                onChange={(e) => updatePurpose('requestPhone', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>โทรศัพท์ (Office Phone)</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.requestAccess}
+                onChange={(e) => updatePurpose('requestAccess', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>ขอสิทธิ์เข้าถึงระบบ / VPN</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={readOnly}
+                checked={data.purposes.other}
+                onChange={(e) => updatePurpose('other', e.target.checked)}
+                className="rounded border-slate-300 text-indigo-600"
+              />
+              <span>อื่น ๆ</span>
+            </label>
+          </div>
+        </div>
+
+        {/* Details & Reasons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-3">
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">
+              รายละเอียดของสิ่งที่ร้องขอ:
+            </label>
+            <textarea
+              rows={3}
+              placeholder="ระบุรุ่น สเปก หรือโฟลเดอร์/สิทธิ์ที่ต้องการ..."
+              disabled={readOnly}
+              value={data.purposeDetails}
+              onChange={(e) => updateField('purposeDetails', e.target.value)}
+              className="w-full border border-slate-300 rounded p-2 text-xs disabled:bg-slate-50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">
+              เหตุผลความจำเป็นในการขอ:
+            </label>
+            <textarea
+              rows={3}
+              placeholder="ระบุเหตุผลเพื่อใช้ประกอบการพิจารณาอนุมัติ..."
+              disabled={readOnly}
+              value={data.reasons}
+              onChange={(e) => updateField('reasons', e.target.value)}
+              className="w-full border border-slate-300 rounded p-2 text-xs disabled:bg-slate-50"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Step 2: ความเห็นหัวหน้าหน่วยงาน & ความเห็นฝ่าย IT */}
+      <div className={`mb-5 print:mb-3 ${currentStep === 2 ? 'block' : 'hidden print:block'}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        {/* Dept Head Review */}
+        <div className="border border-slate-300 rounded p-3 bg-slate-50/70 print:bg-white print:border-slate-800">
+          <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">
+            ความเห็นหัวหน้าหน่วยงาน
+          </div>
+          <div className="flex gap-4 mb-2">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="radio"
+                name="deptHeadApproval"
+                value="true"
+                disabled={!isDeptHead && readOnly}
+                checked={data.approvals.deptHeadApproved === true}
+                onChange={() => updateApprovals('deptHeadApproved', true)}
+              />
+              <span className="font-semibold text-emerald-700">☐ อนุมัติ</span>
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="radio"
+                name="deptHeadApproval"
+                value="false"
+                disabled={!isDeptHead && readOnly}
+                checked={data.approvals.deptHeadApproved === false}
+                onChange={() => updateApprovals('deptHeadApproved', false)}
+              />
+              <span className="font-semibold text-rose-700">☐ ไม่อนุมัติ</span>
+            </label>
+          </div>
+          <textarea
+            rows={2}
+            placeholder="ความเห็นประกอบ..."
+            disabled={!isDeptHead && readOnly}
+            value={data.approvals.deptHeadOpinion}
+            onChange={(e) => updateApprovals('deptHeadOpinion', e.target.value)}
+            className="w-full border border-slate-300 rounded p-1.5 text-xs mb-2 disabled:bg-slate-100"
+          />
+          <SignatureBox
+            title="หัวหน้าหน่วยงาน"
+            {...deptHeadSig}
+            {...getHandSignatureProps(formData, onChange, readOnly, 'deptHeadSignatureImage')}
+          />
+        </div>
+
+        {/* IT Technical Review (บันทึกผลที่หลังบ้าน /db; แสดงผลเต็มตอนพิมพ์ A4) */}
+        <div className="border border-slate-300 rounded p-3 bg-slate-50/70 print:bg-white print:border-slate-800">
+          <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">
+            ความเห็นฝ่าย IT (ความเป็นไปได้ทางเทคนิค)
+          </div>
+
+          <div className="no-print mb-2">
+            {hasItReview ? (
+              <div className="bg-white border border-slate-200 rounded p-2 space-y-1">
+                <div className="font-semibold">
+                  ผลการพิจารณา:{' '}
+                  <span className={data.approvals.itFeasible === false ? 'text-rose-700' : 'text-emerald-700'}>
+                    {data.approvals.itFeasible === false ? 'ดำเนินการไม่ได้' : 'ดำเนินการได้'}
+                  </span>
+                </div>
+                {data.approvals.itOpinion && (
+                  <div className="text-slate-700 whitespace-pre-wrap">{data.approvals.itOpinion}</div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-white/80 border border-dashed border-slate-300 rounded p-2 text-slate-600">
+                ฝ่าย IT บันทึกความเห็นทางเทคนิคผ่านระบบหลังบ้าน (<span className="font-mono">/db</span> → ตาราง <span className="font-mono">form_003_requests</span>)
+              </div>
+            )}
+          </div>
+
+          <div className="hidden print:block">
+            <div className="flex gap-4 mb-2">
+              <span className="font-semibold text-emerald-700">
+                {data.approvals.itFeasible === true ? '☑' : '☐'} ดำเนินการได้
+              </span>
+              <span className="font-semibold text-rose-700">
+                {data.approvals.itFeasible === false ? '☑' : '☐'} ดำเนินการไม่ได้
+              </span>
+            </div>
+            <div className="w-full border border-slate-400 rounded p-1.5 text-xs mb-2 min-h-10">
+              {data.approvals.itOpinion || ''}
+            </div>
+          </div>
+
+          <SignatureBox title="เจ้าหน้าที่ฝ่าย IT" {...itSig} />
+        </div>
+      </div>
+      </div>
+
+      {/* Step 3: Executive Approval */}
+      <div className={`mb-5 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
+        <div className="border border-slate-300 rounded p-3 bg-slate-50/90 print:bg-white print:border-slate-800 text-xs">
+          <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2 flex items-center justify-between">
+            <span>การอนุมัติของผู้บริหาร (Executive Sign-off)</span>
+            <span className="text-[11px] font-normal text-slate-500">
+              (ผู้บริหารที่ได้รับมอบอำนาจตามคำสั่งโรงพยาบาล)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <div className="flex gap-4 mb-2">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="executiveApproval"
+                    value="true"
+                    disabled={!isExecutive && readOnly}
+                    checked={data.approvals.executiveApproved === true}
+                    onChange={() => updateApprovals('executiveApproved', true)}
+                  />
+                  <span className="font-semibold text-emerald-700">☐ อนุมัติ</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="executiveApproval"
+                    value="false"
+                    disabled={!isExecutive && readOnly}
+                    checked={data.approvals.executiveApproved === false}
+                    onChange={() => updateApprovals('executiveApproved', false)}
+                  />
+                  <span className="font-semibold text-rose-700">☐ ไม่อนุมัติ</span>
+                </label>
+              </div>
+              <p className="text-slate-500 text-[11px]">
+                คำสั่งดำเนินการและอนุมัติงบประมาณตามอำนาจดำเนินการของโรงพยาบาล อินเตอร์เมดฯ
+              </p>
+            </div>
+            <SignatureBox title="ผู้มีอำนาจอนุมัติ (ผู้บริหาร)" {...executiveSig} />
+          </div>
+        </div>
+      </div>
+
+      <FormStepperNav
+        currentStep={currentStep}
+        totalSteps={3}
+        onPrev={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
+        onNext={() => setCurrentStep((prev) => Math.min(3, prev + 1))}
+        nextLabel={STEPS[currentStep]?.title}
+      />
+    </div>
+  );
+}

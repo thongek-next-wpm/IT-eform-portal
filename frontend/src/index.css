@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "./print.css";
+
+@theme {
+  --breakpoint-md: 1100px;
+  --breakpoint-lg: 1200px;
+}
+
+@layer base {
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Prompt', 'Sarabun', sans-serif;
+  }
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

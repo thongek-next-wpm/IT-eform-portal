@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "globals": {
+    "React": "readonly",
+    "console": "readonly"
+  },
+  "rules": {
+    "no-undef": "error"
+  }
+}

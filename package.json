@@ -1,0 +1,23 @@
+{
+  "name": "imh-eform-portal",
+  "private": true,
+  "description": "IMH-IT E-Service Portal - Enterprise Fullstack Architecture",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"backend,frontend\" -c \"cyan,magenta\" \"npm --prefix backend start\" \"npm --prefix frontend run dev\"",
+    "dev:all": "concurrently -n \"backend,frontend\" -c \"cyan,magenta\" \"npm --prefix backend start\" \"npm --prefix frontend run dev\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend start",
+    "start:backend": "npm --prefix backend start",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "db:init": "npm --prefix backend run db:init",
+    "db:check": "npm --prefix backend run db:check"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
