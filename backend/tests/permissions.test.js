@@ -182,7 +182,7 @@ test('Employee & Permissions Management API (SQLite backed)', async (t) => {
         firstNameTh: 'ไอที',
         lastNameTh: 'แผนกคอม',
         position: 'พนักงานแผนกไอที',
-        department: 'ฝ่ายบริหารสารสนเทศ (IT)',
+        department: 'ฝ่ายสารสนเทศ (IT)',
         roleCode: 'REQUESTER',
       }
     );

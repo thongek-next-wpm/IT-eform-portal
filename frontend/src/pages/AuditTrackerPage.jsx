@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { FORM_CATALOG, DEPARTMENTS, HOSPITAL_INFO } from '../data/masterData';
+import { FORM_CATALOG, DEPARTMENTS, HOSPITAL_INFO, formatFormCode } from '../data/masterData';
 import StatusBadge from '../components/common/StatusBadge';
-import imhLogo from '../assets/logo.png';
+import BrandMark from '../components/common/BrandMark';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   Search,
   Filter,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function AuditTrackerPage({ requests = [], onViewRequest }) {
+  const { t, isEn } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedForm, setSelectedForm] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
@@ -132,17 +134,13 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
       <div className="hidden print:block border-b-2 border-slate-800 pb-2 mb-2">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <img
-              src={imhLogo}
-              alt="IMH Logo"
-              className="h-10 w-auto object-contain"
-            />
+            <BrandMark variant="print" />
             <div>
               <h1 className="text-sm font-bold text-slate-900 leading-tight">
-                {HOSPITAL_INFO.nameTh}
+                {HOSPITAL_INFO.departmentIt}
               </h1>
               <p className="text-[10px] text-slate-600 font-medium">
-                {HOSPITAL_INFO.organization} | {HOSPITAL_INFO.departmentIt}
+                {HOSPITAL_INFO.organization ? `${HOSPITAL_INFO.organization} | ` : ''}ระบบแบบฟอร์มอิเล็กทรอนิกส์ด้านไอที (IT E-Service Portal)
               </p>
               <p className="text-[9px] text-slate-500">
                 มาตรฐานการควบคุมทั่วไปด้านเทคโนโลยีสารสนเทศ ({HOSPITAL_INFO.standardCode}) ประจำปี {HOSPITAL_INFO.year}
@@ -176,7 +174,7 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
         <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
             <h1 className="text-xl font-bold text-slate-900">
-              ระบบติดตามและตรวจสอบเอกสารส่งตรวจ Audit
+              {t('auditTracker.title')}
             </h1>
           </div>
 
@@ -185,10 +183,10 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
               type="button"
               onClick={handleExportCsv}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-xs transition-colors shrink-0 flex-1 sm:flex-none cursor-pointer"
-              title="ส่งออกรายงานเป็นไฟล์ CSV รองรับภาษาไทยบน Microsoft Excel (UTF-8 BOM)"
+              title={isEn ? 'Export report as CSV (UTF-8 BOM)' : 'ส่งออกรายงานเป็นไฟล์ CSV รองรับภาษาไทยบน Microsoft Excel (UTF-8 BOM)'}
             >
               <Download className="w-4 h-4" />
-              <span>ส่งออกรายงาน (CSV)</span>
+              <span>{t('routineLogs.exportCsv')}</span>
             </button>
 
             <button
@@ -197,7 +195,7 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 shadow-xs transition-colors shrink-0 flex-1 sm:flex-none cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>พิมพ์รายงานสรุปผล Audit</span>
+              <span>{t('auditTracker.printReport')}</span>
             </button>
           </div>
         </div>
@@ -205,24 +203,24 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
         {/* 3. Executive KPI Summary Cards (Hidden in Print per User Request) */}
         <div className="no-print grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-center">
-            <span className="text-[10px] text-slate-500 font-medium block">เอกสารในรายงานทั้งหมด</span>
+            <span className="text-[10px] text-slate-500 font-medium block">{isEn ? 'Total Documents' : 'เอกสารในรายงานทั้งหมด'}</span>
             <span className="text-lg font-bold text-slate-800">{totalCount}</span>
-            <span className="text-[10px] text-slate-400 block">ฉบับ</span>
+            <span className="text-[10px] text-slate-400 block">{isEn ? 'items' : 'ฉบับ'}</span>
           </div>
           <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-2.5 text-center">
-            <span className="text-[10px] text-emerald-800 font-medium block">อนุมัติเสร็จสมบูรณ์ (Approved)</span>
+            <span className="text-[10px] text-emerald-800 font-medium block">{isEn ? 'Completed (Approved)' : 'อนุมัติเสร็จสมบูรณ์ (Approved)'}</span>
             <span className="text-lg font-bold text-emerald-800">{completedCount}</span>
-            <span className="text-[10px] text-emerald-600 block">พร้อมส่งมอบ Audit</span>
+            <span className="text-[10px] text-emerald-600 block">{isEn ? 'Audit Ready' : 'พร้อมส่งมอบ Audit'}</span>
           </div>
           <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-2.5 text-center">
-            <span className="text-[10px] text-indigo-800 font-medium block">กำลังดำเนินการ (In Progress)</span>
+            <span className="text-[10px] text-indigo-800 font-medium block">{t('dashboard.inProgress')}</span>
             <span className="text-lg font-bold text-indigo-800">{inProgressCount}</span>
-            <span className="text-[10px] text-indigo-600 block">ระหว่างการปฏิบัติงาน</span>
+            <span className="text-[10px] text-indigo-600 block">{isEn ? 'Active' : 'ระหว่างการปฏิบัติงาน'}</span>
           </div>
           <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-2.5 text-center">
-            <span className="text-[10px] text-amber-800 font-medium block">รอการอนุมัติ / ตรวจสอบ</span>
+            <span className="text-[10px] text-amber-800 font-medium block">{t('dashboard.pendingApproval')}</span>
             <span className="text-lg font-bold text-amber-800">{pendingCount}</span>
-            <span className="text-[10px] text-amber-600 block">รอหัวหน้า / IT</span>
+            <span className="text-[10px] text-amber-600 block">{isEn ? 'Pending Head / IT' : 'รอหัวหน้า / IT'}</span>
           </div>
         </div>
       </div>
@@ -231,7 +229,7 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
       <div className="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
           <Filter className="w-4 h-4 text-emerald-600" />
-          <span>ตัวกรองการสืบค้นเอกสาร (Audit Search Filters)</span>
+          <span>{isEn ? 'Audit Search Filters' : 'ตัวกรองการสืบค้นเอกสาร (Audit Search Filters)'}</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -362,7 +360,7 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-mono font-bold text-slate-900 text-xs">{req.id}</span>
                       <span className="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                        {req.formCode}
+                        {formatFormCode(req.formCode)}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-500">
@@ -427,7 +425,7 @@ export default function AuditTrackerPage({ requests = [], onViewRequest }) {
                     {req.id}
                   </td>
                   <td className="py-2 px-3 font-mono text-emerald-700 print:text-black font-semibold whitespace-nowrap print:px-1.5 print:text-[8pt]">
-                    {req.formCode}
+                    {formatFormCode(req.formCode)}
                   </td>
                   <td className="py-2 px-3 font-medium text-slate-900 max-w-[200px] print:max-w-none print:px-1.5 truncate print:text-[8pt]" title={req.title}>
                     {req.title}

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DEPARTMENTS, USER_ROLES, HOSPITAL_INFO } from '../data/masterData';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   fetchEmployeesApi,
   createEmployeeApi,
@@ -97,6 +98,7 @@ const ROLE_DETAILS = {
 };
 
 export default function PermissionsPage({ currentUser, onShowToast }) {
+  const { t, isEn } = useLanguage();
   const isHrUser = String(currentUser?.role || currentUser?.roleCode || '').toUpperCase() === 'HR';
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -385,18 +387,22 @@ export default function PermissionsPage({ currentUser, onShowToast }) {
               <ShieldCheck className="w-3.5 h-3.5 text-purple-700" />
               <span>ITGC-01 Security & SoD</span>
             </span>
-            <span className="text-xs text-slate-500 font-medium">โรงพยาบาล อินเตอร์เมดฯ</span>
+            <span className="text-xs text-slate-500 font-medium">{t('common.itDept')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Users className="w-6 h-6 text-purple-700" />
             <span>
               {isHrUser
-                ? 'ทะเบียนพนักงาน & สถานะการทำงาน (HR)'
-                : 'จัดการสิทธิ์และบัญชีผู้ใช้งาน (User & Permissions)'}
+                ? t('permissions.titleHr')
+                : t('permissions.title')}
             </span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            {isHrUser
+            {isEn
+              ? isHrUser
+                ? 'Add new employees and manage employment status (Active / Resigned).'
+                : 'Manage system access, Segregation of Duties (SoD) roles, and employee account status.'
+              : isHrUser
               ? 'เพิ่มรายชื่อพนักงานใหม่ และตั้งค่าสถานะการทำงาน (ทำงานอยู่ / ลาออกแล้ว)'
               : 'ควบคุมการเข้าถึงระบบ การจัดบทบาทหน้าที่ (Segregation of Duties) และการระงับสิทธิ์บัญชีพนักงาน'}
           </p>
@@ -405,7 +411,7 @@ export default function PermissionsPage({ currentUser, onShowToast }) {
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <button
             onClick={loadEmployees}
-            title="รีเฟรชข้อมูล"
+            title={t('common.refresh')}
             className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -415,7 +421,7 @@ export default function PermissionsPage({ currentUser, onShowToast }) {
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 shadow-xs transition-colors"
           >
             <UserPlus className="w-4 h-4" />
-            <span>เพิ่มพนักงานใหม่</span>
+            <span>{t('permissions.addUser')}</span>
           </button>
         </div>
       </div>
@@ -424,45 +430,47 @@ export default function PermissionsPage({ currentUser, onShowToast }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-medium">ผู้ใช้งานทั้งหมด</span>
+            <span className="text-xs font-medium">{isEn ? 'Total Users' : 'ผู้ใช้งานทั้งหมด'}</span>
             <Users className="w-4 h-4 text-slate-400" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900">{stats.total}</span>
-            <span className="text-[11px] text-emerald-600 font-medium">เปิดใช้งาน {stats.activeCount}</span>
+            <span className="text-[11px] text-emerald-600 font-medium">
+              {isEn ? `Active ${stats.activeCount}` : `เปิดใช้งาน ${stats.activeCount}`}
+            </span>
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-medium">พนักงานทั่วไป (Requester)</span>
+            <span className="text-xs font-medium">{t('roles.REQUESTER')}</span>
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-blue-700">{stats.requesters}</span>
-            <span className="text-[11px] text-slate-400">ยื่นคำขอรับบริการ</span>
+            <span className="text-[11px] text-slate-400">{isEn ? 'Submit requests' : 'ยื่นคำขอรับบริการ'}</span>
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-medium">หัวหน้าหน่วยงาน (Dept Head)</span>
+            <span className="text-xs font-medium">{t('roles.DEPT_HEAD')}</span>
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-amber-700">{stats.deptHeads}</span>
-            <span className="text-[11px] text-slate-400">อนุมัติระดับแผนก</span>
+            <span className="text-[11px] text-slate-400">{isEn ? 'Dept approvals' : 'อนุมัติระดับแผนก'}</span>
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-medium">ฝ่ายไอที & ผู้บริหาร (IT/Exec)</span>
+            <span className="text-xs font-medium">{isEn ? 'IT & Executives' : 'ฝ่ายไอที & ผู้บริหาร (IT/Exec)'}</span>
             <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-purple-700">{stats.itStaff + stats.itManagers}</span>
-            <span className="text-[11px] text-slate-400">ปฏิบัติการ & บริหาร</span>
+            <span className="text-[11px] text-slate-400">{isEn ? 'Operations & Exec' : 'ปฏิบัติการ & บริหาร'}</span>
           </div>
         </div>
       </div>

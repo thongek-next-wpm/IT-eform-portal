@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { HOSPITAL_INFO } from "../data/masterData";
 import { fetchMasterBootstrap, loginWithBackend } from "../utils/authApi";
 import GuestHelpdeskChatModal, { loadGuestChatSession } from "../components/common/GuestHelpdeskChatModal";
-import imhLogo from "../assets/logo.png";
+import BrandMark from "../components/common/BrandMark";
+import LanguageToggle from "../components/common/LanguageToggle";
+import { useLanguage } from "../i18n/LanguageContext";
 import { Lock, User, Eye, EyeOff, LogIn, MessageSquare } from "lucide-react";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 
@@ -12,6 +14,7 @@ export default function LoginPage({
   onOpenGuestForm,
   reopenGuestChatKey = 0,
 }) {
+  const { t, isEn } = useLanguage();
   const [identifierInput, setIdentifierInput] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -75,17 +78,16 @@ export default function LoginPage({
       <main className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
           {/* Card Header */}
-          <div className="bg-gradient-to-b from-emerald-50 via-emerald-50/80 to-emerald-100/50 p-6 text-center border-b border-emerald-100">
-            <img
-              src={imhLogo}
-              alt="IMH Logo"
-              className="h-12 w-auto object-contain mx-auto mb-3"
-            />
+          <div className="relative bg-gradient-to-b from-emerald-50 via-emerald-50/80 to-emerald-100/50 p-6 text-center border-b border-emerald-100">
+            <div className="absolute top-3 right-3">
+              <LanguageToggle />
+            </div>
+            <BrandMark size="lg" className="mx-auto mb-3" />
             <h2 className="text-lg font-bold text-slate-900 leading-tight">
-              เข้าสู่ระบบ IMH-IT Portal
+              {t("auth.loginTitle")}
             </h2>
             <p className="text-xs text-emerald-800 font-medium mt-1">
-              ระบบแบบฟอร์มอิเล็กทรอนิกส์และบริการสารสนเทศ
+              {t("auth.loginSubtitle")}
             </p>
           </div>
 
@@ -100,7 +102,7 @@ export default function LoginPage({
             <form onSubmit={handleFormSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  รหัสพนักงาน หรือ ชื่อผู้ใช้ (User)
+                  {t("auth.identifierLabel")}
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -109,7 +111,7 @@ export default function LoginPage({
                     required
                     value={identifierInput}
                     onChange={(e) => setIdentifierInput(e.target.value)}
-                    placeholder="เช่น IMH-5012 หรือ somchai"
+                    placeholder={t("auth.identifierPlaceholder")}
                     className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all bg-white"
                   />
                 </div>
@@ -118,14 +120,14 @@ export default function LoginPage({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-semibold text-slate-700">
-                    รหัสผ่าน (Password)
+                    {t("auth.passwordLabel")}
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
                     className="text-[11px] text-emerald-700 hover:underline cursor-pointer"
                   >
-                    ลืมรหัสผ่าน?
+                    {t("auth.forgotPassword")}
                   </button>
                 </div>
                 <div className="relative">
@@ -136,7 +138,7 @@ export default function LoginPage({
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder={t("auth.passwordPlaceholder")}
                     className="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all bg-white"
                   />
                   <button
@@ -161,7 +163,7 @@ export default function LoginPage({
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5"
                   />
-                  <span>จดจำการเข้าสู่ระบบ</span>
+                  <span>{isEn ? "Remember session" : "จดจำการเข้าสู่ระบบ"}</span>
                 </label>
               </div>
 
@@ -172,9 +174,7 @@ export default function LoginPage({
               >
                 <LogIn className="w-4 h-4" />
                 <span>
-                  {isSubmitting
-                    ? "กำลังเข้าสู่ระบบ..."
-                    : "เข้าสู่ระบบ (Sign In)"}
+                  {isSubmitting ? t("auth.loggingIn") : t("auth.loginBtn")}
                 </span>
               </button>
             </form>
@@ -182,7 +182,9 @@ export default function LoginPage({
             {/* Guest Helpdesk Chat Trigger for Users Without an Account */}
             <div className="pt-3 border-t border-slate-100 text-center space-y-2">
               <p className="text-[11.5px] text-slate-500">
-                ยังไม่มี User เข้าใช้งาน หรือเข้าสู่ระบบไม่ได้?
+                {isEn
+                  ? "Don't have an account or unable to sign in?"
+                  : "ยังไม่มี User เข้าใช้งาน หรือเข้าสู่ระบบไม่ได้?"}
               </p>
               <button
                 type="button"
@@ -195,8 +197,10 @@ export default function LoginPage({
                 <MessageSquare className="w-4 h-4 text-emerald-600" />
                 <span>
                   {guestSession
-                    ? "เปิดแชทฝ่าย IT (มีห้องสนทนาค้างอยู่)"
-                    : "แชทติดต่อฝ่าย IT เพื่อขอเปิด User"}
+                    ? isEn
+                      ? "Open IT Chat (Active session)"
+                      : "เปิดแชทฝ่าย IT (มีห้องสนทนาค้างอยู่)"
+                    : t("auth.guestChatBtn")}
                 </span>
               </button>
             </div>
@@ -217,11 +221,11 @@ export default function LoginPage({
       <footer className="py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p>
-            © {HOSPITAL_INFO.year} {HOSPITAL_INFO.organization}.
+            © {HOSPITAL_INFO.year} {HOSPITAL_INFO.organization || HOSPITAL_INFO.departmentIt}.
             สงวนลิขสิทธิ์ทั้งหมด
           </p>
           <div className="flex items-center gap-4 text-[11px] text-slate-500">
-            <span>อีเมล: it@intermed.com</span>
+            <span>IT E-Service Portal</span>
           </div>
         </div>
       </footer>

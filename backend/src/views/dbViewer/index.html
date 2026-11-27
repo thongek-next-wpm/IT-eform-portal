@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>จัดการฐานข้อมูล IMH-IT</title>
+    <title>จัดการฐานข้อมูล IT</title>
     <link rel="stylesheet" href="/db/styles.css?v=20261124d" />
   </head>
   <body>
@@ -11,6 +11,10 @@
     <div id="auth-screen" class="auth-screen">
       <div class="auth-card">
         <div class="auth-head">
+          <div class="lang-switch lang-switch-auth" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" data-lang-btn="th">TH</button>
+            <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+          </div>
           <div class="auth-logo" aria-hidden="true">
             <svg
               class="ico ico-xl"
@@ -25,12 +29,12 @@
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
           </div>
-          <h2>เข้าสู่ระบบหลังบ้าน IMH-IT</h2>
+          <h2 data-i18n="authTitle">เข้าสู่ระบบหลังบ้าน IT</h2>
         </div>
         <form id="login-form" class="auth-body">
           <div id="login-error" class="error-box hidden"></div>
           <div class="auth-field">
-            <label for="login-identifier">ชื่อผู้ใช้ หรือ รหัสพนักงาน</label>
+            <label for="login-identifier" data-i18n="identifierLabel">ชื่อผู้ใช้ หรือ รหัสพนักงาน</label>
             <div class="input-ico-wrap">
               <svg
                 class="ico input-ico"
@@ -49,13 +53,14 @@
                 type="text"
                 class="auth-input"
                 placeholder="กรอกชื่อผู้ใช้ หรือ รหัสพนักงาน"
+                data-i18n-placeholder="identifierPlaceholder"
                 autocomplete="username"
                 required
               />
             </div>
           </div>
           <div class="auth-field">
-            <label for="login-password">รหัสผ่าน</label>
+            <label for="login-password" data-i18n="passwordLabel">รหัสผ่าน</label>
             <div class="input-ico-wrap">
               <svg
                 class="ico input-ico"
@@ -75,6 +80,7 @@
                 type="password"
                 class="auth-input has-eye"
                 placeholder="กรอกรหัสผ่าน"
+                data-i18n-placeholder="passwordPlaceholder"
                 autocomplete="current-password"
                 required
               />
@@ -104,9 +110,9 @@
               <polyline points="10 17 15 12 10 7"></polyline>
               <line x1="15" y1="12" x2="3" y2="12"></line>
             </svg>
-            <span>เข้าสู่ระบบ</span>
+            <span data-i18n="loginBtn">เข้าสู่ระบบ</span>
           </button>
-          <div class="auth-note">
+          <div class="auth-note" data-i18n="authNote">
             เฉพาะเจ้าหน้าที่ IT และผู้ดูแลระบบที่มีสิทธิ์ใช้งานเท่านั้น
           </div>
         </form>
@@ -132,9 +138,13 @@
               <path d="M3 12a9 3 0 0 0 18 0"></path>
             </svg>
           </div>
-          <h1>จัดการฐานข้อมูล IMH-IT</h1>
+          <h1 data-i18n="appTitle">จัดการฐานข้อมูล IT</h1>
         </div>
         <div class="actions">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" data-lang-btn="th">TH</button>
+            <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+          </div>
           <div id="user-badge" class="user-profile hidden">
             <div class="user-avatar-wrap">
               <div id="current-user-avatar" class="user-avatar">U</div>
@@ -164,7 +174,7 @@
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
               </svg>
-              <span>แจ้งเตือน</span>
+              <span data-i18n="notifBtn">แจ้งเตือน</span>
               <span id="notif-badge" class="notif-badge hidden">0</span>
             </button>
             <div
@@ -175,7 +185,7 @@
             >
               <div class="notif-header">
                 <div class="notif-header-title">
-                  <span>การแจ้งเตือนระบบหลังบ้าน</span>
+                  <span data-i18n="notifPanelTitle">การแจ้งเตือนระบบหลังบ้าน</span>
                   <span id="notif-count-meta" class="notif-count-meta"
                     >0 รายการ</span
                   >
@@ -184,6 +194,7 @@
                   id="notif-mark-all-btn"
                   type="button"
                   class="notif-mark-btn"
+                  data-i18n="markAllRead"
                 >
                   อ่านแล้วทั้งหมด
                 </button>
@@ -210,7 +221,7 @@
               ></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
-            <span>ตั้งค่า</span>
+            <span data-i18n="settingsBtn">ตั้งค่า</span>
           </button>
           <button id="logout-btn" type="button" class="btn btn-danger">
             <svg
@@ -226,7 +237,7 @@
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
-            <span>ออกจากระบบ</span>
+            <span data-i18n="logoutBtn">ออกจากระบบ</span>
           </button>
         </div>
       </header>
@@ -248,7 +259,7 @@
               <rect x="14" y="14" width="7" height="7" rx="1"></rect>
               <rect x="3" y="14" width="7" height="7" rx="1"></rect>
             </svg>
-            <span>หน้าแรก &amp; แดชบอร์ด</span>
+            <span data-i18n="homeNav">หน้าแรก &amp; แดชบอร์ด</span>
           </button>
           <div class="sidebar-head">
             <div class="sidebar-head-title">
@@ -265,12 +276,13 @@
                 <polyline points="2 17 12 22 22 17"></polyline>
                 <polyline points="2 12 12 17 22 12"></polyline>
               </svg>
-              <span>หมวดหมู่ข้อมูล</span>
+              <span data-i18n="sidebarCategories">หมวดหมู่ข้อมูล</span>
             </div>
             <button
               id="toggle-all-groups-btn"
               type="button"
               class="sidebar-toggle-btn"
+              data-i18n="collapseAll"
             >
               ย่อทั้งหมด
             </button>
@@ -286,9 +298,9 @@
           <section id="home-panel" class="home-panel">
             <div class="home-banner">
               <div class="home-banner-text">
-                <h2>หน้าหลักระบบหลังบ้านฝ่ายสารสนเทศ (IT Backoffice)</h2>
-                <p>
-                  ศูนย์รวมดำเนินการคำขอ IMH-IT-001..008, บันทึกงานประจำ IT
+                <h2 data-i18n="homeBannerTitle">หน้าหลักระบบหลังบ้านฝ่ายสารสนเทศ (IT Backoffice)</h2>
+                <p data-i18n="homeBannerDesc">
+                  ศูนย์รวมดำเนินการคำขอ IT-001..008, บันทึกงานประจำ IT
                   (F-COM), ติดตามตรวจ Audit และจัดการฐานข้อมูล
                 </p>
               </div>
@@ -315,7 +327,7 @@
                     <polyline points="15 3 21 3 21 9"></polyline>
                     <line x1="10" y1="14" x2="21" y2="3"></line>
                   </svg>
-                  <span>เปิดหน้ายื่นคำขอ (หน้าบ้าน)</span>
+                  <span data-i18n="openFrontendBtn">เปิดหน้ายื่นคำขอ (หน้าบ้าน)</span>
                 </a>
                 <button
                   id="home-refresh-btn"
@@ -334,7 +346,7 @@
                     <polyline points="23 4 23 10 17 10"></polyline>
                     <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                   </svg>
-                  <span>อัปเดตภาพรวม</span>
+                  <span data-i18n="refreshOverviewBtn">อัปเดตภาพรวม</span>
                 </button>
               </div>
             </div>
@@ -343,8 +355,8 @@
 
             <div class="home-section">
               <div class="home-section-head">
-                <h3>ทางลัดงานฝ่าย IT และจัดการระบบ</h3>
-                <span class="home-section-hint"
+                <h3 data-i18n="quickShortcutsTitle">ทางลัดงานฝ่าย IT และจัดการระบบ</h3>
+                <span class="home-section-hint" data-i18n="quickShortcutsHint"
                   >คลิกเพื่อเข้าสู่หน้าจัดการข้อมูลทันที</span
                 >
               </div>
@@ -354,10 +366,10 @@
             <div class="home-section">
               <div class="home-section-head">
                 <div>
-                  <h3>
+                  <h3 data-i18n="recentChatsTitle">
                     แชทสอบถาม / แจ้งปัญหา IT ล่าสุด (ตอบแชทจากหลังบ้านได้ทันที)
                   </h3>
-                  <span class="home-section-hint"
+                  <span class="home-section-hint" data-i18n="recentChatsHint"
                     >คลิก "ตอบแชท"
                     เพื่อเปิดห้องแชทคุยโต้ตอบกับผู้แจ้งและอัปเดตสถานะ</span
                   >
@@ -366,6 +378,7 @@
                   id="home-open-inbox-btn"
                   type="button"
                   class="btn btn-light btn-sm"
+                  data-i18n="viewAllInboxBtn"
                 >
                   ดูกล่องข้อความทั้งหมด →
                 </button>
@@ -376,8 +389,8 @@
             <div class="home-section">
               <div class="home-section-head">
                 <div>
-                  <h3>รายการคำขอล่าสุดในระบบ (ติดตามและกรอกส่วน IT)</h3>
-                  <span class="home-section-hint"
+                  <h3 data-i18n="recentRequestsTitle">รายการคำขอล่าสุดในระบบ (ติดตามและกรอกส่วน IT)</h3>
+                  <span class="home-section-hint" data-i18n="recentRequestsHint"
                     >คลิก "กรอกฟอร์ม IT" เพื่อบันทึกรายละเอียด หรือ
                     "จัดการสถานะ" เพื่ออัปเดตใบคำขอ</span
                   >
@@ -399,6 +412,7 @@
                     id="home-search-input"
                     type="search"
                     placeholder="ค้นหารหัสคำขอ, ผู้แจ้ง, แผนก..."
+                    data-i18n-placeholder="homeSearchPlaceholder"
                     class="search"
                   />
                 </div>
@@ -407,13 +421,13 @@
                 <table id="home-requests-table">
                   <thead>
                     <tr>
-                      <th>รหัสคำขอ</th>
-                      <th>แบบฟอร์ม</th>
-                      <th>หัวข้อคำขอ</th>
-                      <th>ผู้ขอใช้งาน</th>
-                      <th>แผนก</th>
-                      <th>สถานะ</th>
-                      <th>ดำเนินการ</th>
+                      <th data-i18n="colReqId">รหัสคำขอ</th>
+                      <th data-i18n="colForm">แบบฟอร์ม</th>
+                      <th data-i18n="colSubject">หัวข้อคำขอ</th>
+                      <th data-i18n="colRequester">ผู้ขอใช้งาน</th>
+                      <th data-i18n="colDept">แผนก</th>
+                      <th data-i18n="colStatus">สถานะ</th>
+                      <th data-i18n="colAction">ดำเนินการ</th>
                     </tr>
                   </thead>
                   <tbody id="home-requests-body"></tbody>

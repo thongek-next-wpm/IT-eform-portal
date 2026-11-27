@@ -53,7 +53,7 @@ const CATEGORY_FORM_MAP = {
   'แจ้งเครื่องคอมพิวเตอร์มีปัญหา / เน็ตเวิร์ก (Hardware / Network)': 'IMH-IT-002',
 };
 
-function parseReplies(itNote, defaultSender = 'ฝ่ายบริหารสารสนเทศ (IT Support)', defaultTime = null) {
+function parseReplies(itNote, defaultSender = 'ฝ่ายสารสนเทศ (IT Support)', defaultTime = null) {
   if (!itNote || !String(itNote).trim()) return [];
   const raw = String(itNote).trim();
   if (raw.startsWith('[') && raw.endsWith(']')) {
@@ -68,7 +68,7 @@ function parseReplies(itNote, defaultSender = 'ฝ่ายบริหารส
     {
       id: 'legacy-1',
       text: raw,
-      sender: defaultSender || 'ฝ่ายบริหารสารสนเทศ (IT Support)',
+      sender: defaultSender || 'ฝ่ายสารสนเทศ (IT Support)',
       createdAt: defaultTime || null,
     },
   ];
@@ -330,7 +330,7 @@ export default function ITInboxModal({
                 )}
               </div>
               <p className="text-[11px] text-white/90 font-medium">
-                โรงพยาบาล อินเตอร์เมดฯ | บริการตอบข้อความและรับแจ้งปัญหาไอทีตลอดเวลาทำการ (Online)
+                ฝ่ายสารสนเทศ | บริการตอบข้อความและรับแจ้งปัญหาไอทีตลอดเวลาทำการ (Online)
               </p>
             </div>
           </div>
@@ -834,7 +834,7 @@ export default function ITInboxModal({
                       <div className="text-right">
                         <div className="flex items-center justify-end gap-1.5 mb-1">
                           <span className="text-[10px] text-emerald-800 font-bold">
-                            {reply.sender || 'ฝ่ายบริหารสารสนเทศ (IT Support)'}
+                            {reply.sender || 'ฝ่ายสารสนเทศ (IT Support)'}
                           </span>
                         </div>
 
@@ -925,7 +925,7 @@ export default function ITInboxModal({
         <div className="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#06C755]" />
-            <span>เชื่อมต่อระบบแชทอัตโนมัติ โรงพยาบาล อินเตอร์เมดฯ</span>
+            <span>เชื่อมต่อระบบแชทอัตโนมัติ (IT Helpdesk)</span>
           </span>
           <button
             onClick={onClose}

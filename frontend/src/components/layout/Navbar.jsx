@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HOSPITAL_INFO } from '../../data/masterData';
 import { LogOut, Menu, X, Bell, CheckCheck, FileText, MessageSquare } from 'lucide-react';
-import imhLogo from '../../assets/logo.png';
+import BrandMark from '../common/BrandMark';
+import LanguageToggle from '../common/LanguageToggle';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function Navbar({
   currentUser = null,
@@ -14,6 +16,7 @@ export default function Navbar({
   onToggleMobileMenu,
   isMobileMenuOpen = false,
 }) {
+  const { t, isEn } = useLanguage();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const notifContainerRef = useRef(null);
 
@@ -88,8 +91,8 @@ export default function Navbar({
               type="button"
               onClick={onToggleMobileMenu}
               className="md:hidden p-1.5 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-              aria-label={isMobileMenuOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
-              title={isMobileMenuOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
+              aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              title={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5 text-slate-700" />
@@ -98,32 +101,29 @@ export default function Navbar({
               )}
             </button>
 
-            <img
-              src={imhLogo}
-              alt="IMH Logo"
-              className="h-8 sm:h-9 w-auto object-contain rounded-md shadow-2xs"
-            />
+            <BrandMark size="sm" />
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="font-bold text-slate-900 text-sm sm:text-base leading-tight">
-                  IT E-Service
+                  {t('common.appName')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 hidden sm:block">
-                ระบบแบบฟอร์มมาตรฐานด้านไอที {HOSPITAL_INFO.nameTh}
+                {t('common.portalTitle')}
               </p>
             </div>
           </div>
 
-          {/* Right Action: Notification Bell, User Profile & Logout */}
+          {/* Right Action: Language Switcher, Notification Bell, User Profile & Logout */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            <LanguageToggle />
             {currentUser && (
               <div className="relative" ref={notifContainerRef}>
                 <button
                   type="button"
                   onClick={() => setIsNotifOpen((prev) => !prev)}
-                  title="การแจ้งเตือนระบบ"
-                  aria-label="การแจ้งเตือนระบบ"
+                  title={t('nav.notifications')}
+                  aria-label={t('nav.notifications')}
                   className="relative inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 transition-colors cursor-pointer"
                 >
                   <Bell className="w-4 h-4" />
@@ -138,9 +138,9 @@ export default function Navbar({
                   <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl border border-slate-200 shadow-xl z-50 overflow-hidden">
                     <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900">การแจ้งเตือน</span>
+                        <span className="text-xs font-bold text-slate-900">{t('nav.notifications')}</span>
                         <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
-                          {notifications.length} รายการ
+                          {notifications.length} {isEn ? 'items' : 'รายการ'}
                         </span>
                       </div>
                       {notifications.length > 0 && (
@@ -150,7 +150,7 @@ export default function Navbar({
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 px-2 py-1 rounded-md transition-colors cursor-pointer"
                         >
                           <CheckCheck className="w-3.5 h-3.5" />
-                          <span>อ่านแล้วทั้งหมด</span>
+                          <span>{t('nav.markAllRead')}</span>
                         </button>
                       )}
                     </div>
@@ -158,7 +158,7 @@ export default function Navbar({
                     <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
                       {notifications.length === 0 ? (
                         <div className="py-8 px-4 text-center text-xs text-slate-500">
-                          ยังไม่มีการแจ้งเตือนใหม่ในขณะนี้
+                          {t('nav.noNotifications')}
                         </div>
                       ) : (
                         notifications.map((item) => (
@@ -254,11 +254,11 @@ export default function Navbar({
 
                 <button
                   onClick={onLogout}
-                  title="ออกจากระบบ (Logout)"
+                  title={t('common.logout')}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">ออกจากระบบ</span>
+                  <span className="hidden md:inline">{t('common.logout')}</span>
                 </button>
               </div>
             )}

@@ -1,13 +1,15 @@
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
+const { resolveRequestLang, localizeErrorMessage } = require('../utils/i18n');
 
-function errorHandler(err, _req, res, _next) {
+function errorHandler(err, req, res, _next) {
+  const lang = resolveRequestLang(req);
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({
       success: false,
       error: {
         code: err.code,
-        message: err.message,
+        message: localizeErrorMessage(err.message, err.code, lang),
         details: err.details || undefined,
       },
     });
@@ -18,7 +20,7 @@ function errorHandler(err, _req, res, _next) {
       success: false,
       error: {
         code: 'INVALID_JSON',
-        message: 'รูปแบบ JSON ในคำขอไม่ถูกต้อง',
+        message: localizeErrorMessage('รูปแบบ JSON ในคำขอไม่ถูกต้อง', 'INVALID_JSON', lang),
       },
     });
   }
@@ -28,7 +30,7 @@ function errorHandler(err, _req, res, _next) {
       success: false,
       error: {
         code: 'DUPLICATE_ENTRY',
-        message: 'ข้อมูลซ้ำกับที่มีอยู่ในฐานข้อมูล',
+        message: localizeErrorMessage('ข้อมูลซ้ำกับที่มีอยู่ในฐานข้อมูล', 'DUPLICATE_ENTRY', lang),
       },
     });
   }
@@ -38,7 +40,11 @@ function errorHandler(err, _req, res, _next) {
       success: false,
       error: {
         code: 'FOREIGN_KEY_CONSTRAINT',
-        message: 'ข้อมูลอ้างอิงไม่ถูกต้องหรือไม่สามารถลบได้เนื่องจากมีรายการที่เชื่อมโยงอยู่',
+        message: localizeErrorMessage(
+          'ข้อมูลอ้างอิงไม่ถูกต้องหรือไม่สามารถลบได้เนื่องจากมีรายการที่เชื่อมโยงอยู่',
+          'FOREIGN_KEY_CONSTRAINT',
+          lang
+        ),
       },
     });
   }
@@ -48,7 +54,7 @@ function errorHandler(err, _req, res, _next) {
       success: false,
       error: {
         code: 'NOT_NULL_CONSTRAINT',
-        message: 'ข้อมูลบางคอลัมน์ห้ามเป็นค่าว่าง (NOT NULL)',
+        message: localizeErrorMessage('ข้อมูลบางคอลัมน์ห้ามเป็นค่าว่าง (NOT NULL)', 'NOT_NULL_CONSTRAINT', lang),
       },
     });
   }
@@ -63,7 +69,11 @@ function errorHandler(err, _req, res, _next) {
       success: false,
       error: {
         code: 'DATABASE_UNAVAILABLE',
-        message: 'ไม่สามารถเชื่อมต่อฐานข้อมูล MariaDB/MySQL ได้ กรุณาตรวจสอบการตั้งค่า .env และสถานะบริการฐานข้อมูล',
+        message: localizeErrorMessage(
+          'ไม่สามารถเชื่อมต่อฐานข้อมูล MariaDB/MySQL ได้ กรุณาตรวจสอบการตั้งค่า .env และสถานะบริการฐานข้อมูล',
+          'DATABASE_UNAVAILABLE',
+          lang
+        ),
       },
     });
   }
@@ -76,7 +86,10 @@ function errorHandler(err, _req, res, _next) {
     success: false,
     error: {
       code: 'INTERNAL_SERVER_ERROR',
-      message: env.nodeEnv === 'development' && err?.message ? err.message : 'เกิดข้อผิดพลาดภายในระบบ',
+      message:
+        env.nodeEnv === 'development' && err?.message
+          ? err.message
+          : localizeErrorMessage('เกิดข้อผิดพลาดภายในระบบ', 'INTERNAL_SERVER_ERROR', lang),
     },
   });
 }

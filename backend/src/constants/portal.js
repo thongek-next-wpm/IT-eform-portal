@@ -136,10 +136,10 @@ const AUDIT_ACTIONS = {
 };
 
 const HOSPITAL_INFO = {
-  nameTh: 'โรงพยาบาล อินเตอร์เมดฯ',
-  nameEn: 'Intermed Hospital',
-  organization: 'บริษัท โรงพยาบาลอินเตอร์เมดฯ จำกัด (มหาชน)',
-  departmentIt: 'ฝ่ายบริหารสารสนเทศ (IT Department)',
+  nameTh: 'ฝ่ายสารสนเทศ',
+  nameEn: 'IT Department',
+  organization: '',
+  departmentIt: 'ฝ่ายสารสนเทศ (IT Department)',
   year: '2569',
   standardCode: 'ITGC-01',
 };

@@ -47,7 +47,7 @@ test('IT Routine Logs API & Service - F-COM-001 to F-COM-008 CRUD', async (t) =>
       logDate: '2026-11-04',
       logTime: '09:00',
       itemName: 'ห้องเซิร์ฟเวอร์หลัก',
-      department: 'ฝ่ายบริหารสารสนเทศ (IT)',
+      department: 'ฝ่ายสารสนเทศ (IT)',
       status: 'NORMAL',
       operatorName: 'นายธนกฤต สุวรรณดี',
       details: {
@@ -163,7 +163,7 @@ test('IT Routine Logs API & Service - F-COM-001 to F-COM-008 CRUD', async (t) =>
 
   await t.test('7. Submitting & approving IMH-IT-XXX requests auto-syncs into F-COM-008 without duplicates', async () => {
     pool.rawDb.exec(`
-      INSERT OR IGNORE INTO departments (id, code, name_th, division) VALUES (1, 'HR', 'แผนกฝ่ายบุคคล', 'HR'), (2, 'IT', 'ฝ่ายบริหารสารสนเทศ (IT)', 'IT');
+      INSERT OR IGNORE INTO departments (id, code, name_th, division) VALUES (1, 'HR', 'แผนกฝ่ายบุคคล', 'HR'), (2, 'IT', 'ฝ่ายสารสนเทศ (IT)', 'IT');
       INSERT OR IGNORE INTO employees (id, emp_code, title, first_name_th, last_name_th, position, department_id, role_id, is_active, account_status)
       VALUES
         (1, 'IMH-5012', 'น.ส.', 'ศิริพร', 'บุญมี', 'เจ้าหน้าที่ HR', 1, 1, 1, 'ACTIVE'),

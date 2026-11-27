@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 /**
  * Reusable modal confirmation dialog to eliminate window.confirm / alert.
@@ -17,15 +18,19 @@ import { AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
  */
 export default function ConfirmDialog({
   isOpen,
-  title = 'ยืนยันการทำรายการ',
+  title,
   message,
-  confirmText = 'ยืนยัน',
-  cancelText = 'ยกเลิก',
+  confirmText,
+  cancelText,
   type = 'warning',
   onConfirm,
   onCancel,
   isLoading = false,
 }) {
+  const { t, isEn } = useLanguage();
+  const resolvedTitle = title ?? (isEn ? 'Confirm Action' : 'ยืนยันการทำรายการ');
+  const resolvedConfirmText = confirmText ?? t('common.confirm');
+  const resolvedCancelText = cancelText ?? t('common.cancel');
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -84,7 +89,7 @@ export default function ConfirmDialog({
 
           <div className="flex-1 min-w-0">
             <h3 className="text-base font-bold text-slate-900 leading-tight">
-              {title}
+              {resolvedTitle}
             </h3>
             <div className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
               {message}

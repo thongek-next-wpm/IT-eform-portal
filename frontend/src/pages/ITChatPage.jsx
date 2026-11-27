@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { DEPARTMENTS } from "../data/masterData";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import { useLanguage } from "../i18n/LanguageContext";
 
 // Authentic LINE Speech Bubble SVG
 export const LineIcon = ({ className = "w-4 h-4" }) => (
@@ -62,7 +63,7 @@ const CATEGORY_FORM_MAP = {
 
 function parseReplies(
   itNote,
-  defaultSender = "ฝ่ายบริหารสารสนเทศ (IT Support)",
+  defaultSender = "ฝ่ายสารสนเทศ (IT Support)",
   defaultTime = null,
 ) {
   if (!itNote || !String(itNote).trim()) return [];
@@ -79,7 +80,7 @@ function parseReplies(
     {
       id: "legacy-1",
       text: raw,
-      sender: defaultSender || "ฝ่ายบริหารสารสนเทศ (IT Support)",
+      sender: defaultSender || "ฝ่ายสารสนเทศ (IT Support)",
       createdAt: defaultTime || null,
     },
   ];
@@ -95,6 +96,7 @@ export default function ITChatPage({
   onOpenForm,
   onSendMessage,
 }) {
+  const { t, isEn } = useLanguage();
   const [filterTab, setFilterTab] = useState("ALL"); // 'ALL' | 'NEW' | 'IN_PROGRESS' | 'RESOLVED'
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedChatId, setSelectedChatId] = useState(null);
@@ -386,7 +388,7 @@ export default function ITChatPage({
                   : "text-slate-600 hover:bg-slate-200/60"
               }`}
             >
-              ทั้งหมด ({messages.length})
+              {t('common.all')} ({messages.length})
             </button>
             <button
               type="button"
@@ -397,7 +399,7 @@ export default function ITChatPage({
                   : "text-slate-600 hover:bg-slate-200/60"
               }`}
             >
-              <span>รอไอที</span>
+              <span>{isEn ? 'Pending IT' : 'รอไอที'}</span>
               {newCount > 0 && (
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
               )}
@@ -411,7 +413,7 @@ export default function ITChatPage({
                   : "text-slate-600 hover:bg-slate-200/60"
               }`}
             >
-              กำลังทำ ({inProgressCount})
+              {isEn ? `In Progress (${inProgressCount})` : `กำลังทำ (${inProgressCount})`}
             </button>
             <button
               type="button"
@@ -422,7 +424,7 @@ export default function ITChatPage({
                   : "text-slate-600 hover:bg-slate-200/60"
               }`}
             >
-              เสร็จ ({resolvedCount})
+              {isEn ? `Resolved (${resolvedCount})` : `เสร็จ (${resolvedCount})`}
             </button>
           </div>
 
@@ -432,10 +434,10 @@ export default function ITChatPage({
               <div className="py-16 px-4 text-center text-slate-400">
                 <LineIcon className="w-10 h-10 mx-auto text-slate-300 fill-slate-300 mb-2" />
                 <p className="text-xs font-semibold text-slate-600">
-                  ไม่มีข้อความในหมวดนี้
+                  {isEn ? 'No messages in this category' : 'ไม่มีข้อความในหมวดนี้'}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  สามารถกดปุ่ม &quot;ทักแชทใหม่&quot; เพื่อส่งข้อความได้ตลอดเวลา
+                  {isEn ? 'Click "New Chat" to send a message anytime.' : 'สามารถกดปุ่ม "ทักแชทใหม่" เพื่อส่งข้อความได้ตลอดเวลา'}
                 </p>
               </div>
             ) : (
@@ -930,7 +932,7 @@ export default function ITChatPage({
                               {reply.sender ||
                                 (isUserReply
                                   ? activeMsg.senderName
-                                  : "ฝ่ายบริหารสารสนเทศ (IT Support)")}
+                                  : "ฝ่ายสารสนเทศ (IT Support)")}
                             </span>
                           </div>
                           <div>
@@ -976,7 +978,7 @@ export default function ITChatPage({
                       <div className="text-right min-w-0 flex-1">
                         <div className="flex items-center justify-end gap-1.5 mb-1 flex-wrap">
                           <span className="text-[10.5px] text-emerald-800 font-bold">
-                            {reply.sender || "ฝ่ายบริหารสารสนเทศ (IT Support)"}
+                            {reply.sender || "ฝ่ายสารสนเทศ (IT Support)"}
                           </span>
                         </div>
 

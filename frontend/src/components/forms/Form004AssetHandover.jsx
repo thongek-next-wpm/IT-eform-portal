@@ -189,7 +189,7 @@ export default function Form004AssetHandover({
     isReceive ? ['IT_ACTION'] : ['REQUESTER'],
     {
       signerName: data.approvals.giverSign || (isReceive ? '' : data.employeeName),
-      position: isReceive ? 'ฝ่ายบริหารสารสนเทศ (IT)' : data.position,
+      position: isReceive ? 'ฝ่ายสารสนเทศ (IT)' : data.position,
       date: data.approvals.giverDate || data.requestDate,
     },
     isDigitalSign,
@@ -199,7 +199,7 @@ export default function Form004AssetHandover({
     isReceive ? ['REQUESTER'] : ['IT_ACTION'],
     {
       signerName: data.approvals.receiverSign || (isReceive ? data.employeeName : ''),
-      position: isReceive ? data.position : 'ฝ่ายบริหารสารสนเทศ (IT)',
+      position: isReceive ? data.position : 'ฝ่ายสารสนเทศ (IT)',
       date: data.approvals.receiverDate || data.requestDate,
     },
     isDigitalSign,

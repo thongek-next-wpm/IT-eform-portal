@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import BrandMark from '../components/common/BrandMark';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   ClipboardList,
   Plus,
@@ -185,6 +187,7 @@ export default function RoutineLogsPage({
   selectedRoutineCode = null,
   onSelectRoutineCode,
 }) {
+  const { t, isEn } = useLanguage();
   // Navigation: null = Master Checklist, or formCode string ('F-COM-001', etc.)
   const [activeFormCode, setActiveFormCode] = useState(selectedRoutineCode);
   const [summary, setSummary] = useState([]);
@@ -436,10 +439,10 @@ export default function RoutineLogsPage({
                 </div>
                 <div>
                   <h1 className="text-lg font-bold text-slate-900 mt-0.5">
-                    แบบฟอร์มบันทึกงานประจำในระบบ IT
+                    {t('routineLogs.title')}
                   </h1>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {HOSPITAL_INFO.organization} — {HOSPITAL_INFO.departmentIt}
+                    {HOSPITAL_INFO.organization ? `${HOSPITAL_INFO.organization} — ` : ''}{t('common.itDept')}
                   </p>
                 </div>
               </div>
@@ -452,7 +455,7 @@ export default function RoutineLogsPage({
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-700" />
                 <h2 className="font-bold text-slate-800 text-xs sm:text-sm">
-                  รายการแบบฟอร์มบันทึกงานประจำทั้งหมด
+                  {isEn ? 'All Routine Operations Forms (F-COM)' : 'รายการแบบฟอร์มบันทึกงานประจำทั้งหมด'}
                 </h2>
               </div>
 
@@ -874,9 +877,9 @@ export default function RoutineLogsPage({
               {/* Hospital Header for Print */}
               <div className="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-3">
                 <div className="flex items-center gap-3">
-                  <img src="/logo.png" alt="IMH Logo" className="h-10 object-contain" />
+                  <BrandMark variant="print" />
                   <div>
-                    <h2 className="text-sm font-bold uppercase tracking-wide">{HOSPITAL_INFO.organization}</h2>
+                    <h2 className="text-sm font-bold uppercase tracking-wide">{HOSPITAL_INFO.organization || HOSPITAL_INFO.departmentIt}</h2>
                     <h1 className="text-base font-bold">{currentFormMeta.title}</h1>
                     <p className="text-[11px] text-slate-600">{HOSPITAL_INFO.departmentIt} — ความถี่: {currentFormMeta.frequency}</p>
                   </div>
@@ -948,7 +951,7 @@ export default function RoutineLogsPage({
                 <div className="border border-slate-400 p-3 rounded text-center">
                   <p className="font-bold mb-8">ลงชื่อ .............................................................. ผู้รับรอง / ผู้จัดการฝ่ายไอที</p>
                   <p>( นายกฤษณะ ยุทธการ )</p>
-                  <p className="text-[10.5px] text-slate-500 mt-1">ตำแหน่ง: ผู้จัดการฝ่ายบริหารสารสนเทศ (IT Manager)</p>
+                  <p className="text-[10.5px] text-slate-500 mt-1">ตำแหน่ง: ผู้จัดการฝ่ายสารสนเทศ (IT Manager)</p>
                   <p className="text-[10.5px] text-slate-500">วันที่ .......... / .......... / .............</p>
                 </div>
               </div>

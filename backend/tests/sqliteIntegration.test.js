@@ -307,8 +307,8 @@ test('Real SQLite engine (schema.sqlite.sql): full CRUD, all 8 forms, approvals,
     const dbHtmlRes = await fetch(`${baseUrl}/db`);
     assert.equal(dbHtmlRes.status, 200);
     const dbHtmlText = await dbHtmlRes.text();
-    assert.match(dbHtmlText, /จัดการฐานข้อมูล IMH-IT/);
-    assert.match(dbHtmlText, /เข้าสู่ระบบหลังบ้าน IMH-IT/);
+    assert.match(dbHtmlText, /จัดการฐานข้อมูล IT/);
+    assert.match(dbHtmlText, /เข้าสู่ระบบหลังบ้าน IT/);
 
     const dbCssRes = await fetch(`${baseUrl}/db/styles.css`);
     assert.equal(dbCssRes.status, 200);
@@ -683,7 +683,7 @@ test('ensureAuthBootstrap safely upgrades legacy SQLite schema without username/
       role_id INTEGER NOT NULL,
       is_active INTEGER DEFAULT 1
     );
-    INSERT INTO departments (code, name_th) VALUES ('IT', 'ฝ่ายบริหารสารสนเทศ (IT)');
+    INSERT INTO departments (code, name_th) VALUES ('IT', 'ฝ่ายสารสนเทศ (IT)');
     INSERT INTO roles (role_code, role_name_th) VALUES ('REQUESTER', 'พนักงานทั่วไป'), ('IT_MANAGER', 'ผู้จัดการ IT');
     INSERT INTO employees (emp_code, title, first_name_th, last_name_th, position, department_id, role_id, is_active)
     VALUES ('OLD-INACTIVE', 'นาย', 'ทดสอบ', 'ปิดเดิม', 'พนักงาน', 1, 1, 0);

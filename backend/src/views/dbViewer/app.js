@@ -52,6 +52,7 @@
     {
       id: "master",
       title: "ข้อมูลหลักระบบ",
+      titleEn: "Master Data",
       icon: "building",
       tone: "tone-blue",
       tables: ["departments", "roles", "employees", "assets"],
@@ -59,6 +60,7 @@
     {
       id: "tracking",
       title: "ติดตามคำขอและอนุมัติ",
+      titleEn: "Requests & Approvals",
       icon: "inbox",
       tone: "tone-amber",
       tables: [
@@ -72,6 +74,7 @@
     {
       id: "forms_service",
       title: "ฟอร์มขอบริการ / ซ่อม",
+      titleEn: "Service & Repair Forms",
       icon: "wrench",
       tone: "tone-indigo",
       tables: [
@@ -84,6 +87,7 @@
     {
       id: "forms_security",
       title: "ฟอร์มรหัส / ข้อมูล / ตรวจ",
+      titleEn: "Security & Audit Forms",
       icon: "shield",
       tone: "tone-teal",
       tables: [
@@ -773,7 +777,32 @@
     el.appendChild(makeSvgIcon(overrideIcon || meta.icon, ""));
   }
 
+  var TABLE_LABELS_EN = {
+    departments: "Departments",
+    roles: "User Roles",
+    employees: "Employees",
+    assets: "IT Assets",
+    service_requests: "Audit / Service Requests",
+    approval_workflows: "Approval Workflows",
+    audit_trails: "Audit Trails",
+    it_helpdesk_messages: "IT Helpdesk Messages",
+    it_routine_logs: "IT Routine Logs (F-COM)",
+    form_001_accounts: "Form 001: User & Password",
+    form_002_repairs: "Form 002: IT Repair",
+    form_003_requests: "Form 003: IT Request",
+    form_004_assets: "Form 004: Asset Handover",
+    form_004_asset_items: "Form 004: Asset Items",
+    form_005_reset_passwords: "Form 005: Reset Password",
+    form_006_media_disposals: "Form 006: Media Disposal",
+    form_007_data_transfers: "Form 007: Data Transfer",
+    form_008_maintenance_checklists: "Form 008: PM Checklist",
+    form_008_checklist_items: "Form 008: Checklist Items",
+  };
+
   function getTableLabel(name) {
+    if (getDbLang() === "en") {
+      return TABLE_LABELS_EN[name] || TABLE_LABELS_TH[name] || name;
+    }
     return TABLE_LABELS_TH[name] || name;
   }
 
@@ -1044,7 +1073,7 @@
       if (matched.length > 0) {
         groups.push({
           id: def.id,
-          title: def.title,
+          title: getDbLang() === "en" ? def.titleEn || def.title : def.title,
           icon: def.icon,
           tone: def.tone,
           items: matched,
@@ -1079,7 +1108,10 @@
       groups.every(function (g) {
         return Boolean(state.collapsedGroups[g.id]);
       });
-    toggleAllGroupsBtn.textContent = allCollapsed ? "กางทั้งหมด" : "ย่อทั้งหมด";
+    var isEn = getDbLang() === "en";
+    toggleAllGroupsBtn.textContent = allCollapsed
+      ? isEn ? "Expand All" : "กางทั้งหมด"
+      : isEn ? "Collapse All" : "ย่อทั้งหมด";
   }
 
   function renderTableList() {
@@ -2580,7 +2612,7 @@
         {
           title: "3. ส่วนของฝ่าย IT",
           desc: "ตั้งค่าบัญชี & บันทึก IT",
-          sectionTitle: "ส่วนของฝ่ายบริหารสารสนเทศ (IT Setup)",
+          sectionTitle: "ส่วนของฝ่ายสารสนเทศ (IT Setup)",
           sectionHint:
             "สำหรับเจ้าหน้าที่ IT กรอกข้อมูลบัญชีและเครื่องที่จัดสรร",
           fields: [
@@ -2762,7 +2794,7 @@
             },
             {
               col: "it_opinion",
-              label: "ความเห็นฝ่ายบริหารสารสนเทศ (IT)",
+              label: "ความเห็นฝ่ายสารสนเทศ (IT)",
               type: "textarea",
               span: 2,
             },
@@ -3452,7 +3484,7 @@
           "",
         execWf.approverPosition ||
           itWf.approverPosition ||
-          "ฝ่ายบริหารสารสนเทศ",
+          "ฝ่ายสารสนเทศ",
         fmtWfDate(execWf, fmtWfDate(itWf, ap.executiveDate || ap.itStaffDate)),
         execWf.digitalSignatureHash ||
           itWf.digitalSignatureHash ||
@@ -3501,13 +3533,15 @@
     var bodyHtml =
       '<div class="dps-header">' +
       '<div class="dps-brand">' +
-      '<svg width="68" height="36" viewBox="0 0 68 36" style="flex-shrink:0">' +
-      '<rect x="0" y="0" width="68" height="36" rx="6" fill="#059669"/>' +
-      '<text x="34" y="24" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="18" letter-spacing="1.5">IMH</text>' +
+      '<div class="doc-imh-logo" aria-hidden="true">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' +
+      '<path d="m9 12 2 2 4-4"/>' +
       "</svg>" +
+      "</div>" +
       "<div>" +
-      '<div class="dps-org-title">โรงพยาบาล อินเตอร์เมดฯ</div>' +
-      '<div class="dps-org-sub">บริษัท โรงพยาบาลอินเตอร์เมดฯ จำกัด (มหาชน) | ฝ่ายบริหารสารสนเทศ (IT Department)</div>' +
+      '<div class="dps-org-title">ฝ่ายสารสนเทศ (IT Department)</div>' +
+      '<div class="dps-org-sub">ระบบแบบฟอร์มอิเล็กทรอนิกส์ด้านไอที (IT E-Service Portal)</div>' +
       '<div class="dps-org-std">มาตรฐานการควบคุมทั่วไปด้านเทคโนโลยีสารสนเทศ (ITGC-01) ประจำปี 2569</div>' +
       "</div>" +
       "</div>" +
@@ -3779,10 +3813,15 @@
     header.className = "doc-header";
     header.innerHTML =
       '<div class="doc-brand">' +
-      '<div class="doc-imh-logo">IMH</div>' +
+      '<div class="doc-imh-logo" aria-hidden="true">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' +
+      '<path d="m9 12 2 2 4-4"/>' +
+      "</svg>" +
+      "</div>" +
       "<div>" +
-      '<div class="doc-org-name">โรงพยาบาล อินเตอร์เมดฯ</div>' +
-      '<div class="doc-org-sub">บริษัท โรงพยาบาลอินเตอร์เมดฯ จำกัด (มหาชน) | ฝ่ายบริหารสารสนเทศ (IT Department)</div>' +
+      '<div class="doc-org-name">ฝ่ายสารสนเทศ (IT Department)</div>' +
+      '<div class="doc-org-sub">ระบบแบบฟอร์มอิเล็กทรอนิกส์ด้านไอที (IT E-Service Portal)</div>' +
       '<div class="doc-org-std">มาตรฐานการควบคุมทั่วไปด้านเทคโนโลยีสารสนเทศ (ITGC-01) ประจำปี 2569</div>' +
       "</div>" +
       "</div>" +
@@ -4980,7 +5019,7 @@
       frequency: "ทุกวัน (Daily)",
       showTime: true,
       defaultItemName: "ห้องเซิร์ฟเวอร์หลัก",
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ตรวจเช็ค",
       detailFields: [
         {
@@ -5032,7 +5071,7 @@
       frequency: "ทุกวัน (Daily)",
       showTime: true,
       defaultItemName: "เครื่องวัดอุณหภูมิห้องเซิร์ฟเวอร์",
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ตรวจเช็ค",
       detailFields: [
         {
@@ -5070,7 +5109,7 @@
         required: true,
         detailKey: "job_name",
       },
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ดำเนินการ",
       detailFields: [
         {
@@ -5119,7 +5158,7 @@
         required: true,
         detailKey: "device_info",
       },
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ช่างผู้ดำเนินการ",
       detailFields: [
         {
@@ -5147,7 +5186,7 @@
         placeholder: "เช่น PC แผนกฝ่ายการเงิน (12 เครื่อง)",
         required: true,
       },
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ตรวจสอบ",
       detailFields: [
         {
@@ -5178,7 +5217,7 @@
       frequency: "ทุกเดือน (Monthly)",
       showTime: false,
       defaultItemName: "Firewall Gateway หลัก",
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ตรวจสอบ",
       detailFields: [
         {
@@ -5216,7 +5255,7 @@
       frequency: "ทุกเดือน (Monthly / 90 วัน)",
       showTime: false,
       defaultItemName: "Firewall Traffic Log (90 วัน)",
-      defaultDepartment: "ฝ่ายบริหารสารสนเทศ (IT)",
+      defaultDepartment: "ฝ่ายสารสนเทศ (IT)",
       operatorLabel: "ผู้ดำเนินการ",
       detailFields: [
         {
@@ -7365,6 +7404,7 @@
 
   function renderDashboard() {
     if (!state.dashboardData) return;
+    var isEn = getDbLang() === "en";
     var stats = state.dashboardData.stats || {};
     var recentRequests = state.dashboardData.recentRequests || [];
     var recentMessages = state.dashboardData.recentMessages || [];
@@ -7373,37 +7413,38 @@
       homeKpiGridEl.innerHTML = "";
       var kpis = [
         {
-          label: "คำขอทั้งหมดในระบบ",
+          label: isEn ? "Total Requests" : "คำขอทั้งหมดในระบบ",
           value: stats.totalRequests || 0,
-          sub: "คลิกเพื่อดูรายการติดตาม Audit",
+          sub: isEn ? "Click to view Audit tracking" : "คลิกเพื่อดูรายการติดตาม Audit",
           icon: "fileText",
           tone: "tone-slate",
           statusFilter: "ALL",
         },
         {
-          label: "รอฝ่าย IT ตรวจ / อนุมัติ",
+          label: isEn ? "Pending IT / Approval" : "รอฝ่าย IT ตรวจ / อนุมัติ",
           value: stats.pendingCount || 0,
-          sub:
-            "รอหัวหน้า " +
-            (stats.pendingHeadCount || 0) +
-            " • รอ IT " +
-            (stats.pendingItCount || 0),
+          sub: isEn
+            ? "Head " + (stats.pendingHeadCount || 0) + " • IT " + (stats.pendingItCount || 0)
+            : "รอหัวหน้า " +
+              (stats.pendingHeadCount || 0) +
+              " • รอ IT " +
+              (stats.pendingItCount || 0),
           icon: "history",
           tone: "tone-amber",
           statusFilter: "PENDING_IT",
         },
         {
-          label: "กำลังดำเนินการ (IT)",
+          label: isEn ? "In Progress (IT)" : "กำลังดำเนินการ (IT)",
           value: stats.inProgressCount || 0,
-          sub: "คลิกเพื่อดูงานที่กำลังทำ",
+          sub: isEn ? "Click to view active tasks" : "คลิกเพื่อดูงานที่กำลังทำ",
           icon: "wrench",
           tone: "tone-blue",
           statusFilter: "IN_PROGRESS",
         },
         {
-          label: "เสร็จสมบูรณ์แล้ว",
+          label: isEn ? "Completed" : "เสร็จสมบูรณ์แล้ว",
           value: stats.completedCount || 0,
-          sub: "คลิกเพื่อพิมพ์รายงาน Audit",
+          sub: isEn ? "Click to print Audit report" : "คลิกเพื่อพิมพ์รายงาน Audit",
           icon: "badgeCheck",
           tone: "tone-green",
           statusFilter: "COMPLETED",
@@ -7452,68 +7493,82 @@
       var shortcuts = [
         {
           table: "service_requests",
-          title: "ติดตามตรวจ Audit",
-          desc: "ตรวจสอบสถานะคำขอ IMH-IT-001..008 และพิมพ์รายงาน A4",
+          title: isEn ? "Audit Tracker" : "ติดตามตรวจ Audit",
+          desc: isEn
+            ? "Inspect IT-001..008 request statuses and print A4 reports"
+            : "ตรวจสอบสถานะคำขอ IT-001..008 และพิมพ์รายงาน A4",
           badge:
             (stats.pendingItCount || 0) > 0
-              ? "รอ IT " + stats.pendingItCount
-              : (stats.totalRequests || 0) + " รายการ",
+              ? (isEn ? "IT " : "รอ IT ") + stats.pendingItCount
+              : (stats.totalRequests || 0) + (isEn ? " items" : " รายการ"),
           alert: (stats.pendingItCount || 0) > 0,
           icon: "badgeCheck",
           tone: "tone-amber",
         },
         {
           table: "it_routine_logs",
-          title: "บันทึกงานประจำ IT (F-COM)",
-          desc: "สมุดบันทึก F-COM-001 ถึง F-COM-008 ประจำวันของฝ่าย IT",
-          badge: (stats.routineTotal || 0) + " รายการ",
+          title: isEn ? "IT Routine Logs (F-COM)" : "บันทึกงานประจำ IT (F-COM)",
+          desc: isEn
+            ? "Daily IT operational logbooks F-COM-001 to F-COM-008"
+            : "สมุดบันทึก F-COM-001 ถึง F-COM-008 ประจำวันของฝ่าย IT",
+          badge: (stats.routineTotal || 0) + (isEn ? " items" : " รายการ"),
           alert: (stats.routineAbnormalCount || 0) > 0,
           icon: "clipboardCheck",
           tone: "tone-teal",
         },
         {
           table: "it_helpdesk_messages",
-          title: "กล่องข้อความ IT Helpdesk",
-          desc: "ดูและตอบกลับข้อความสอบถาม/แจ้งปัญหาจากพนักงาน",
+          title: isEn ? "IT Helpdesk Inbox" : "กล่องข้อความ IT Helpdesk",
+          desc: isEn
+            ? "View and reply to employee support & incident messages"
+            : "ดูและตอบกลับข้อความสอบถาม/แจ้งปัญหาจากพนักงาน",
           badge:
             (stats.newMessageCount || 0) > 0
-              ? "ใหม่ " + stats.newMessageCount
-              : "ปกติ",
+              ? (isEn ? "New " : "ใหม่ ") + stats.newMessageCount
+              : isEn ? "Normal" : "ปกติ",
           alert: (stats.newMessageCount || 0) > 0,
           icon: "inbox",
           tone: "tone-blue",
         },
         {
           table: "audit_trails",
-          title: "บันทึกการใช้งานระบบ",
-          desc: "ตรวจสอบประวัติ Login, CRUD และดาวน์โหลด CSV / Excel",
-          badge: "Log ระบบ",
+          title: isEn ? "System Audit Trails" : "บันทึกการใช้งานระบบ",
+          desc: isEn
+            ? "Inspect Login, CRUD logs and export CSV / Excel"
+            : "ตรวจสอบประวัติ Login, CRUD และดาวน์โหลด CSV / Excel",
+          badge: isEn ? "System Log" : "Log ระบบ",
           alert: false,
           icon: "history",
           tone: "tone-slate",
         },
         {
           table: "employees",
-          title: "รายชื่อพนักงาน & สิทธิ์",
-          desc: "จัดการบัญชีผู้ใช้ สถานะพนักงาน และนำเข้าไฟล์ CSV/Excel",
-          badge: (stats.employeeActiveCount || 0) + " ใช้งาน",
+          title: isEn ? "Employees & Roles" : "รายชื่อพนักงาน & สิทธิ์",
+          desc: isEn
+            ? "Manage user accounts, status, and CSV/Excel import"
+            : "จัดการบัญชีผู้ใช้ สถานะพนักงาน และนำเข้าไฟล์ CSV/Excel",
+          badge: (stats.employeeActiveCount || 0) + (isEn ? " active" : " ใช้งาน"),
           alert: false,
           icon: "users",
           tone: "tone-teal",
         },
         {
           table: "assets",
-          title: "ทะเบียนอุปกรณ์ไอที",
-          desc: "คุมทะเบียนเครื่อง PC, Notebook, S/N และนำเข้าไฟล์ Excel",
-          badge: (stats.assetTotalCount || 0) + " เครื่อง",
+          title: isEn ? "IT Asset Registry" : "ทะเบียนอุปกรณ์ไอที",
+          desc: isEn
+            ? "Track PCs, Notebooks, Serial Numbers, and Excel import"
+            : "คุมทะเบียนเครื่อง PC, Notebook, S/N และนำเข้าไฟล์ Excel",
+          badge: (stats.assetTotalCount || 0) + (isEn ? " units" : " เครื่อง"),
           alert: (stats.assetRepairingCount || 0) > 0,
           icon: "laptop",
           tone: "tone-indigo",
         },
         {
           table: "form_001_accounts",
-          title: "ฟอร์ม 001: ตั้งค่า User IT",
-          desc: "กำหนด Username, รหัสผ่านเริ่มต้น และรหัสเครื่องพนักงาน",
+          title: isEn ? "Form 001: IT User Setup" : "ฟอร์ม 001: ตั้งค่า User IT",
+          desc: isEn
+            ? "Assign username, initial password, and workstation ID"
+            : "กำหนด Username, รหัสผ่านเริ่มต้น และรหัสเครื่องพนักงาน",
           badge: "IT Setup",
           alert: false,
           icon: "userPlus",
@@ -7521,8 +7576,10 @@
         },
         {
           table: "form_002_repairs",
-          title: "ฟอร์ม 002: บันทึกงานซ่อม IT",
-          desc: "บันทึกผลการซ่อม อุปกรณ์ อะไหล่ และส่งเคลม",
+          title: isEn ? "Form 002: IT Repair Logs" : "ฟอร์ม 002: บันทึกงานซ่อม IT",
+          desc: isEn
+            ? "Record repair results, parts, and warranty claims"
+            : "บันทึกผลการซ่อม อุปกรณ์ อะไหล่ และส่งเคลม",
           badge: "IT Repair",
           alert: false,
           icon: "wrench",
@@ -7557,7 +7614,7 @@
 
         var foot = document.createElement("div");
         foot.className = "quick-card-foot";
-        foot.textContent = "เปิดจัดการข้อมูล →";
+        foot.textContent = isEn ? "Open →" : "เปิดจัดการข้อมูล →";
 
         card.appendChild(top);
         card.appendChild(body);
@@ -7691,7 +7748,9 @@
       if (recentMessages.length === 0) {
         var emptyMsgCard = document.createElement("div");
         emptyMsgCard.className = "empty-row";
-        emptyMsgCard.textContent = "ยังไม่มีข้อความแชทติดต่อ IT ในขณะนี้";
+        emptyMsgCard.textContent = isEn
+          ? "No IT helpdesk chat messages yet"
+          : "ยังไม่มีข้อความแชทติดต่อ IT ในขณะนี้";
         homeMessagesListEl.appendChild(emptyMsgCard);
       } else {
         recentMessages.forEach(function (msg) {
@@ -8369,7 +8428,7 @@
           "PC",
           "Dell",
           "OptiPlex 7010",
-          "ฝ่ายบริหารสารสนเทศ (IT)",
+          "ฝ่ายสารสนเทศ (IT)",
           "IMH-5012",
           "ใช้งานอยู่",
         ],
@@ -9358,5 +9417,140 @@
       confirmDeleteRow({ force: true });
     });
 
+  // Bilingual TH/EN Support for DB Viewer
+  var DB_LANG_KEY = "imh_db_lang";
+  var DB_I18N = {
+    th: {
+      pageTitle: "จัดการฐานข้อมูล IT",
+      authTitle: "เข้าสู่ระบบหลังบ้าน IT",
+      identifierLabel: "ชื่อผู้ใช้ หรือ รหัสพนักงาน",
+      identifierPlaceholder: "กรอกชื่อผู้ใช้ หรือ รหัสพนักงาน",
+      passwordLabel: "รหัสผ่าน",
+      passwordPlaceholder: "กรอกรหัสผ่าน",
+      loginBtn: "เข้าสู่ระบบ",
+      authNote: "เฉพาะเจ้าหน้าที่ IT และผู้ดูแลระบบที่มีสิทธิ์ใช้งานเท่านั้น",
+      appTitle: "จัดการฐานข้อมูล IT",
+      notifBtn: "แจ้งเตือน",
+      notifPanelTitle: "การแจ้งเตือนระบบหลังบ้าน",
+      markAllRead: "อ่านแล้วทั้งหมด",
+      settingsBtn: "ตั้งค่า",
+      logoutBtn: "ออกจากระบบ",
+      homeNav: "หน้าแรก & แดชบอร์ด",
+      sidebarCategories: "หมวดหมู่ข้อมูล",
+      collapseAll: "ย่อทั้งหมด",
+      homeBannerTitle: "หน้าหลักระบบหลังบ้านฝ่ายสารสนเทศ (IT Backoffice)",
+      homeBannerDesc: "ศูนย์รวมดำเนินการคำขอ IT-001..008, บันทึกงานประจำ IT (F-COM), ติดตามตรวจ Audit และจัดการฐานข้อมูล",
+      openFrontendBtn: "เปิดหน้ายื่นคำขอ (หน้าบ้าน)",
+      refreshOverviewBtn: "อัปเดตภาพรวม",
+      quickShortcutsTitle: "ทางลัดงานฝ่าย IT และจัดการระบบ",
+      quickShortcutsHint: "คลิกเพื่อเข้าสู่หน้าจัดการข้อมูลทันที",
+      recentChatsTitle: "แชทสอบถาม / แจ้งปัญหา IT ล่าสุด (ตอบแชทจากหลังบ้านได้ทันที)",
+      recentChatsHint: "คลิก \"ตอบแชท\" เพื่อเปิดห้องแชทคุยโต้ตอบกับผู้แจ้งและอัปเดตสถานะ",
+      viewAllInboxBtn: "ดูกล่องข้อความทั้งหมด →",
+      recentRequestsTitle: "รายการคำขอล่าสุดในระบบ (ติดตามและกรอกส่วน IT)",
+      recentRequestsHint: "คลิก \"กรอกฟอร์ม IT\" เพื่อบันทึกรายละเอียด หรือ \"จัดการสถานะ\" เพื่ออัปเดตใบคำขอ",
+      homeSearchPlaceholder: "ค้นหารหัสคำขอ, ผู้แจ้ง, แผนก...",
+      colReqId: "รหัสคำขอ",
+      colForm: "แบบฟอร์ม",
+      colSubject: "หัวข้อคำขอ",
+      colRequester: "ผู้ขอใช้งาน",
+      colDept: "แผนก",
+      colStatus: "สถานะ",
+      colAction: "ดำเนินการ",
+    },
+    en: {
+      pageTitle: "IT Database Admin",
+      authTitle: "IT Backend Admin Sign In",
+      identifierLabel: "Username or Employee Code",
+      identifierPlaceholder: "Enter username or employee code",
+      passwordLabel: "Password",
+      passwordPlaceholder: "Enter password",
+      loginBtn: "Sign In",
+      authNote: "Authorized IT staff and administrators only",
+      appTitle: "IT Database Admin",
+      notifBtn: "Alerts",
+      notifPanelTitle: "Backend Notifications",
+      markAllRead: "Mark all read",
+      settingsBtn: "Settings",
+      logoutBtn: "Log Out",
+      homeNav: "Home & Dashboard",
+      sidebarCategories: "Data Categories",
+      collapseAll: "Collapse All",
+      homeBannerTitle: "IT Backoffice Administration",
+      homeBannerDesc: "Centralized hub for IT-001..008 requests, IT routine logs (F-COM), Audit tracking, and database management",
+      openFrontendBtn: "Open User Portal (Frontend)",
+      refreshOverviewBtn: "Refresh Overview",
+      quickShortcutsTitle: "IT Operations & System Shortcuts",
+      quickShortcutsHint: "Click any card to open data management immediately",
+      recentChatsTitle: "Recent IT Helpdesk Chats (Reply directly from Backoffice)",
+      recentChatsHint: "Click \"Reply\" to open the chat room and update ticket status",
+      viewAllInboxBtn: "View All Inbox →",
+      recentRequestsTitle: "Recent Service Requests (Track & Fill IT Section)",
+      recentRequestsHint: "Click \"Fill IT Form\" to record details or \"Manage Status\" to update",
+      homeSearchPlaceholder: "Search request ID, requester, department...",
+      colReqId: "Request ID",
+      colForm: "Form",
+      colSubject: "Subject",
+      colRequester: "Requester",
+      colDept: "Department",
+      colStatus: "Status",
+      colAction: "Action",
+    },
+  };
+
+  function getDbLang() {
+    try {
+      return localStorage.getItem(DB_LANG_KEY) === "en" ? "en" : "th";
+    } catch (_e) {
+      return "th";
+    }
+  }
+
+  function applyDbLang(lang) {
+    var activeLang = lang === "en" ? "en" : "th";
+    try {
+      localStorage.setItem(DB_LANG_KEY, activeLang);
+    } catch (_e) {}
+    document.documentElement.lang = activeLang;
+    var dict = DB_I18N[activeLang] || DB_I18N.th;
+    document.title = dict.pageTitle;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (dict[key]) el.setAttribute("placeholder", dict[key]);
+    });
+    document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === activeLang);
+    });
+    if (state.tables && state.tables.length > 0) {
+      renderTableList();
+    }
+    if (state.dashboardData) {
+      renderDashboard();
+    }
+  }
+
+  document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyDbLang(btn.getAttribute("data-lang-btn"));
+    });
+  });
+
+  // Intercept fetch to attach x-lang & Accept-Language on DB Viewer API calls
+  var origFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var nextInit = Object.assign({}, init || {});
+    var headers = new Headers(nextInit.headers || {});
+    var curLang = getDbLang();
+    if (!headers.has("x-lang")) headers.set("x-lang", curLang);
+    if (!headers.has("accept-language")) headers.set("accept-language", curLang);
+    nextInit.headers = headers;
+    return origFetch(input, nextInit);
+  };
+
+  applyDbLang(getDbLang());
   checkSession();
 })();

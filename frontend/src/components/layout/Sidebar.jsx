@@ -8,7 +8,8 @@ import {
   ClipboardCheck,
   Users,
 } from 'lucide-react';
-import { FORM_CATALOG, HOSPITAL_INFO } from '../../data/masterData';
+import { FORM_CATALOG, HOSPITAL_INFO, formatFormCode } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const FORM_SHORT_NAMES = {
   'IMH-IT-001': 'ขอใช้ User & Password',
@@ -40,6 +41,7 @@ export default function Sidebar({
   isMobileOpen = false,
   onCloseMobile,
 }) {
+  const { t, isEn } = useLanguage();
   const [isFormsDropdownOpen, setIsFormsDropdownOpen] = useState(
     activeTab === 'catalog' || activeTab === 'form_detail'
   );
@@ -62,11 +64,11 @@ export default function Sidebar({
   }, [activeTab]);
 
   const navItems = [
-    { id: 'dashboard', label: 'หน้าแรก & แดชบอร์ด', icon: LayoutDashboard },
-    { id: 'catalog', label: 'รายการแบบฟอร์ม', icon: FileSpreadsheet, isFormsDropdown: true },
+    { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { id: 'catalog', label: t('nav.catalog'), icon: FileSpreadsheet, isFormsDropdown: true },
     {
       id: 'inbox',
-      label: canUseItTools ? 'IT Helpdesk' : 'แชทติดต่อ IT',
+      label: canUseItTools ? t('nav.inboxStaff') : t('nav.inboxUser'),
       icon: Inbox,
       badge: unreadMessageCount,
     },
@@ -78,7 +80,7 @@ export default function Sidebar({
         {/* Main Navigation */}
         <div className="space-y-1">
           <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-            เมนูหลัก
+            {t('nav.mainMenu')}
           </p>
 
             {navItems.map((item) => {
@@ -119,7 +121,7 @@ export default function Sidebar({
                           e.stopPropagation();
                           setIsFormsDropdownOpen((prev) => !prev);
                         }}
-                        title={isFormsDropdownOpen ? 'ย่อเมนูแบบฟอร์ม' : 'ขยายเมนูแบบฟอร์ม'}
+                        title={isFormsDropdownOpen ? t('nav.collapseForms') : t('nav.expandForms')}
                         className="p-0.5 rounded hover:bg-emerald-100/60 transition-colors"
                       >
                         <ChevronDown
@@ -140,7 +142,7 @@ export default function Sidebar({
                               key={f.code}
                               type="button"
                               onClick={() => handleSelectForm(f.code)}
-                              title={f.title}
+                              title={isEn ? f.titleEn || f.title : f.title}
                               className={`w-full text-left px-2 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2 group cursor-pointer ${
                                 isSelected
                                   ? 'bg-emerald-100/80 text-emerald-900 font-bold border border-emerald-200'
@@ -152,14 +154,14 @@ export default function Sidebar({
                                   isSelected ? 'text-emerald-800' : 'text-slate-500 group-hover:text-emerald-700'
                                 }`}
                               >
-                                {f.code}
+                                {formatFormCode(f.code)}
                               </span>
                               <span
                                 className={`text-[11.5px] truncate ${
                                   isSelected ? 'text-emerald-900 font-bold' : 'text-slate-600 group-hover:text-slate-900'
                                 }`}
                               >
-                                {FORM_SHORT_NAMES[f.code] || f.title}
+                                {t(`formShortNames.${f.code}`, FORM_SHORT_NAMES[f.code] || f.title)}
                               </span>
                             </button>
                           );
@@ -191,7 +193,7 @@ export default function Sidebar({
                         <span className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white" />
                       </div>
                       <span className="truncate font-semibold">
-                        {canUseItTools ? 'IT Helpdesk' : 'แชทติดต่อ IT'}
+                        {canUseItTools ? t('nav.inboxStaff') : t('nav.inboxUser')}
                       </span>
                     </div>
 
@@ -238,7 +240,7 @@ export default function Sidebar({
           {canApproveRequests && (
             <div className="space-y-1 pt-2 border-t border-slate-100">
               <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                หมวดอนุมัติคำขอ
+                {t('nav.approvals')}
               </p>
               <button
                 type="button"
@@ -255,7 +257,7 @@ export default function Sidebar({
                       activeTab === 'approvals' ? 'text-amber-600' : 'text-amber-500'
                     }`}
                   />
-                  <span className="truncate">รายการรออนุมัติ</span>
+                  <span className="truncate">{t('nav.approvals')}</span>
                 </div>
                 {pendingApprovalCount > 0 ? (
                   <span className="ml-1.5 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full shrink-0">
@@ -273,7 +275,7 @@ export default function Sidebar({
           {canManageUsers && (
             <div className="space-y-1 pt-2 border-t border-slate-100">
               <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                จัดการบุคลากร (HR / Admin)
+                {t('nav.itAndAdmin')}
               </p>
               <button
                 type="button"
@@ -290,7 +292,7 @@ export default function Sidebar({
                       activeTab === 'permissions' ? 'text-pink-600' : 'text-pink-500'
                     }`}
                   />
-                  <span className="truncate">จัดการพนักงาน & สิทธิ์</span>
+                  <span className="truncate">{t('nav.permissions')}</span>
                 </div>
               </button>
             </div>
@@ -302,8 +304,8 @@ export default function Sidebar({
         <div className="flex items-center gap-2 text-xs text-slate-600">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <div>
-            <p className="font-semibold text-slate-800">ITGC Audit Compliance</p>
-            <p className="text-[11px] text-slate-500">รองรับประกาศใช้ ปี {HOSPITAL_INFO.year}</p>
+            <p className="font-semibold text-slate-800">{t('nav.auditCompliance')}</p>
+            <p className="text-[11px] text-slate-500">{t('nav.effectiveYear')} {HOSPITAL_INFO.year}</p>
           </div>
         </div>
       </div>

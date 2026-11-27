@@ -69,7 +69,7 @@ function createSeededState() {
       {
         id: 10,
         code: "IT",
-        name_th: "ฝ่ายบริหารสารสนเทศ (IT)",
+        name_th: "ฝ่ายสารสนเทศ (IT)",
         division: "สายงานเทคโนโลยีสารสนเทศ",
         created_at: new Date(),
       },

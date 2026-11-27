@@ -4,6 +4,7 @@ import {
   getStoredMessages,
   getCurrentUser,
 } from "./storage";
+import { getCurrentLang } from "../i18n/LanguageContext";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
@@ -56,6 +57,8 @@ async function fetchJson(endpoint, options = {}) {
 
   const headers = {
     "Content-Type": "application/json",
+    "Accept-Language": getCurrentLang(),
+    "x-lang": getCurrentLang(),
     "x-actor-role": actorRole,
     "x-actor-emp-code": actorEmpCode,
     ...(actorEmpId ? { "x-actor-emp-id": actorEmpId } : {}),

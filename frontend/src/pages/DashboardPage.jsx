@@ -1,12 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
   FORM_CATALOG,
+  formatFormCode,
   filterRequestsForUser,
   getPendingApprovalRequests,
   isApproverRole,
   canUserApproveRequest,
 } from '../data/masterData';
 import StatusBadge from '../components/common/StatusBadge';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   FileText,
   Clock,
@@ -61,6 +63,7 @@ export default function DashboardPage({
   onGoToCatalog,
   onGoToApprovals,
 }) {
+  const { t, isEn } = useLanguage();
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [quickFilterMode, setQuickFilterMode] = useState('PINNED'); // 'PINNED' or 'ALL'
@@ -186,10 +189,10 @@ export default function DashboardPage({
           <div className="flex items-center gap-2">
           </div>
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            ระบบแบบฟอร์มอิเล็กทรอนิกส์ด้านไอที
+            {t('dashboard.title')}
           </h1>
           <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-            ศูนย์รวมการยื่นคำขอ อนุมัติ ติดตามงาน และจัดพิมพ์เอกสารแบบฟอร์มมาตรฐาน โรงพยาบาล อินเตอร์เมดฯ
+            {t('dashboard.subtitle')}
           </p>
         </div>
       </div>
@@ -205,13 +208,13 @@ export default function DashboardPage({
               ? 'bg-white border-emerald-500 ring-2 ring-emerald-100 shadow-xs'
               : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
           }`}
-          title="คลิกเพื่อแสดงคำขอทั้งหมด"
+          title={t('dashboard.allRequests')}
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
             <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-slate-500 truncate">คำขอทั้งหมด</p>
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-slate-500 truncate">{t('dashboard.allRequests')}</p>
             <p className="text-lg sm:text-xl font-bold text-slate-900">{totalCount}</p>
           </div>
         </button>
@@ -225,13 +228,13 @@ export default function DashboardPage({
               ? 'bg-amber-50/50 border-amber-500 ring-2 ring-amber-100 shadow-xs'
               : 'bg-white border-slate-200 hover:border-amber-300 shadow-2xs'
           }`}
-          title="คลิกเพื่อกรองเฉพาะรายการรอการอนุมัติ"
+          title={t('dashboard.pendingApproval')}
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
             <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-amber-700 truncate">รอการอนุมัติ</p>
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-amber-700 truncate">{t('dashboard.pendingApproval')}</p>
             <p className="text-lg sm:text-xl font-bold text-amber-900">{pendingCount}</p>
           </div>
         </button>
@@ -245,13 +248,13 @@ export default function DashboardPage({
               ? 'bg-indigo-50/50 border-indigo-500 ring-2 ring-indigo-100 shadow-xs'
               : 'bg-white border-slate-200 hover:border-indigo-300 shadow-2xs'
           }`}
-          title="คลิกเพื่อกรองเฉพาะรายการกำลังดำเนินการ"
+          title={t('dashboard.inProgress')}
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
             <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-indigo-700 truncate">กำลังดำเนินการ</p>
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-indigo-700 truncate">{t('dashboard.inProgress')}</p>
             <p className="text-lg sm:text-xl font-bold text-indigo-900">{inProgressCount}</p>
           </div>
         </button>
@@ -265,13 +268,13 @@ export default function DashboardPage({
               ? 'bg-emerald-50/50 border-emerald-500 ring-2 ring-emerald-100 shadow-xs'
               : 'bg-white border-slate-200 hover:border-emerald-300 shadow-2xs'
           }`}
-          title="คลิกเพื่อกรองเฉพาะรายการเสร็จสมบูรณ์"
+          title={t('dashboard.completed')}
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
             <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-emerald-700 truncate">เสร็จสมบูรณ์</p>
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-emerald-700 truncate">{t('dashboard.completed')}</p>
             <p className="text-lg sm:text-xl font-bold text-emerald-900">{completedCount}</p>
           </div>
         </button>
@@ -300,7 +303,11 @@ export default function DashboardPage({
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {roleCode === 'DEPT_HEAD'
+                    {isEn
+                      ? roleCode === 'DEPT_HEAD'
+                        ? `Department Pending Approvals (${currentUser?.department || 'Your Dept'})`
+                        : 'Pending Approvals / Urgent Review'
+                      : roleCode === 'DEPT_HEAD'
                       ? `งานรออนุมัติหน่วยงาน (${currentUser?.department || 'แผนกของคุณ'})`
                       : 'รายการรออนุมัติ / พิจารณาด่วน'}
                   </h2>
@@ -311,12 +318,16 @@ export default function DashboardPage({
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >
-                    {pendingApprovals.length} รายการ
+                    {pendingApprovals.length} {isEn ? 'items' : 'รายการ'}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600">
                   {pendingApprovals.length > 0
-                    ? 'รายการที่อยู่ในขั้นตอนของคุณ สามารถเปิดดูหรือกดอนุมัติได้ทันที'
+                    ? isEn
+                      ? 'Requests awaiting your step — click to review or approve immediately.'
+                      : 'รายการที่อยู่ในขั้นตอนของคุณ สามารถเปิดดูหรือกดอนุมัติได้ทันที'
+                    : isEn
+                    ? 'No pending approvals in your queue right now.'
                     : 'ยังไม่มีรายการค้างอนุมัติในขั้นตอนของคุณขณะนี้'}
                 </p>
               </div>
@@ -328,7 +339,7 @@ export default function DashboardPage({
                 onClick={onGoToApprovals}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer self-start sm:self-auto shrink-0"
               >
-                <span>ไปที่หมวดอนุมัติ</span>
+                <span>{isEn ? 'Go to Approvals' : 'ไปที่หมวดอนุมัติ'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -345,7 +356,7 @@ export default function DashboardPage({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-mono text-xs font-bold text-slate-900">{req.id}</span>
                       <span className="font-mono text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
-                        {req.formCode}
+                        {formatFormCode(req.formCode)}
                       </span>
                       <StatusBadge status={req.status} />
                     </div>
@@ -360,7 +371,7 @@ export default function DashboardPage({
                       onClick={() => onViewRequest(req.id)}
                       className="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer"
                     >
-                      เปิดดู
+                      {isEn ? 'View' : 'เปิดดู'}
                     </button>
                     {onApprove && canUserApproveRequest(currentUser, req) && (
                       <button
@@ -369,7 +380,7 @@ export default function DashboardPage({
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
                       >
                         <CheckCircle className="w-3 h-3" />
-                        <span>อนุมัติ</span>
+                        <span>{t('approvals.approveBtn')}</span>
                       </button>
                     )}
                   </div>
@@ -387,7 +398,7 @@ export default function DashboardPage({
             <div className="flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-emerald-600 fill-emerald-600" />
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                แบบฟอร์มใช้งานด่วน (Quick Use)
+                {isEn ? 'Quick Use Forms' : 'แบบฟอร์มใช้งานด่วน (Quick Use)'}
               </h2>
             </div>
 
@@ -401,10 +412,10 @@ export default function DashboardPage({
                     ? 'bg-white text-emerald-800 shadow-2xs'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
-                title="แสดงเฉพาะแบบฟอร์มที่ปักหมุดไว้"
+                title={isEn ? 'Show pinned forms only' : 'แสดงเฉพาะแบบฟอร์มที่ปักหมุดไว้'}
               >
                 <Pin className="w-3 h-3 text-amber-500 fill-amber-500" />
-                <span>ปักหมุดของฉัน ({visiblePinnedCount})</span>
+                <span>{isEn ? `Pinned (${visiblePinnedCount})` : `ปักหมุดของฉัน (${visiblePinnedCount})`}</span>
               </button>
               <button
                 type="button"
@@ -414,13 +425,13 @@ export default function DashboardPage({
                     ? 'bg-white text-emerald-800 shadow-2xs'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
-                title="ดูแบบฟอร์มทั้งหมด 8 ฉบับ และกดปักหมุด/เอาออกได้"
+                title={isEn ? 'View all 8 forms and pin/unpin' : 'ดูแบบฟอร์มทั้งหมด 8 ฉบับ และกดปักหมุด/เอาออกได้'}
               >
-                <span>ดูทั้งหมด ({ALL_AVAILABLE_FORMS.length})</span>
+                <span>{isEn ? `View All (${ALL_AVAILABLE_FORMS.length})` : `ดูทั้งหมด (${ALL_AVAILABLE_FORMS.length})`}</span>
               </button>
             </div>
             <span className="text-[11px] text-slate-400 hidden xl:inline">
-              (คลิกที่รูปหมุดเพื่อปักหมุดฟอร์มที่ใช้บ่อย)
+              {isEn ? '(Click pin icon to pin frequent forms)' : '(คลิกที่รูปหมุดเพื่อปักหมุดฟอร์มที่ใช้บ่อย)'}
             </span>
           </div>
 
@@ -429,9 +440,9 @@ export default function DashboardPage({
               type="button"
               onClick={onGoToCatalog}
               className="text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 cursor-pointer"
-              title="ดูหน้ารวมแบบฟอร์มคำขอไอที (8 ฉบับ)"
+              title={isEn ? 'Open all 8 IT request forms' : 'ดูหน้ารวมแบบฟอร์มคำขอไอที (8 ฉบับ)'}
             >
-              <span>แบบฟอร์มคำขอ (8)</span>
+              <span>{isEn ? 'Request Forms (8)' : 'แบบฟอร์มคำขอ (8)'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -482,7 +493,7 @@ export default function DashboardPage({
                               : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                           }`}
                         >
-                          {f.code}
+                          {formatFormCode(f.code)}
                         </span>
                         <span
                           className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap ${
@@ -527,13 +538,13 @@ export default function DashboardPage({
                             : 'group-hover:text-emerald-700'
                         }`}
                       >
-                        {f.title}
+                        {isEn ? f.titleEn || f.title : f.title}
                       </h3>
                     </div>
 
                     {/* Description */}
                     <p className="text-[11px] text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                      {f.description}
+                      {isEn ? f.descriptionEn || f.titleEn || f.description : f.description}
                     </p>
                   </div>
 
@@ -544,7 +555,13 @@ export default function DashboardPage({
                         : 'text-emerald-700 group-hover:text-emerald-800'
                     }`}
                   >
-                    <span>{f.actionText || (isRoutine ? 'เปิดสมุดบันทึก' : 'เปิดยื่นแบบฟอร์ม')}</span>
+                    <span>
+                      {isEn
+                        ? isRoutine
+                          ? 'Open Logbook'
+                          : t('catalog.openFormBtn')
+                        : f.actionText || (isRoutine ? 'เปิดสมุดบันทึก' : 'เปิดยื่นแบบฟอร์ม')}
+                    </span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
@@ -561,14 +578,22 @@ export default function DashboardPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
-                {roleCode === 'REQUESTER'
+                {isEn
+                  ? roleCode === 'REQUESTER'
+                    ? 'My Requests'
+                    : roleCode === 'DEPT_HEAD'
+                    ? `Department Requests (${currentUser?.department || 'Dept'})`
+                    : t('dashboard.recentRequests')
+                  : roleCode === 'REQUESTER'
                   ? 'รายการคำขอของฉัน'
                   : roleCode === 'DEPT_HEAD'
                   ? `รายการคำขอใน${currentUser?.department || 'หน่วยงาน'}`
                   : 'รายการคำขอล่าสุดในระบบ'}
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                คลิกที่รายการเพื่อติดตามสถานะ ตรวจสอบเหตุผล หรือสั่งพิมพ์เอกสารสำหรับ Audit
+                {isEn
+                  ? 'Click any item to track status, inspect details, or print A4 form for Audit.'
+                  : 'คลิกที่รายการเพื่อติดตามสถานะ ตรวจสอบเหตุผล หรือสั่งพิมพ์เอกสารสำหรับ Audit'}
               </p>
             </div>
 
@@ -577,7 +602,7 @@ export default function DashboardPage({
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2" />
               <input
                 type="text"
-                placeholder="ค้นหารหัสคำขอ, ผู้ยื่น, แผนก..."
+                placeholder={t('dashboard.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-lg pl-8 pr-7 py-1 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden transition-all"
@@ -597,12 +622,12 @@ export default function DashboardPage({
           {/* Quick Status Filter Pills (includes Draft & Rejected) */}
           <div className="flex items-center gap-1.5 flex-wrap pt-1">
             {[
-              { id: 'ALL', label: `ทั้งหมด (${totalCount})` },
-              { id: 'PENDING', label: `รออนุมัติ (${pendingCount})` },
-              { id: 'IN_PROGRESS', label: `กำลังดำเนินการ (${inProgressCount})` },
-              { id: 'COMPLETED', label: `เสร็จสมบูรณ์ (${completedCount})` },
-              ...(draftCount > 0 ? [{ id: 'DRAFT', label: `แบบร่าง (${draftCount})` }] : []),
-              ...(rejectedCount > 0 ? [{ id: 'REJECTED', label: `ไม่อนุมัติ (${rejectedCount})` }] : []),
+              { id: 'ALL', label: `${t('common.all')} (${totalCount})` },
+              { id: 'PENDING', label: `${t('dashboard.pendingApproval')} (${pendingCount})` },
+              { id: 'IN_PROGRESS', label: `${t('dashboard.inProgress')} (${inProgressCount})` },
+              { id: 'COMPLETED', label: `${t('dashboard.completed')} (${completedCount})` },
+              ...(draftCount > 0 ? [{ id: 'DRAFT', label: `${t('status.DRAFT')} (${draftCount})` }] : []),
+              ...(rejectedCount > 0 ? [{ id: 'REJECTED', label: `${t('status.REJECTED')} (${rejectedCount})` }] : []),
             ].map((pill) => (
               <button
                 key={pill.id}
@@ -658,7 +683,7 @@ export default function DashboardPage({
                       {req.id}
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
-                      {req.formCode}
+                      {formatFormCode(req.formCode)}
                     </span>
                   </div>
                   <StatusBadge status={req.status} />
@@ -723,14 +748,14 @@ export default function DashboardPage({
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
               <tr>
-                <th className="py-2 px-3 whitespace-nowrap">รหัสคำขอ</th>
-                <th className="py-2 px-3 whitespace-nowrap">รหัสฟอร์ม</th>
-                <th className="py-2 px-3 min-w-[180px]">หัวข้อ / รายละเอียดคำขอ</th>
-                <th className="py-2 px-3 min-w-[120px]">แผนก</th>
-                <th className="py-2 px-3 min-w-[100px] whitespace-nowrap">ผู้ยื่นคำขอ</th>
-                <th className="py-2 px-3 whitespace-nowrap">วันที่</th>
-                <th className="py-2 px-3 whitespace-nowrap">สถานะ</th>
-                <th className="py-2 px-3 text-right whitespace-nowrap">จัดการ</th>
+                <th className="py-2 px-3 whitespace-nowrap">{t('common.docNo')}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{t('common.formCode')}</th>
+                <th className="py-2 px-3 min-w-[180px]">{isEn ? 'Subject / Details' : 'หัวข้อ / รายละเอียดคำขอ'}</th>
+                <th className="py-2 px-3 min-w-[120px]">{t('common.department')}</th>
+                <th className="py-2 px-3 min-w-[100px] whitespace-nowrap">{t('common.requester')}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{t('common.date')}</th>
+                <th className="py-2 px-3 whitespace-nowrap">{t('common.status')}</th>
+                <th className="py-2 px-3 text-right whitespace-nowrap">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -739,7 +764,11 @@ export default function DashboardPage({
                   <td colSpan={8} className="py-8 px-4 text-center text-slate-400">
                     <FileText className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
                     <p className="font-semibold text-slate-700 text-xs sm:text-sm">
-                      {searchQuery || statusFilter !== 'ALL' ? 'ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา' : 'ยังไม่มีรายการคำขอในระบบ'}
+                      {searchQuery || statusFilter !== 'ALL'
+                        ? isEn
+                          ? 'No matching requests found'
+                          : 'ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา'
+                        : t('dashboard.noRequests')}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       {searchQuery || statusFilter !== 'ALL' ? (
@@ -781,7 +810,7 @@ export default function DashboardPage({
                       {req.id}
                     </td>
                     <td className="py-2 px-3 font-mono text-emerald-700 font-semibold whitespace-nowrap">
-                      {req.formCode}
+                      {formatFormCode(req.formCode)}
                     </td>
                     <td className="py-2 px-3 font-medium text-slate-900 max-w-[240px] truncate" title={req.title}>
                       {req.title}

@@ -55,7 +55,7 @@ test('End-to-end API lifecycle across master data, assets, all 8 forms, approval
         deviceType: 'Notebook',
         brand: 'Dell',
         model: 'Latitude 3420',
-        department: 'ฝ่ายบริหารสารสนเทศ (IT)',
+        department: 'ฝ่ายสารสนเทศ (IT)',
       },
     });
     assert.equal(assetRes.status, 201);
@@ -225,7 +225,7 @@ test('End-to-end API lifecycle across master data, assets, all 8 forms, approval
       {
         formCode: 'IMH-IT-006',
         status: 'PENDING_HEAD',
-        formData: { reason: 'Hard Disk Bad Sector', destructionMethod: 'physical', serialNo: 'SN-DELL-3420', department: 'ฝ่ายบริหารสารสนเทศ (IT)' },
+        formData: { reason: 'Hard Disk Bad Sector', destructionMethod: 'physical', serialNo: 'SN-DELL-3420', department: 'ฝ่ายสารสนเทศ (IT)' },
       },
       {
         formCode: 'IMH-IT-007',

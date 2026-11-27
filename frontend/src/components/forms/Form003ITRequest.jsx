@@ -436,7 +436,7 @@ export default function Form003ITRequest({
                 </label>
               </div>
               <p className="text-slate-500 text-[11px]">
-                คำสั่งดำเนินการและอนุมัติงบประมาณตามอำนาจดำเนินการของโรงพยาบาล อินเตอร์เมดฯ
+                คำสั่งดำเนินการและอนุมัติงบประมาณตามอำนาจดำเนินการขององค์กร
               </p>
             </div>
             <SignatureBox title="ผู้มีอำนาจอนุมัติ (ผู้บริหาร)" {...executiveSig} />

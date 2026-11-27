@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export function FormStepperBar({
   steps = [],
@@ -60,6 +61,7 @@ export function FormStepperNav({
   onNext = () => {},
   nextLabel = '',
 }) {
+  const { t, isEn } = useLanguage();
   return (
     <div className="no-print mt-6 pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
       <button
@@ -69,11 +71,11 @@ export function FormStepperNav({
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
       >
         <ChevronLeft className="w-4 h-4" />
-        ย้อนกลับ
+        {t('common.back')}
       </button>
 
       <div className="text-[11px] text-slate-500 font-medium">
-        ขั้นตอนที่ {currentStep} จาก {totalSteps}
+        {isEn ? `Step ${currentStep} of ${totalSteps}` : `ขั้นตอนที่ ${currentStep} จาก ${totalSteps}`}
       </div>
 
       {currentStep < totalSteps ? (

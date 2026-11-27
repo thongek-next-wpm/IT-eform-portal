@@ -59,7 +59,7 @@ export default class ErrorBoundary extends React.Component {
                   <AlertTriangle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h1 className="text-base font-bold">โรงพยาบาล อินเตอร์เมดฯ (IMH Portal)</h1>
+                  <h1 className="text-base font-bold">IT E-Service Portal</h1>
                   <p className="text-xs text-rose-100">ระบบตรวจพบข้อผิดพลาดในการแสดงผลหน้าจอ</p>
                 </div>
               </div>
@@ -140,8 +140,8 @@ export default class ErrorBoundary extends React.Component {
 
             {/* Card Footer */}
             <div className="bg-slate-50 px-6 py-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>ฝ่ายบริหารสารสนเทศ (IT Department) โทร. 1104</span>
-              <span>IMH Hospital ITGC & PDPA</span>
+              <span>ฝ่ายสารสนเทศ (IT Department)</span>
+              <span>ITGC & PDPA</span>
             </div>
           </div>
         </div>

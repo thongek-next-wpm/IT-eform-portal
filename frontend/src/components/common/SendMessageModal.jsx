@@ -70,7 +70,7 @@ export default function SendMessageModal({
                 ส่งข้อความถึงฝ่ายไอที (Contact IT Helpdesk)
               </h3>
               <p className="text-[11px] text-slate-300">
-                โรงพยาบาล อินเตอร์เมดฯ | แผนกบริหารสารสนเทศ
+                ฝ่ายสารสนเทศ (IT Department)
               </p>
             </div>
           </div>

@@ -12,10 +12,12 @@ import {
   User,
 } from 'lucide-react';
 import StatusBadge from '../components/common/StatusBadge';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   canUserApproveRequest,
   filterRequestsForUser,
   getRoleDisplayLabel,
+  formatFormCode,
 } from '../data/masterData';
 
 export default function ApprovalsPage({
@@ -25,6 +27,7 @@ export default function ApprovalsPage({
   onApprove,
   onReject,
 }) {
+  const { t, isEn } = useLanguage();
   const [viewMode, setViewMode] = useState('PENDING_ME'); // 'PENDING_ME' | 'PROCESSED' | 'ALL_SCOPE'
   const [searchQuery, setSearchQuery] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
@@ -71,19 +74,25 @@ export default function ApprovalsPage({
     );
   }, [viewMode, pendingForMe, processedRequests, scopedRequests, searchQuery]);
 
-  const scopeTitle =
-    roleCode === 'DEPT_HEAD'
-      ? `รายการรออนุมัติหัวหน้าหน่วยงาน (${currentUser?.department || 'แผนกของฉัน'})`
+  const scopeTitle = isEn
+    ? roleCode === 'DEPT_HEAD'
+      ? `Department Head Approval Queue (${currentUser?.department || 'My Dept'})`
       : roleCode === 'IT_OFFICER'
-      ? 'คิวงานรอดำเนินการฝ่าย IT'
-      : 'ศูนย์รวมอนุมัติคำขอ (ทุกแผนก)';
+      ? 'IT Operations Queue'
+      : t('approvals.title')
+    : roleCode === 'DEPT_HEAD'
+    ? `รายการรออนุมัติหัวหน้าหน่วยงาน (${currentUser?.department || 'แผนกของฉัน'})`
+    : roleCode === 'IT_OFFICER'
+    ? 'คิวงานรอดำเนินการฝ่าย IT'
+    : 'ศูนย์รวมอนุมัติคำขอ (ทุกแผนก)';
 
-  const scopeDesc =
-    roleCode === 'DEPT_HEAD'
-      ? 'แสดงเฉพาะคำขอสถานะ "รอหัวหน้าอนุมัติ" ภายในหน่วยงานของคุณ เพื่อตรวจสอบและอนุมัติส่งต่อฝ่าย IT'
-      : roleCode === 'IT_OFFICER'
-      ? 'แสดงคำขอที่ผ่านการอนุมัติจากหัวหน้าหน่วยงานแล้ว และอยู่ระหว่างรอฝ่าย IT ดำเนินการ'
-      : 'แสดงคำขอที่รอการพิจารณาอนุมัติหรือปิดงานในทุกขั้นตอนของโรงพยาบาล';
+  const scopeDesc = isEn
+    ? t('approvals.subtitle')
+    : roleCode === 'DEPT_HEAD'
+    ? 'แสดงเฉพาะคำขอสถานะ "รอหัวหน้าอนุมัติ" ภายในหน่วยงานของคุณ เพื่อตรวจสอบและอนุมัติส่งต่อฝ่าย IT'
+    : roleCode === 'IT_OFFICER'
+    ? 'แสดงคำขอที่ผ่านการอนุมัติจากหัวหน้าหน่วยงานแล้ว และอยู่ระหว่างรอฝ่าย IT ดำเนินการ'
+    : 'แสดงคำขอที่รอการพิจารณาอนุมัติหรือปิดงานในทุกขั้นตอน';
 
   const handleQuickApprove = async (reqId) => {
     if (!onApprove || busyId) return;
@@ -128,7 +137,7 @@ export default function ApprovalsPage({
 
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
           <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
-            <div className="text-[10px] font-semibold text-amber-700">รออนุมัติตอนนี้</div>
+            <div className="text-[10px] font-semibold text-amber-700">{isEn ? 'Pending Now' : 'รออนุมัติตอนนี้'}</div>
             <div className="text-lg font-bold text-amber-900 leading-tight">{pendingForMe.length}</div>
           </div>
         </div>
@@ -147,7 +156,7 @@ export default function ApprovalsPage({
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>รออนุมัติในขั้นตอนฉัน ({pendingForMe.length})</span>
+            <span>{isEn ? `Pending My Step (${pendingForMe.length})` : `รออนุมัติในขั้นตอนฉัน (${pendingForMe.length})`}</span>
           </button>
           <button
             type="button"
@@ -159,7 +168,7 @@ export default function ApprovalsPage({
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>ดำเนินการแล้ว / ขั้นตอนอื่น ({processedRequests.length})</span>
+            <span>{isEn ? `Processed / Other Steps (${processedRequests.length})` : `ดำเนินการแล้ว / ขั้นตอนอื่น (${processedRequests.length})`}</span>
           </button>
           <button
             type="button"
@@ -170,7 +179,7 @@ export default function ApprovalsPage({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <span>ทั้งหมด ({scopedRequests.length})</span>
+            <span>{t('common.all')} ({scopedRequests.length})</span>
           </button>
         </div>
 
@@ -180,7 +189,7 @@ export default function ApprovalsPage({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ค้นหารหัสคำขอ, ผู้ยื่น, แผนก..."
+            placeholder={t('dashboard.searchPlaceholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-7 py-1.5 text-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
           />
           {searchQuery && (
@@ -201,12 +210,16 @@ export default function ApprovalsPage({
           <ClipboardCheck className="w-10 h-10 mx-auto text-slate-300 mb-2" />
           <p className="text-sm font-bold text-slate-700">
             {viewMode === 'PENDING_ME'
-              ? 'ไม่มีรายการคำขอที่รออนุมัติในขณะนี้'
-              : 'ไม่พบรายการคำขอที่ตรงกับเงื่อนไข'}
+              ? t('approvals.noPending')
+              : t('common.noData')}
           </p>
           <p className="text-xs text-slate-500 mt-1">
             {viewMode === 'PENDING_ME'
-              ? 'เมื่อมีพนักงานยื่นคำขอเข้ามา ระบบจะแสดงคิวอนุมัติที่หน้านี้อัตโนมัติ'
+              ? isEn
+                ? 'New requests submitted by employees will appear here automatically.'
+                : 'เมื่อมีพนักงานยื่นคำขอเข้ามา ระบบจะแสดงคิวอนุมัติที่หน้านี้อัตโนมัติ'
+              : isEn
+              ? 'Try switching tabs or clearing your search.'
               : 'ลองสลับแท็บหรือล้างคำค้นหา'}
           </p>
         </div>
@@ -227,7 +240,7 @@ export default function ApprovalsPage({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs font-bold text-slate-900">{req.id}</span>
                     <span className="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                      {req.formCode}
+                      {formatFormCode(req.formCode)}
                     </span>
                     <StatusBadge status={req.status} />
                   </div>
@@ -242,7 +255,7 @@ export default function ApprovalsPage({
                       <span>{req.department || '-'}</span>
                     </span>
                     <span>
-                      วันที่: {req.createdAt ? req.createdAt.split('T')[0] : '-'}
+                      {t('common.date')}: {req.createdAt ? req.createdAt.split('T')[0] : '-'}
                     </span>
                   </div>
                 </div>
@@ -254,7 +267,7 @@ export default function ApprovalsPage({
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>เปิดดูใบคำขอ</span>
+                    <span>{isEn ? 'View Request' : 'เปิดดูใบคำขอ'}</span>
                   </button>
 
                   {actionable && (
@@ -266,7 +279,7 @@ export default function ApprovalsPage({
                         className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-2xs cursor-pointer"
                       >
                         <CheckCircle className="w-3.5 h-3.5" />
-                        <span>{isBusy ? 'กำลังบันทึก...' : 'อนุมัติ'}</span>
+                        <span>{isBusy ? t('auth.savingPw') : t('approvals.approveBtn')}</span>
                       </button>
                       <button
                         type="button"
@@ -278,7 +291,7 @@ export default function ApprovalsPage({
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-2xs cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" />
-                        <span>ไม่อนุมัติ</span>
+                        <span>{t('approvals.rejectBtn')}</span>
                       </button>
                     </>
                   )}
@@ -295,13 +308,18 @@ export default function ApprovalsPage({
           <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center gap-2 text-rose-700">
               <XCircle className="w-5 h-5" />
-              <h3 className="font-bold text-sm">ยืนยันการไม่อนุมัติ ({rejectTarget.id})</h3>
+              <h3 className="font-bold text-sm">
+                {isEn ? `Confirm Rejection (${rejectTarget.id})` : `ยืนยันการไม่อนุมัติ (${rejectTarget.id})`}
+              </h3>
             </div>
             <p className="text-xs text-slate-600">
               {rejectTarget.title} — {rejectTarget.requesterName}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {['ข้อมูลไม่ครบถ้วน', 'ขอให้ระบุรายละเอียดเพิ่มเติม', 'ไม่ตรงตามนโยบาย'].map((preset) => (
+              {(isEn
+                ? ['Incomplete information', 'Please provide more details', 'Does not comply with policy']
+                : ['ข้อมูลไม่ครบถ้วน', 'ขอให้ระบุรายละเอียดเพิ่มเติม', 'ไม่ตรงตามนโยบาย']
+              ).map((preset) => (
                 <button
                   key={preset}
                   type="button"
@@ -316,7 +334,7 @@ export default function ApprovalsPage({
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="ระบุเหตุผลที่ไม่อนุมัติหรือสิ่งที่ต้องแก้ไข..."
+              placeholder={isEn ? 'Enter rejection reason or required corrections...' : 'ระบุเหตุผลที่ไม่อนุมัติหรือสิ่งที่ต้องแก้ไข...'}
               className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:outline-hidden focus:ring-2 focus:ring-rose-500"
             />
             <div className="flex justify-end gap-2">
@@ -325,7 +343,7 @@ export default function ApprovalsPage({
                 onClick={() => setRejectTarget(null)}
                 className="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
-                ยกเลิก
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -333,7 +351,7 @@ export default function ApprovalsPage({
                 onClick={handleConfirmReject}
                 className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
               >
-                ยืนยันไม่อนุมัติ
+                {isEn ? 'Confirm Reject' : 'ยืนยันไม่อนุมัติ'}
               </button>
             </div>
           </div>

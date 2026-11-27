@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { FORM_CATALOG, HOSPITAL_INFO } from '../data/masterData';
+import { FORM_CATALOG, HOSPITAL_INFO, formatFormCode } from '../data/masterData';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   UserCheck,
   Wrench,
@@ -101,6 +102,7 @@ const FORM_META = {
 };
 
 export default function ServiceCatalogPage({ onSelectForm }) {
+  const { t, isEn } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGroup, setActiveGroup] = useState('ALL');
 
@@ -143,10 +145,10 @@ export default function ServiceCatalogPage({ onSelectForm }) {
             </div>
             <div>
               <h1 className="text-lg font-bold text-slate-900 mt-0.5">
-                รายการแบบฟอร์มมาตรฐานด้านไอที
+                {t('catalog.title')}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                {HOSPITAL_INFO.organization} — {HOSPITAL_INFO.departmentIt}
+                {HOSPITAL_INFO.organization ? `${HOSPITAL_INFO.organization} — ` : ''}{t('common.itDept')}
               </p>
             </div>
           </div>
@@ -158,7 +160,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="พิมพ์สิ่งที่ต้องการ เช่น ลืมรหัส, ซ่อม, ขอโปรแกรม..."
+              placeholder={t('catalog.searchPlaceholder')}
               className="w-full bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl pl-8 pr-7 py-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden transition-all"
             />
             {searchQuery && (
@@ -240,16 +242,16 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded border bg-emerald-50 text-emerald-800 border-emerald-200">
-                            {item.code}
+                            {formatFormCode(item.code)}
                           </span>
                         </div>
                         <h3 className="font-bold text-slate-900 text-xs sm:text-sm mt-1 truncate">
-                          {item.title}
+                          {isEn ? item.titleEn || item.title : item.title}
                         </h3>
                       </div>
                     </div>
                     <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded shrink-0">
-                      {categoryThai}
+                      {isEn ? item.category : categoryThai}
                     </span>
                   </div>
 
@@ -277,7 +279,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                       }}
                       className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors cursor-pointer"
                     >
-                      <span>กรอกแบบฟอร์ม</span>
+                      <span>{t('catalog.openFormBtn')}</span>
                       <span>→</span>
                     </button>
                   </div>
@@ -293,25 +295,25 @@ export default function ServiceCatalogPage({ onSelectForm }) {
             <thead className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
                 <th className="py-2.5 px-3 text-center w-12 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  ลำดับ
+                  {isEn ? '#' : 'ลำดับ'}
                 </th>
                 <th className="py-2.5 px-3 w-28 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  รหัสแบบฟอร์ม
+                  {t('common.formCode')}
                 </th>
                 <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600">
-                  ชื่อแบบฟอร์มคำขอด้านไอที / รายละเอียด
+                  {isEn ? 'Form Title / Description' : 'ชื่อแบบฟอร์มคำขอด้านไอที / รายละเอียด'}
                 </th>
                 <th className="py-2.5 px-3 w-36 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  หมวดหมู่งาน
+                  {isEn ? 'Category' : 'หมวดหมู่งาน'}
                 </th>
                 <th className="py-2.5 px-3 w-44 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  สายการอนุมัติ (Workflow)
+                  {isEn ? 'Workflow' : 'สายการอนุมัติ (Workflow)'}
                 </th>
                 <th className="py-2.5 px-3 text-center w-20 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  มาตรฐาน
+                  {isEn ? 'Standard' : 'มาตรฐาน'}
                 </th>
                 <th className="py-2.5 px-3 text-right w-36 text-[11px] font-bold text-slate-600 whitespace-nowrap">
-                  การดำเนินการ
+                  {t('common.actions')}
                 </th>
               </tr>
             </thead>
@@ -343,7 +345,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                       {/* 2. รหัสแบบฟอร์ม */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded border bg-emerald-50 text-emerald-800 border-emerald-200">
-                          {item.code}
+                          {formatFormCode(item.code)}
                         </span>
                       </td>
 
@@ -355,10 +357,10 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                           </div>
                           <div className="min-w-0">
                             <p className="font-bold text-slate-900 group-hover:text-emerald-700 transition-colors text-xs leading-tight">
-                              {item.title}
+                              {isEn ? item.titleEn || item.title : item.title}
                             </p>
                             <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                              {meta?.whenToUse ? `ใช้เมื่อ: ${meta.whenToUse}` : item.description}
+                              {isEn ? item.titleEn || item.description : meta?.whenToUse ? `ใช้เมื่อ: ${meta.whenToUse}` : item.description}
                             </p>
                           </div>
                         </div>
@@ -367,7 +369,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                       {/* 4. หมวดหมู่งาน */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                          {categoryThai}
+                          {isEn ? item.category : categoryThai}
                         </span>
                       </td>
 
@@ -392,7 +394,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
                           onClick={() => onSelectForm(item.code)}
                           className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors cursor-pointer"
                         >
-                          <span>กรอกแบบฟอร์ม</span>
+                          <span>{t('catalog.openFormBtn')}</span>
                           <span>→</span>
                         </button>
                       </td>

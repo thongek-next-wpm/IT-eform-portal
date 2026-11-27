@@ -1,4 +1,6 @@
 // Auth & Master Directory API helpers connected to Backend (/api)
+import { getCurrentLang } from '../i18n/LanguageContext';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function fetchMasterBootstrap() {
@@ -18,19 +20,29 @@ export async function loginWithBackend({ identifier, password }) {
   try {
     res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        'accept-language': getCurrentLang(),
+        'x-lang': getCurrentLang(),
+      },
       credentials: 'include',
       body: JSON.stringify({ identifier, password }),
     });
   } catch (_err) {
-    const netErr = new Error('ไม่สามารถเชื่อมต่อระบบฐานข้อมูลหลังบ้านได้');
+    const netErr = new Error(
+      getCurrentLang() === 'en'
+        ? 'Unable to connect to the backend database server'
+        : 'ไม่สามารถเชื่อมต่อระบบฐานข้อมูลหลังบ้านได้'
+    );
     netErr.isNetworkError = true;
     throw netErr;
   }
 
   const json = await res.json().catch(() => ({}));
   if (!res.ok || !json.success || !json.data?.user) {
-    const apiErr = new Error(json?.error?.message || 'เข้าสู่ระบบไม่สำเร็จ');
+    const apiErr = new Error(
+      json?.error?.message || (getCurrentLang() === 'en' ? 'Sign in failed' : 'เข้าสู่ระบบไม่สำเร็จ')
+    );
     apiErr.status = res.status;
     if (res.status >= 500 && !json?.error?.code) {
       apiErr.isNetworkError = true;

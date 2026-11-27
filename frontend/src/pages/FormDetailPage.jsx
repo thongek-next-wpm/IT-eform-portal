@@ -8,7 +8,7 @@ import Form006MediaDisposal from '../components/forms/Form006MediaDisposal';
 import Form007DataTransfer from '../components/forms/Form007DataTransfer';
 import Form008ComputerChecklist from '../components/forms/Form008ComputerChecklist';
 import StatusBadge from '../components/common/StatusBadge';
-import { FORM_CATALOG, canUserApproveRequest } from '../data/masterData';
+import { FORM_CATALOG, canUserApproveRequest, formatFormCode } from '../data/masterData';
 import {
   ArrowLeft,
   Printer,
@@ -24,6 +24,7 @@ import {
 import { buildUserFormDefaults, normalizeRequesterName } from '../utils/requester';
 import { validateForm } from '../utils/validation';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export default function FormDetailPage({
   request = null,
@@ -38,6 +39,7 @@ export default function FormDetailPage({
   onApprove,
   onReject,
 }) {
+  const { t, isEn } = useLanguage();
   const formCode = request ? request.formCode : newFormCode || 'IMH-IT-001';
   const formMeta = FORM_CATALOG.find((f) => f.code === formCode) || {
     code: formCode,
@@ -158,7 +160,7 @@ export default function FormDetailPage({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 shrink-0">
-                {formCode}
+                {formatFormCode(formCode)}
               </span>
               <StatusBadge status={status} />
               {request && (
@@ -206,7 +208,7 @@ export default function FormDetailPage({
             className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-lg text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 shadow-xs transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>พิมพ์ A4 / PDF</span>
+            <span>{t('formDetail.printBtn')}</span>
           </button>
 
           {/* Save Draft */}
@@ -217,7 +219,7 @@ export default function FormDetailPage({
               className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>บันทึกร่าง</span>
+              <span>{t('formDetail.saveDraftBtn')}</span>
             </button>
           )}
 
@@ -229,7 +231,7 @@ export default function FormDetailPage({
               className="inline-flex items-center gap-1 px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-xs transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>ยื่นคำขอ (Submit)</span>
+              <span>{t('formDetail.submitBtn')}</span>
             </button>
           )}
 
@@ -242,7 +244,7 @@ export default function FormDetailPage({
                 className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition-colors cursor-pointer"
               >
                 <CheckCircle className="w-3.5 h-3.5" />
-                <span>อนุมัติ</span>
+                <span>{t('formDetail.approveBtn')}</span>
               </button>
               <button
                 type="button"
@@ -250,7 +252,7 @@ export default function FormDetailPage({
                 className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-xs transition-colors cursor-pointer"
               >
                 <XCircle className="w-3.5 h-3.5" />
-                <span>ไม่อนุมัติ</span>
+                <span>{t('formDetail.rejectBtn')}</span>
               </button>
             </div>
           )}
@@ -292,12 +294,19 @@ export default function FormDetailPage({
             : status === 'IN_PROGRESS' || status === 'PENDING_IT'
             ? 2
             : 1; // PENDING_HEAD
-        const flowSteps = [
-          '1. ยื่นคำขอแล้ว',
-          '2. หัวหน้าอนุมัติ',
-          '3. ฝ่าย IT ดำเนินการ',
-          '4. เสร็จสมบูรณ์',
-        ];
+        const flowSteps = isEn
+          ? [
+              '1. Submitted',
+              '2. Head Approval',
+              '3. IT Processing',
+              '4. Completed',
+            ]
+          : [
+              '1. ยื่นคำขอแล้ว',
+              '2. หัวหน้าอนุมัติ',
+              '3. ฝ่าย IT ดำเนินการ',
+              '4. เสร็จสมบูรณ์',
+            ];
 
         return (
           <div className="no-print max-w-4xl mx-auto bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs">
