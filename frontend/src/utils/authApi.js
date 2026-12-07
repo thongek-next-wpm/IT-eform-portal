@@ -1,9 +1,12 @@
 // Auth & Master Directory API helpers connected to Backend (/api)
 import { getCurrentLang } from '../i18n/LanguageContext';
+import { getCurrentUser } from './storage';
+import { isDemoMode, demoLogin } from './demoStore';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function fetchMasterBootstrap() {
+  if (isDemoMode()) return null;
   try {
     const res = await fetch(`${API_BASE}/master/bootstrap`, { credentials: 'include' });
     if (!res.ok) return null;
@@ -16,6 +19,11 @@ export async function fetchMasterBootstrap() {
 }
 
 export async function loginWithBackend({ identifier, password }) {
+  if (isDemoMode()) {
+    const user = demoLogin(identifier);
+    return { user };
+  }
+
   let res;
   try {
     res = await fetch(`${API_BASE}/auth/login`, {
@@ -54,6 +62,10 @@ export async function loginWithBackend({ identifier, password }) {
 }
 
 export async function fetchCurrentUser() {
+  if (isDemoMode()) {
+    const user = getCurrentUser();
+    return { status: user ? 200 : 401, user };
+  }
   try {
     const res = await fetch(`${API_BASE}/auth/me`, {
       credentials: 'include',
@@ -67,6 +79,7 @@ export async function fetchCurrentUser() {
 }
 
 export async function logoutFromBackend() {
+  if (isDemoMode()) return;
   try {
     await fetch(`${API_BASE}/auth/logout`, {
       method: 'POST',

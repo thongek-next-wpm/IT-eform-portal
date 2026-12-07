@@ -794,6 +794,9 @@ function notifyListeners() {
  * Merges Backend truth with Frontend UI presentation metadata.
  */
 export async function refreshMasterData() {
+  if (typeof import.meta !== "undefined" && import.meta.env?.VITE_DEMO_MODE === "true") {
+    return true;
+  }
   try {
     const res = await fetch(`${API_BASE}/master/bootstrap`, {
       credentials: "include",

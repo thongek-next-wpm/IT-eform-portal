@@ -116,6 +116,12 @@ export default function Form008ComputerChecklist({
 
   useEffect(() => {
     let active = true;
+    if (import.meta.env?.VITE_DEMO_MODE === 'true') {
+      import('../../utils/demoStore').then(({ DEMO_ASSETS }) => {
+        if (active) setAssetOptions(DEMO_ASSETS);
+      });
+      return () => { active = false; };
+    }
     fetch('/api/assets')
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {

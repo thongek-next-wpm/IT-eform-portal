@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { HOSPITAL_INFO } from "../data/masterData";
 import { fetchMasterBootstrap, loginWithBackend } from "../utils/authApi";
+import { isDemoMode, DEMO_USERS, resetAllDemoData } from "../utils/demoStore";
 import GuestHelpdeskChatModal, { loadGuestChatSession } from "../components/common/GuestHelpdeskChatModal";
 import BrandMark from "../components/common/BrandMark";
 import LanguageToggle from "../components/common/LanguageToggle";
 import { useLanguage } from "../i18n/LanguageContext";
-import { Lock, User, Eye, EyeOff, LogIn, MessageSquare } from "lucide-react";
+import { Lock, User, Eye, EyeOff, LogIn, MessageSquare, Sparkles, RotateCcw } from "lucide-react";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 
 export default function LoginPage({
@@ -178,6 +179,57 @@ export default function LoginPage({
                 </span>
               </button>
             </form>
+
+            {isDemoMode() && (
+              <div className="pt-3 border-t border-emerald-100 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    {isEn ? "Demo Quick Sign-In (1-Click)" : "เข้าสู่ระบบตัวอย่างด่วน (คลิกเดียว)"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetAllDemoData();
+                      setErrorMsg("");
+                    }}
+                    className="inline-flex items-center gap-1 text-[10.5px] text-slate-500 hover:text-emerald-700 cursor-pointer"
+                    title="Reset demo data to initial state"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>{isEn ? "Reset" : "รีเซ็ตข้อมูล"}</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    { empId: "IMH-5012", label: isEn ? "Requester" : "พนักงานทั่วไป" },
+                    { empId: "IMH-4022", label: isEn ? "Dept Head" : "หัวหน้าแผนก" },
+                    { empId: "IMH-2015", label: isEn ? "IT Officer" : "เจ้าหน้าที่ IT" },
+                    { empId: "IMH-1001", label: isEn ? "IT Manager" : "ผู้จัดการ IT" },
+                    { empId: "IMH-0001", label: isEn ? "Executive" : "ผู้บริหาร" },
+                    { empId: "ADMIN", label: isEn ? "Admin" : "ผู้ดูแลระบบ (Admin)" },
+                  ].map((preset) => {
+                    const userObj = DEMO_USERS.find((u) => u.empId === preset.empId);
+                    if (!userObj) return null;
+                    return (
+                      <button
+                        key={preset.empId}
+                        type="button"
+                        onClick={() => onLogin(userObj)}
+                        className="text-left px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition-colors cursor-pointer"
+                      >
+                        <div className="text-[11px] font-bold text-slate-800 truncate">
+                          {preset.label}
+                        </div>
+                        <div className="text-[10px] text-slate-500 truncate">
+                          {userObj.fullName}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Guest Helpdesk Chat Trigger for Users Without an Account */}
             <div className="pt-3 border-t border-slate-100 text-center space-y-2">
