@@ -1,0 +1,20 @@
+services:
+  portal:
+    build: .
+    container_name: imh-it-eform-portal
+    restart: unless-stopped
+    ports:
+      - "5050:5050"
+    environment:
+      NODE_ENV: production
+      PORT: 5050
+      SERVE_STATIC: "true"
+      DB_CLIENT: sqlite
+      DB_SQLITE_PATH: /app/backend/data/imh_it_portal.sqlite
+      CORS_ORIGIN: "*"
+      SIGN_SECRET: change-me-in-production
+    volumes:
+      - portal_data:/app/backend/data
+
+volumes:
+  portal_data:

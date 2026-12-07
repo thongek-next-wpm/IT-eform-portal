@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: imh-it-eform-portal
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci --omit=dev
+    startCommand: npm --prefix backend run db:init && npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_STATIC
+        value: "true"
+      - key: DB_CLIENT
+        value: sqlite
+      - key: DB_SQLITE_PATH
+        value: ./data/imh_it_portal.sqlite
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: SIGN_SECRET
+        generateValue: true
