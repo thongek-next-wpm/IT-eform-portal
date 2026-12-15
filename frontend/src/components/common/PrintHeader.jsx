@@ -5,6 +5,8 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function PrintHeader({ formCode, titleTh, titleEn, docNo }) {
   const { t, isEn } = useLanguage();
+  const primaryTitle = isEn && titleEn ? titleEn : titleTh;
+  const secondaryTitle = isEn && titleEn ? titleTh : titleEn;
   return (
     <div className="border-b-2 border-slate-800 pb-3 mb-4">
       <div className="flex items-start justify-between">
@@ -32,7 +34,7 @@ export default function PrintHeader({ formCode, titleTh, titleEn, docNo }) {
           </div>
           {docNo && (
             <p className="text-xs text-slate-600 mt-1 font-mono">
-              เลขที่: <span className="font-semibold text-slate-800">{docNo}</span>
+              {t('modals.printHeader.docNoShort')} <span className="font-semibold text-slate-800">{docNo}</span>
             </p>
           )}
         </div>
@@ -41,11 +43,11 @@ export default function PrintHeader({ formCode, titleTh, titleEn, docNo }) {
       {/* Main Title Center */}
       <div className="text-center mt-3 pt-2 border-t border-slate-200">
         <h2 className="text-base font-bold text-slate-900 tracking-wide">
-          {titleTh}
+          {primaryTitle}
         </h2>
-        {titleEn && (
+        {secondaryTitle && (
           <p className="text-xs text-slate-600 font-medium italic">
-            ({titleEn})
+            ({secondaryTitle})
           </p>
         )}
       </div>

@@ -61,7 +61,7 @@ export function FormStepperNav({
   onNext = () => {},
   nextLabel = '',
 }) {
-  const { t, isEn } = useLanguage();
+  const { t } = useLanguage();
   return (
     <div className="no-print mt-6 pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
       <button
@@ -75,7 +75,7 @@ export function FormStepperNav({
       </button>
 
       <div className="text-[11px] text-slate-500 font-medium">
-        {isEn ? `Step ${currentStep} of ${totalSteps}` : `ขั้นตอนที่ ${currentStep} จาก ${totalSteps}`}
+        {t('modals.stepper.stepLabel')} {currentStep} {t('modals.stepper.ofLabel')} {totalSteps}
       </div>
 
       {currentStep < totalSteps ? (
@@ -84,12 +84,12 @@ export function FormStepperNav({
           onClick={onNext}
           className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
         >
-          {nextLabel ? `ถัดไป: ${nextLabel}` : 'ถัดไป'}
+          {nextLabel ? `${t('modals.stepper.nextPrefix')} ${nextLabel}` : t('modals.stepper.next')}
           <ChevronRight className="w-4 h-4" />
         </button>
       ) : (
         <div className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
-          <Check className="w-4 h-4" /> ตรวจสอบครบถ้วน พร้อมส่งคำขอ
+          <Check className="w-4 h-4" /> {t('modals.stepper.readyToSubmit')}
         </div>
       )}
     </div>

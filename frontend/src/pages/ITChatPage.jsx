@@ -2,24 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   CheckCircle2,
   Clock,
-  AlertCircle,
-  Phone,
-  Mail,
-  User,
-  Building,
-  ArrowRight,
   ArrowLeft,
   FileText,
   Search,
-  MessageSquare,
-  Check,
   Send,
   Trash2,
   Plus,
-  ShieldCheck,
-  ChevronRight,
-  Sparkles,
-  RefreshCw,
 } from "lucide-react";
 import { DEPARTMENTS } from "../data/masterData";
 import ConfirmDialog from "../components/common/ConfirmDialog";
@@ -72,7 +60,7 @@ function parseReplies(
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
-    } catch (_e) {
+    } catch {
       // not json
     }
   }

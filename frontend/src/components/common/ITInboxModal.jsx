@@ -3,24 +3,15 @@ import {
   X,
   CheckCircle2,
   Clock,
-  AlertCircle,
-  Phone,
-  Mail,
-  User,
-  Building,
-  ArrowRight,
   FileText,
   Search,
-  MessageSquare,
-  Check,
   Send,
   Trash2,
   Plus,
   ShieldCheck,
-  ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 import { DEPARTMENTS } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import ConfirmDialog from './ConfirmDialog';
 
 // Authentic LINE Speech Bubble SVG
@@ -46,6 +37,14 @@ const MESSAGE_CATEGORIES = [
   'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)',
 ];
 
+const CATEGORY_KEY_MAP = {
+  'แจ้งปัญหาการเข้าสู่ระบบ (Login Issue)': 'loginIssue',
+  'ขอรีเซ็ตรหัสผ่านใหม่ (Password Reset)': 'passwordReset',
+  'ขอสิทธิ์ใช้งานคอมพิวเตอร์ / อีเมล (Account Request)': 'accountRequest',
+  'แจ้งเครื่องคอมพิวเตอร์มีปัญหา / เน็ตเวิร์ก (Hardware / Network)': 'hardwareNetwork',
+  'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)': 'generalInquiry',
+};
+
 const CATEGORY_FORM_MAP = {
   'แจ้งปัญหาการเข้าสู่ระบบ (Login Issue)': 'IMH-IT-005',
   'ขอรีเซ็ตรหัสผ่านใหม่ (Password Reset)': 'IMH-IT-005',
@@ -60,7 +59,7 @@ function parseReplies(itNote, defaultSender = 'ฝ่ายสารสนเท
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
-    } catch (_e) {
+    } catch {
       // fallback
     }
   }
@@ -74,13 +73,6 @@ function parseReplies(itNote, defaultSender = 'ฝ่ายสารสนเท
   ];
 }
 
-const QUICK_PRESETS = [
-  'รับเรื่องแล้วครับ กำลังเข้าตรวจสอบให้ที่หน้างาน',
-  'รีเซ็ตรหัสผ่านเป็น Imh@2569 ให้เรียบร้อยแล้วครับ',
-  'ประสานงานช่างไอทีเข้าตรวจสอบระบบเครือข่ายแล้วครับ',
-  'ดำเนินการแก้ไขปัญหาและทดสอบการใช้งานเรียบร้อยครับ',
-];
-
 export default function ITInboxModal({
   isOpen,
   onClose,
@@ -91,6 +83,7 @@ export default function ITInboxModal({
   currentUser = null,
   onSendMessage,
 }) {
+  const { t, isEn } = useLanguage();
   const [filterTab, setFilterTab] = useState('ALL'); // 'ALL' | 'NEW' | 'IN_PROGRESS' | 'RESOLVED'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedChatId, setSelectedChatId] = useState(null);
@@ -156,11 +149,18 @@ export default function ITInboxModal({
 
   const chatScrollEndRef = useRef(null);
 
+  const dateLocale = isEn ? 'en-US' : 'th-TH';
+
+  const getCategoryLabel = (cat) => {
+    const key = CATEGORY_KEY_MAP[cat];
+    return key ? t(`modals.itInbox.categories.${key}`, cat) : cat;
+  };
+
   // Parse all reply bubbles for the active chat
   const replies = activeMsg
     ? parseReplies(
-        activeMsg.itNote || (activeMsg.status === 'IN_PROGRESS' ? 'เจ้าหน้าที่รับเรื่องและกำลังดำเนินการตรวจสอบ' : ''),
-        activeMsg.resolvedBy,
+        activeMsg.itNote || (activeMsg.status === 'IN_PROGRESS' ? t('modals.itInbox.defaultInProgressNote') : ''),
+        activeMsg.resolvedBy || t('modals.itInbox.itSupportFallback'),
         activeMsg.updatedAt
       )
     : [];
@@ -181,10 +181,13 @@ export default function ITInboxModal({
   const inProgressCount = messages.filter((m) => m.status === 'IN_PROGRESS').length;
   const resolvedCount = messages.filter((m) => m.status === 'RESOLVED').length;
 
+  const getActorName = () =>
+    currentUser
+      ? `${currentUser.firstNameTh || currentUser.fullNameTh || currentUser.empId} ${t('modals.itInbox.itStaffSuffix')}`
+      : t('modals.itInbox.itOfficerFallback');
+
   const handleSetInProgress = (msgId) => {
-    const actorName = currentUser
-      ? `${currentUser.firstNameTh || currentUser.fullNameTh || currentUser.empId} (ฝ่ายไอที)`
-      : 'เจ้าหน้าที่ไอที';
+    const actorName = getActorName();
     const currentReplies = parseReplies(activeMsg?.itNote, activeMsg?.resolvedBy, activeMsg?.updatedAt);
     const trimmed = replyText.trim();
     let nextReplies = currentReplies;
@@ -202,7 +205,7 @@ export default function ITInboxModal({
       nextReplies = [
         {
           id: Date.now(),
-          text: 'เจ้าหน้าที่รับเรื่องและกำลังดำเนินการตรวจสอบ',
+          text: t('modals.itInbox.defaultInProgressNote'),
           sender: actorName,
           createdAt: new Date().toISOString(),
         },
@@ -214,9 +217,7 @@ export default function ITInboxModal({
 
   const handleSendReply = () => {
     if (!activeMsg || !replyText.trim()) return;
-    const actorName = currentUser
-      ? `${currentUser.firstNameTh || currentUser.fullNameTh || currentUser.empId} (ฝ่ายไอที)`
-      : 'เจ้าหน้าที่ไอที';
+    const actorName = getActorName();
     const currentReplies = parseReplies(activeMsg.itNote, activeMsg.resolvedBy, activeMsg.updatedAt);
     const nextReplies = [
       ...currentReplies,
@@ -237,9 +238,7 @@ export default function ITInboxModal({
   };
 
   const handleConfirmResolve = (msgId) => {
-    const actorName = currentUser
-      ? `${currentUser.firstNameTh || currentUser.fullNameTh || currentUser.empId} (ฝ่ายไอที)`
-      : 'เจ้าหน้าที่ไอที';
+    const actorName = getActorName();
     const currentReplies = parseReplies(activeMsg?.itNote, activeMsg?.resolvedBy, activeMsg?.updatedAt);
     const trimmed = replyText.trim();
     let nextReplies = currentReplies;
@@ -257,7 +256,7 @@ export default function ITInboxModal({
       nextReplies = [
         {
           id: Date.now(),
-          text: 'ดำเนินการแก้ไขปัญหาและปิดงานเรียบร้อยแล้ว',
+          text: t('modals.itInbox.defaultResolvedNote'),
           sender: actorName,
           createdAt: new Date().toISOString(),
         },
@@ -281,11 +280,11 @@ export default function ITInboxModal({
   const handleSendNewChat = (e) => {
     e.preventDefault();
     if (!newSenderName.trim()) {
-      setValidationMsg('กรุณาระบุชื่อผู้ส่ง');
+      setValidationMsg(t('modals.itInbox.errSenderRequired'));
       return;
     }
     if (!newMessage.trim()) {
-      setValidationMsg('กรุณาระบุข้อความที่ต้องการติดต่อฝ่ายไอที');
+      setValidationMsg(t('modals.itInbox.errMessageRequired'));
       return;
     }
 
@@ -317,20 +316,20 @@ export default function ITInboxModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm sm:text-base font-bold leading-tight flex items-center gap-1.5">
-                  <span>IMH IT Helpdesk Official</span>
+                  <span>{t('modals.itInbox.title')}</span>
                   <span className="bg-white/20 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 text-white" />
-                    LINE Connect
+                    {t('modals.itInbox.lineConnect')}
                   </span>
                 </h3>
                 {newCount > 0 && (
                   <span className="bg-[#FF334B] text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse shadow-xs">
-                    {newCount} ข้อความใหม่
+                    {newCount} {t('modals.itInbox.newMessagesSuffix')}
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-white/90 font-medium">
-                ฝ่ายสารสนเทศ | บริการตอบข้อความและรับแจ้งปัญหาไอทีตลอดเวลาทำการ (Online)
+                {t('modals.itInbox.subtitle')}
               </p>
             </div>
           </div>
@@ -342,12 +341,12 @@ export default function ITInboxModal({
               className="inline-flex items-center gap-1.5 bg-white text-[#06C755] hover:bg-emerald-50 px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">ทักแชทใหม่</span>
+              <span className="hidden sm:inline">{t('modals.itInbox.newChatBtn')}</span>
             </button>
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-              title="ปิดหน้าต่างแชท"
+              title={t('modals.itInbox.closeChatTitle')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -364,7 +363,7 @@ export default function ITInboxModal({
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder="ค้นหาข้อความ, ชื่อ, หรือแผนก..."
+                  placeholder={t('modals.itInbox.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#06C755]"
@@ -383,7 +382,7 @@ export default function ITInboxModal({
                     : 'text-slate-600 hover:bg-slate-200/60'
                 }`}
               >
-                ทั้งหมด ({messages.length})
+                {t('modals.itInbox.tabAll')} ({messages.length})
               </button>
               <button
                 type="button"
@@ -394,7 +393,7 @@ export default function ITInboxModal({
                     : 'text-slate-600 hover:bg-slate-200/60'
                 }`}
               >
-                <span>รอไอที</span>
+                <span>{t('modals.itInbox.tabNew')}</span>
                 {newCount > 0 && (
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                 )}
@@ -408,7 +407,7 @@ export default function ITInboxModal({
                     : 'text-slate-600 hover:bg-slate-200/60'
                 }`}
               >
-                กำลังทำ ({inProgressCount})
+                {t('modals.itInbox.tabInProgress')} ({inProgressCount})
               </button>
               <button
                 type="button"
@@ -419,7 +418,7 @@ export default function ITInboxModal({
                     : 'text-slate-600 hover:bg-slate-200/60'
                 }`}
               >
-                เสร็จ ({resolvedCount})
+                {t('modals.itInbox.tabResolved')} ({resolvedCount})
               </button>
             </div>
 
@@ -428,9 +427,9 @@ export default function ITInboxModal({
               {filteredMessages.length === 0 ? (
                 <div className="py-12 px-4 text-center text-slate-400">
                   <LineIcon className="w-8 h-8 mx-auto text-slate-300 fill-slate-300 mb-2" />
-                  <p className="text-xs font-semibold text-slate-600">ไม่มีข้อความในหมวดนี้</p>
+                  <p className="text-xs font-semibold text-slate-600">{t('modals.itInbox.emptyTitle')}</p>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    สามารถกดปุ่ม &quot;ทักแชทใหม่&quot; เพื่อส่งข้อความได้
+                    {t('modals.itInbox.emptyHint')}
                   </p>
                 </div>
               ) : (
@@ -475,7 +474,7 @@ export default function ITInboxModal({
                             {msg.senderName}
                           </h4>
                           <span className="text-[10px] text-slate-400 shrink-0">
-                            {new Date(msg.createdAt).toLocaleTimeString('th-TH', {
+                            {new Date(msg.createdAt).toLocaleTimeString(dateLocale, {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
@@ -483,7 +482,7 @@ export default function ITInboxModal({
                         </div>
 
                         <p className="text-[10.5px] text-slate-500 truncate mb-1">
-                          {msg.department || 'ไม่ระบุแผนก'}
+                          {msg.department || t('modals.itInbox.unspecifiedDept')}
                         </p>
 
                         <p className="text-[11px] text-slate-600 line-clamp-1 leading-snug">
@@ -502,10 +501,10 @@ export default function ITInboxModal({
                             }`}
                           >
                             {msg.status === 'NEW'
-                              ? 'รอไอที'
+                              ? t('modals.itInbox.badgeNew')
                               : msg.status === 'IN_PROGRESS'
-                              ? 'กำลังทำ'
-                              : 'เสร็จสิ้น'}
+                              ? t('modals.itInbox.badgeInProgress')
+                              : t('modals.itInbox.badgeResolved')}
                           </span>
                           <span className="text-[9.5px] text-slate-400 font-mono">
                             {msg.id}
@@ -526,7 +525,7 @@ export default function ITInboxModal({
                 className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-[#06C755] hover:text-emerald-800 font-bold text-xs rounded-xl border border-emerald-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>ทักแชท / ส่งข้อความใหม่</span>
+                <span>{t('modals.itInbox.bottomNewChatBtn')}</span>
               </button>
             </div>
           </div>
@@ -544,10 +543,10 @@ export default function ITInboxModal({
                       </div>
                       <div>
                         <h4 className="text-sm font-bold text-slate-900">
-                          ส่งข้อความใหม่ถึงฝ่ายไอที
+                          {t('modals.itInbox.composeTitle')}
                         </h4>
                         <p className="text-[11px] text-slate-500">
-                          ข้อความจะถูกส่งตรงถึงเจ้าหน้าที่ไอทีเพื่อดำเนินการช่วยเหลือ
+                          {t('modals.itInbox.composeSubtitle')}
                         </p>
                       </div>
                     </div>
@@ -556,7 +555,7 @@ export default function ITInboxModal({
                       onClick={() => setIsComposing(false)}
                       className="text-xs text-slate-500 hover:text-slate-800"
                     >
-                      ยกเลิก
+                      {t('common.cancel')}
                     </button>
                   </div>
 
@@ -564,7 +563,7 @@ export default function ITInboxModal({
                     {/* Category */}
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">
-                        ประเภทเรื่องที่ต้องการติดต่อ <span className="text-rose-500">*</span>
+                        {t('modals.itInbox.categoryLabel')} <span className="text-rose-500">*</span>
                       </label>
                       <select
                         value={newCategory}
@@ -573,7 +572,7 @@ export default function ITInboxModal({
                       >
                         {MESSAGE_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
-                            {cat}
+                            {getCategoryLabel(cat)}
                           </option>
                         ))}
                       </select>
@@ -583,26 +582,26 @@ export default function ITInboxModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block font-semibold text-slate-700 mb-1">
-                          ชื่อผู้ส่ง <span className="text-rose-500">*</span>
+                          {t('modals.itInbox.senderNameLabel')} <span className="text-rose-500">*</span>
                         </label>
                         <input
                           type="text"
                           value={newSenderName}
                           onChange={(e) => setNewSenderName(e.target.value)}
-                          placeholder="ชื่อ-นามสกุล ผู้แจ้ง"
+                          placeholder={t('modals.itInbox.senderNamePlaceholder')}
                           className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#06C755]"
                           required
                         />
                       </div>
                       <div>
                         <label className="block font-semibold text-slate-700 mb-1">
-                          รหัสพนักงาน
+                          {t('modals.itInbox.empCodeLabel')}
                         </label>
                         <input
                           type="text"
                           value={newEmpCode}
                           onChange={(e) => setNewEmpCode(e.target.value)}
-                          placeholder="เช่น IMH-5012"
+                          placeholder={t('modals.itInbox.empCodePlaceholder')}
                           className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#06C755]"
                         />
                       </div>
@@ -611,7 +610,7 @@ export default function ITInboxModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block font-semibold text-slate-700 mb-1">
-                          แผนก / ฝ่าย
+                          {t('modals.itInbox.departmentLabel')}
                         </label>
                         <select
                           value={newDepartment}
@@ -627,13 +626,13 @@ export default function ITInboxModal({
                       </div>
                       <div>
                         <label className="block font-semibold text-slate-700 mb-1">
-                          เบอร์โทรติดต่อภายใน / มือถือ
+                          {t('modals.itInbox.phoneLabel')}
                         </label>
                         <input
                           type="text"
                           value={newPhone}
                           onChange={(e) => setNewPhone(e.target.value)}
-                          placeholder="เช่น ต่อ 101, 081-xxx-xxxx"
+                          placeholder={t('modals.itInbox.phonePlaceholder')}
                           className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#06C755]"
                         />
                       </div>
@@ -642,13 +641,13 @@ export default function ITInboxModal({
                     {/* Message Area */}
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">
-                        ข้อความที่ต้องการแจ้ง / ปัญหาที่พบ <span className="text-rose-500">*</span>
+                        {t('modals.itInbox.messageLabel')} <span className="text-rose-500">*</span>
                       </label>
                       <textarea
                         rows={4}
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder="อธิบายรายละเอียดปัญหา หรือสิ่งที่ต้องการให้ฝ่ายไอทีช่วยเหลือ..."
+                        placeholder={t('modals.itInbox.messagePlaceholder')}
                         className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-[#06C755]"
                         required
                       />
@@ -660,14 +659,14 @@ export default function ITInboxModal({
                         onClick={() => setIsComposing(false)}
                         className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer"
                       >
-                        ยกเลิก
+                        {t('common.cancel')}
                       </button>
                       <button
                         type="submit"
                         className="px-5 py-2 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>ส่งข้อความ (LINE Send)</span>
+                        <span>{t('modals.itInbox.composeSendBtn')}</span>
                       </button>
                     </div>
                   </form>
@@ -702,16 +701,16 @@ export default function ITInboxModal({
                           }`}
                         >
                           {activeMsg.status === 'NEW'
-                            ? 'มาใหม่ (รอไอที)'
+                            ? t('modals.itInbox.headerBadgeNew')
                             : activeMsg.status === 'IN_PROGRESS'
-                            ? 'กำลังดำเนินการ'
-                            : 'ปิดงานเรียบร้อย'}
+                            ? t('modals.itInbox.headerBadgeInProgress')
+                            : t('modals.itInbox.headerBadgeResolved')}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 truncate">
-                        {activeMsg.department || 'ไม่ระบุแผนก'}
-                        {activeMsg.phone && ` • โทร: ${activeMsg.phone}`}
-                        {activeMsg.email && ` • อีเมล: ${activeMsg.email}`}
+                        {activeMsg.department || t('modals.itInbox.unspecifiedDept')}
+                        {activeMsg.phone && ` • ${t('modals.itInbox.phonePrefix')} ${activeMsg.phone}`}
+                        {activeMsg.email && ` • ${t('modals.itInbox.emailPrefix')} ${activeMsg.email}`}
                       </p>
                     </div>
                   </div>
@@ -723,10 +722,10 @@ export default function ITInboxModal({
                         type="button"
                         onClick={() => handleSetInProgress(activeMsg.id)}
                         className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-xs flex items-center gap-1 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-                        title="เปลี่ยนสถานะเป็นกำลังดำเนินการ"
+                        title={t('modals.itInbox.acceptTitle')}
                       >
                         <Clock className="w-3.5 h-3.5" />
-                        <span>รับเรื่อง</span>
+                        <span>{t('modals.itInbox.acceptBtn')}</span>
                       </button>
                     )}
 
@@ -736,10 +735,10 @@ export default function ITInboxModal({
                         type="button"
                         onClick={() => handleConfirmResolve(activeMsg.id)}
                         className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-lg text-xs flex items-center gap-1 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-                        title="บันทึกคำตอบและปิดงาน"
+                        title={t('modals.itInbox.resolveTitle')}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>ปิดงาน</span>
+                        <span>{t('modals.itInbox.resolveBtn')}</span>
                       </button>
                     )}
 
@@ -752,10 +751,10 @@ export default function ITInboxModal({
                           onOpenForm(CATEGORY_FORM_MAP[activeMsg.category], activeMsg);
                         }}
                         className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                        title={`เปิดฟอร์มคำขอ ${CATEGORY_FORM_MAP[activeMsg.category]} ที่เกี่ยวข้อง`}
+                        title={`${t('modals.itInbox.openFormTitlePrefix')} ${CATEGORY_FORM_MAP[activeMsg.category]}`}
                       >
                         <FileText className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>เปิดฟอร์ม {CATEGORY_FORM_MAP[activeMsg.category]}</span>
+                        <span>{t('modals.itInbox.openFormBtnPrefix')} {CATEGORY_FORM_MAP[activeMsg.category]}</span>
                       </button>
                     )}
 
@@ -765,7 +764,7 @@ export default function ITInboxModal({
                         type="button"
                         onClick={() => setDeleteMsgId(activeMsg.id)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                        title="ลบข้อความนี้"
+                        title={t('modals.itInbox.deleteTitle')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -778,8 +777,8 @@ export default function ITInboxModal({
                   {/* Date Divider (LINE Style) */}
                   <div className="flex items-center justify-center">
                     <span className="bg-slate-200/80 text-slate-600 text-[10.5px] font-semibold px-3 py-1 rounded-full shadow-2xs">
-                      📅 วันที่ส่งข้อความ:{' '}
-                      {new Date(activeMsg.createdAt).toLocaleDateString('th-TH', {
+                      📅 {t('modals.itInbox.sentDatePrefix')}{' '}
+                      {new Date(activeMsg.createdAt).toLocaleDateString(dateLocale, {
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric',
@@ -804,7 +803,7 @@ export default function ITInboxModal({
                             'bg-slate-100 text-slate-700 border-slate-200'
                           }`}
                         >
-                          {activeMsg.category}
+                          {getCategoryLabel(activeMsg.category)}
                         </span>
                       </div>
 
@@ -816,11 +815,11 @@ export default function ITInboxModal({
                       </div>
 
                       <span className="text-[10px] text-slate-400 mt-1 block">
-                        {new Date(activeMsg.createdAt).toLocaleTimeString('th-TH', {
+                        {new Date(activeMsg.createdAt).toLocaleTimeString(dateLocale, {
                           hour: '2-digit',
                           minute: '2-digit',
-                        })}{' '}
-                        น.
+                        })}
+                        {t('modals.itInbox.timeSuffix') ? ` ${t('modals.itInbox.timeSuffix')}` : ''}
                       </span>
                     </div>
                   </div>
@@ -834,7 +833,7 @@ export default function ITInboxModal({
                       <div className="text-right">
                         <div className="flex items-center justify-end gap-1.5 mb-1">
                           <span className="text-[10px] text-emerald-800 font-bold">
-                            {reply.sender || 'ฝ่ายสารสนเทศ (IT Support)'}
+                            {reply.sender || t('modals.itInbox.itSupportFallback')}
                           </span>
                         </div>
 
@@ -846,19 +845,19 @@ export default function ITInboxModal({
                         </div>
 
                         <div className="flex items-center justify-end gap-1.5 text-[10px] text-slate-400 mt-1">
-                          <span className="text-[#06C755] font-bold">อ่านแล้ว</span>
+                          <span className="text-[#06C755] font-bold">{t('modals.itInbox.readLabel')}</span>
                           <span>•</span>
                           <span>
                             {reply.createdAt
-                              ? new Date(reply.createdAt).toLocaleTimeString('th-TH', {
+                              ? new Date(reply.createdAt).toLocaleTimeString(dateLocale, {
                                   hour: '2-digit',
                                   minute: '2-digit',
                                 })
-                              : new Date().toLocaleTimeString('th-TH', {
+                              : new Date().toLocaleTimeString(dateLocale, {
                                   hour: '2-digit',
                                   minute: '2-digit',
-                                })}{' '}
-                            น.
+                                })}
+                            {t('modals.itInbox.timeSuffix') ? ` ${t('modals.itInbox.timeSuffix')}` : ''}
                           </span>
                         </div>
                       </div>
@@ -881,7 +880,7 @@ export default function ITInboxModal({
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="พิมพ์ข้อความตอบกลับ (กด Enter เพื่อส่ง)..."
+                      placeholder={t('modals.itInbox.replyPlaceholder')}
                       className="flex-1 min-w-0 h-9 py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-[#06C755] resize-none leading-snug"
                     />
 
@@ -890,10 +889,10 @@ export default function ITInboxModal({
                       onClick={handleSendReply}
                       disabled={!replyText.trim()}
                       className="h-9 px-3.5 bg-[#06C755] hover:bg-[#05b34c] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                      title="ส่งข้อความตอบกลับ (Enter)"
+                      title={t('modals.itInbox.sendReplyTitle')}
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>ส่งข้อความ</span>
+                      <span>{t('modals.itInbox.sendReplyBtn')}</span>
                     </button>
                   </div>
                 </div>
@@ -904,9 +903,9 @@ export default function ITInboxModal({
                 <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-[#06C755] flex items-center justify-center mb-3">
                   <LineIcon className="w-8 h-8 fill-[#06C755]" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-700">LINE IT Helpdesk</h4>
+                <h4 className="text-sm font-bold text-slate-700">{t('modals.itInbox.emptyPanelTitle')}</h4>
                 <p className="text-xs text-slate-500 max-w-xs mt-1 mb-4">
-                  เลือกห้องแชทจากแถบด้านซ้ายเพื่อเปิดดูบทสนทนา หรือเริ่มส่งข้อความใหม่
+                  {t('modals.itInbox.emptyPanelDesc')}
                 </p>
                 <button
                   type="button"
@@ -914,7 +913,7 @@ export default function ITInboxModal({
                   className="px-4 py-2 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>ทักแชทใหม่</span>
+                  <span>{t('modals.itInbox.newChatBtn')}</span>
                 </button>
               </div>
             )}
@@ -925,13 +924,13 @@ export default function ITInboxModal({
         <div className="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#06C755]" />
-            <span>เชื่อมต่อระบบแชทอัตโนมัติ (IT Helpdesk)</span>
+            <span>{t('modals.itInbox.footerConnected')}</span>
           </span>
           <button
             onClick={onClose}
             className="px-3 py-1 bg-white hover:bg-slate-100 text-slate-600 font-semibold rounded-lg border border-slate-200 transition-colors text-xs cursor-pointer"
           >
-            ปิดหน้าต่างแชท
+            {t('modals.itInbox.closeWindowBtn')}
           </button>
         </div>
       </div>
@@ -939,11 +938,11 @@ export default function ITInboxModal({
       {/* Delete Confirmation Modal */}
       <ConfirmDialog
         isOpen={Boolean(deleteMsgId)}
-        title="ยืนยันการลบข้อความ"
-        message="คุณต้องการลบข้อความติดต่อนี้ใช่หรือไม่? เมื่อลบแล้วข้อมูลจะหายไปจากระบบอย่างถาวร"
+        title={t('modals.itInbox.deleteConfirmTitle')}
+        message={t('modals.itInbox.deleteConfirmMsg')}
         type="danger"
-        confirmText="ลบข้อความ"
-        cancelText="ยกเลิก"
+        confirmText={t('modals.itInbox.deleteConfirmBtn')}
+        cancelText={t('common.cancel')}
         onConfirm={() => {
           onDeleteMessage(deleteMsgId);
           setDeleteMsgId(null);
@@ -954,11 +953,11 @@ export default function ITInboxModal({
       {/* Validation Warning Dialog */}
       <ConfirmDialog
         isOpen={Boolean(validationMsg)}
-        title="กรุณากรอกข้อมูลให้ครบถ้วน"
+        title={t('modals.itInbox.validationTitle')}
         message={validationMsg}
         type="warning"
-        confirmText="เข้าใจแล้ว"
-        cancelText="ปิด"
+        confirmText={t('modals.itInbox.validationConfirmBtn')}
+        cancelText={t('common.close')}
         onConfirm={() => setValidationMsg(null)}
         onCancel={() => setValidationMsg(null)}
       />

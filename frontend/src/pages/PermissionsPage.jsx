@@ -4,24 +4,19 @@ import {
   UserPlus,
   ShieldCheck,
   Search,
-  Filter,
   KeyRound,
   UserCheck,
   UserX,
   Edit3,
   CheckCircle2,
-  AlertTriangle,
   Building2,
   Mail,
   Phone,
-  Briefcase,
-  Lock,
   RefreshCw,
   X,
-  ChevronDown,
   Info,
 } from 'lucide-react';
-import { DEPARTMENTS, USER_ROLES, HOSPITAL_INFO } from '../data/masterData';
+import { DEPARTMENTS, USER_ROLES } from '../data/masterData';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import { useLanguage } from '../i18n/LanguageContext';
 import {

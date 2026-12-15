@@ -2,6 +2,16 @@ const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const { resolveRequestLang, localizeErrorMessage } = require('../utils/i18n');
 
+function isUnsupportedAuthPluginError(err) {
+  if (!err) return false;
+  if (err.code === 'ER_NOT_SUPPORTED_AUTH_MODE') return true;
+  const message = String(err.message || '').toLowerCase();
+  return (
+    message.includes('auth_gssapi') ||
+    message.includes('client does not support authentication protocol')
+  );
+}
+
 function errorHandler(err, req, res, _next) {
   const lang = resolveRequestLang(req);
   if (err instanceof ApiError) {
@@ -55,6 +65,20 @@ function errorHandler(err, req, res, _next) {
       error: {
         code: 'NOT_NULL_CONSTRAINT',
         message: localizeErrorMessage('ข้อมูลบางคอลัมน์ห้ามเป็นค่าว่าง (NOT NULL)', 'NOT_NULL_CONSTRAINT', lang),
+      },
+    });
+  }
+
+  if (isUnsupportedAuthPluginError(err)) {
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'DATABASE_UNAVAILABLE',
+        message: localizeErrorMessage(
+          'ฐานข้อมูล MariaDB ใช้ปลั๊กอินยืนยันตัวตนที่ไม่รองรับ (เช่น auth_gssapi) กรุณาเปลี่ยนบัญชีผู้ใช้ฐานข้อมูลให้ใช้ mysql_native_password (ดู backend/sql/mariadb-auth-setup.sql)',
+          'DATABASE_UNAVAILABLE',
+          lang
+        ),
       },
     });
   }

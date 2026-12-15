@@ -19,6 +19,12 @@ backend/.env
 *.db
 backend/data/
 
+# Playwright E2E Artifacts
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
 # Logs
 logs
 *.log

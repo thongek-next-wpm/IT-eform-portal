@@ -34,7 +34,7 @@ export default class ErrorBoundary extends React.Component {
       }
       this.setState({ hasError: false, error: null, errorInfo: null });
       window.location.href = '/';
-    } catch (_e) {
+    } catch {
       window.location.reload();
     }
   };

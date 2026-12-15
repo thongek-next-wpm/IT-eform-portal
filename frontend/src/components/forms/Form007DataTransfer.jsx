@@ -4,6 +4,7 @@ import SignatureBox from '../common/SignatureBox';
 import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
 import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
 import { DEPARTMENTS } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { FileSpreadsheet, ArrowLeftRight, ShieldCheck, Plus, Trash2 } from 'lucide-react';
 
 export default function Form007DataTransfer({
@@ -11,15 +12,15 @@ export default function Form007DataTransfer({
   onChange = () => {},
   readOnly = false,
   isDigitalSign = true,
-  currentRole = 'REQUESTER',
   workflowApprovals = [],
 }) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
 
   const STEPS = [
-    { id: 1, title: '1. ข้อมูลการโอนย้าย', desc: 'ข้อมูลเอกสาร & แผนก', icon: FileSpreadsheet },
-    { id: 2, title: '2. แหล่งข้อมูล & สื่อ', desc: 'ประเภทสื่อ & รายละเอียดข้อมูล', icon: ArrowLeftRight },
-    { id: 3, title: '3. อนุมัติ & ลงนาม', desc: 'ลงนาม 3 ฝ่ายตามเกณฑ์ PDPA', icon: ShieldCheck },
+    { id: 1, title: t('forms.f007.step1Title'), desc: t('forms.f007.step1Desc'), icon: FileSpreadsheet },
+    { id: 2, title: t('forms.f007.step2Title'), desc: t('forms.f007.step2Desc'), icon: ArrowLeftRight },
+    { id: 3, title: t('forms.f007.step3Title'), desc: t('forms.f007.step3Desc'), icon: ShieldCheck },
   ];
   const rawTransferItems =
     Array.isArray(formData.transferItems) && formData.transferItems.length > 0
@@ -53,7 +54,7 @@ export default function Form007DataTransfer({
       phone: false,
       tablet: false,
       other: false,
-      ...(formData.storageTypes || {}),
+      ...formData.storageTypes,
     },
     storageTypeOther: formData.storageTypeOther || '',
     modelName: formData.modelName || '',
@@ -71,7 +72,7 @@ export default function Form007DataTransfer({
       approverSign: '',
       approverPosition: 'ผู้ตรวจสอบ / อนุมัติ (ผู้จัดการฝ่าย IT)',
       approverDate: '',
-      ...(formData.approvals || {}),
+      ...formData.approvals,
     },
   };
 
@@ -80,7 +81,10 @@ export default function Form007DataTransfer({
     ['IT_ACTION'],
     {
       signerName: data.approvals.operatorSign,
-      position: data.approvals.operatorPosition || 'เจ้าหน้าที่ผู้ดำเนินการ',
+      position:
+        !data.approvals.operatorPosition || data.approvals.operatorPosition === 'เจ้าหน้าที่ผู้ดำเนินการ'
+          ? t('forms.f007.sigOperatorPos')
+          : data.approvals.operatorPosition,
       date: data.approvals.operatorDate || data.requestDate,
     },
     isDigitalSign,
@@ -91,9 +95,12 @@ export default function Form007DataTransfer({
     [],
     {
       signerName: data.approvals.custodianSign,
-      position: data.approvals.custodianPosition || 'ผู้รับมอบและเก็บรักษา',
+      position:
+        !data.approvals.custodianPosition || data.approvals.custodianPosition === 'ผู้รับมอบและเก็บรักษา'
+          ? t('forms.f007.sigCustodianPos')
+          : data.approvals.custodianPosition,
       date: data.approvals.custodianDate || data.requestDate,
-      notes: 'ได้รับมอบข้อมูลครบถ้วนสมบูรณ์',
+      notes: t('forms.f007.sigCustodianNotes'),
     },
     isDigitalSign,
   );
@@ -102,7 +109,10 @@ export default function Form007DataTransfer({
     ['EXECUTIVE'],
     {
       signerName: data.approvals.approverSign,
-      position: data.approvals.approverPosition || 'ผู้ตรวจสอบ / อนุมัติ (ผู้จัดการฝ่าย IT)',
+      position:
+        !data.approvals.approverPosition || data.approvals.approverPosition === 'ผู้ตรวจสอบ / อนุมัติ (ผู้จัดการฝ่าย IT)'
+          ? t('forms.f007.sigApproverPos')
+          : data.approvals.approverPosition,
       date: data.approvals.approverDate || data.requestDate,
     },
     isDigitalSign,
@@ -202,15 +212,15 @@ export default function Form007DataTransfer({
       {/* Step 1: ข้อมูลเอกสาร & แผนก */}
       <div className={`mb-5 print:mb-3 ${currentStep === 1 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-purple-600 print:bg-slate-200">
-          <span>ข้อมูลเอกสาร & แผนก</span>
+          <span>{t('forms.f007.sec1Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (ควบคุมความปลอดภัยข้อมูลตามมาตรฐาน PDPA & ITGC)
+            {t('forms.f007.sec1Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="block text-slate-600 font-medium mb-1">เลขที่เอกสาร</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f007.docNo')}</label>
             <input
               type="text"
               disabled={readOnly}
@@ -221,7 +231,7 @@ export default function Form007DataTransfer({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">วันที่โอนย้าย</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f007.transferDate')}</label>
             <input
               type="date"
               disabled={readOnly}
@@ -232,7 +242,7 @@ export default function Form007DataTransfer({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">แผนก</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f007.department')}</label>
             <select
               disabled={readOnly}
               value={data.department}
@@ -251,7 +261,7 @@ export default function Form007DataTransfer({
       <div className={`mb-5 print:mb-3 ${currentStep === 2 ? 'block' : 'hidden print:block'}`}>
         <div className="mb-5">
           <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-slate-700 print:bg-slate-200">
-            <span>ประเภทอุปกรณ์จัดเก็บข้อมูล (Storage Device Categories)</span>
+            <span>{t('forms.f007.sec2Title')}</span>
           </div>
 
         {/* Storage Types Checkboxes */}
@@ -265,7 +275,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('hdd', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>HDD (ฮาร์ดดิสก์)</span>
+              <span>{t('forms.f007.storageHdd')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -276,7 +286,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('ssd', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>SSD (Solid State Drive)</span>
+              <span>{t('forms.f007.storageSsd')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -287,7 +297,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('cd', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>CD / DVD</span>
+              <span>{t('forms.f007.storageCd')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -298,7 +308,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('flashDrive', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>Flash Drive / Thumb Drive</span>
+              <span>{t('forms.f007.storageFlashDrive')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -309,7 +319,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('memoryCard', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>Memory Card</span>
+              <span>{t('forms.f007.storageMemoryCard')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -320,7 +330,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('phone', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>Smartphone</span>
+              <span>{t('forms.f007.storagePhone')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -331,7 +341,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('tablet', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>Tablet</span>
+              <span>{t('forms.f007.storageTablet')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -342,7 +352,7 @@ export default function Form007DataTransfer({
                 onChange={(e) => updateStorageType('other', e.target.checked)}
                 className="rounded border-slate-300 text-purple-600"
               />
-              <span>อื่น ๆ (เช่น Cloud / NAS Server)</span>
+              <span>{t('forms.f007.storageOther')}</span>
             </label>
           </div>
         </div>
@@ -352,10 +362,10 @@ export default function Form007DataTransfer({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-800 text-xs sm:text-sm">
-                รายการอุปกรณ์และรายละเอียดข้อมูลที่ทำการโอนย้าย
+                {t('forms.f007.itemsTitle')}
               </span>
               <span className="text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full">
-                {data.transferItems.length} รายการ
+                {data.transferItems.length} {t('forms.f007.itemsCountUnit')}
               </span>
             </div>
             {!readOnly && (
@@ -365,7 +375,7 @@ export default function Form007DataTransfer({
                 className="no-print print:hidden inline-flex items-center gap-1 text-xs text-purple-700 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded font-medium border border-purple-200 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>เพิ่มรายการอุปกรณ์ / ข้อมูล</span>
+                <span>{t('forms.f007.addItemBtn')}</span>
               </button>
             )}
           </div>
@@ -378,27 +388,27 @@ export default function Form007DataTransfer({
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-purple-800 print:text-black">
-                    รายการที่ {idx + 1}
+                    {t('forms.f007.itemPrefix')} {idx + 1}
                   </span>
                   {!readOnly && data.transferItems.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeTransferItem(idx)}
                       className="no-print print:hidden inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded border border-rose-200"
-                      title="ลบรายการนี้"
+                      title={t('forms.f007.removeItemTitle')}
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>ลบรายการ</span>
+                      <span>{t('forms.f007.removeItemBtn')}</span>
                     </button>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-600 font-medium mb-1">ชื่อรุ่น (Model)</label>
+                    <label className="block text-slate-600 font-medium mb-1">{t('forms.f007.modelName')}</label>
                     <input
                       type="text"
-                      placeholder="เช่น External HDD WD My Passport 2TB"
+                      placeholder={t('forms.f007.modelPlaceholder')}
                       disabled={readOnly}
                       value={item.modelName}
                       onChange={(e) => updateTransferItem(idx, 'modelName', e.target.value)}
@@ -407,10 +417,10 @@ export default function Form007DataTransfer({
                   </div>
 
                   <div>
-                    <label className="block text-slate-600 font-medium mb-1">หมายเลขเครื่อง (Serial Number)</label>
+                    <label className="block text-slate-600 font-medium mb-1">{t('forms.f007.serialNo')}</label>
                     <input
                       type="text"
-                      placeholder="S/N"
+                      placeholder={t('forms.f007.serialPlaceholder')}
                       disabled={readOnly}
                       value={item.serialNo}
                       onChange={(e) => updateTransferItem(idx, 'serialNo', e.target.value)}
@@ -420,11 +430,11 @@ export default function Form007DataTransfer({
 
                   <div className="sm:col-span-2">
                     <label className="block text-slate-700 font-bold mb-1">
-                      รายละเอียดข้อมูลที่ทำการโอนย้าย (Data Description):
+                      {t('forms.f007.dataDetailsLabel')}
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="ระบุชื่อโฟลเดอร์ ประเภทไฟล์ ขนาดข้อมูล และความสำคัญของข้อมูล..."
+                      placeholder={t('forms.f007.dataDetailsPlaceholder')}
                       disabled={readOnly}
                       value={item.dataDetails}
                       onChange={(e) => updateTransferItem(idx, 'dataDetails', e.target.value)}
@@ -442,26 +452,26 @@ export default function Form007DataTransfer({
       {/* Step 3: อนุมัติ & ลงนาม 3 ฝ่าย */}
       <div className={`mb-5 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-purple-600 print:bg-slate-200">
-          <span>ส่วนการอนุมัติและลงนามรับรอง</span>
+          <span>{t('forms.f007.sec3Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (ผู้ดำเนินการ, ผู้รับมอบและเก็บรักษา, ผู้ตรวจสอบ/อนุมัติ)
+            {t('forms.f007.sec3Sub')}
           </span>
         </div>
 
         {/* Audit Notice */}
         <div className="mb-4 p-2.5 bg-slate-50 border border-slate-200 rounded text-[11px] text-slate-600 italic print:bg-white print:border-slate-800">
-          หมายเหตุ: เอกสารนี้เป็นหลักฐานยืนยันการโอนย้ายข้อมูลบันทึกข้อมูลของฝ่าย IT เพื่อให้สอดคล้องกับนโยบายความปลอดภัยสารสนเทศ และกฎหมายที่เกี่ยวข้อง (พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)
+          {t('forms.f007.pdpaNotice')}
         </div>
 
         {/* Section 3: Signatures (3 ฝ่าย: ผู้ดำเนินการ, ผู้รับมอบ/เก็บรักษา, ผู้ตรวจสอบ/อนุมัติ) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <SignatureBox
-            title="ผู้ดำเนินการ"
+            title={t('forms.f007.sigOperatorTitle')}
             {...operatorSig}
             {...getHandSignatureProps(formData, onChange, readOnly, 'requesterSignatureImage')}
           />
-          <SignatureBox title="ผู้รับมอบและเก็บรักษา" {...custodianSig} />
-          <SignatureBox title="ผู้ตรวจสอบ / อนุมัติ" {...approverSig} />
+          <SignatureBox title={t('forms.f007.sigCustodianTitle')} {...custodianSig} />
+          <SignatureBox title={t('forms.f007.sigApproverTitle')} {...approverSig} />
         </div>
       </div>
 

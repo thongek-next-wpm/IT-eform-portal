@@ -1,3 +1,12 @@
+import { formTranslationsPart1Th, formTranslationsPart1En } from './formTranslationsPart1.js';
+import { formTranslationsPart2Th, formTranslationsPart2En } from './formTranslationsPart2.js';
+import {
+  modalTranslationsTh,
+  modalTranslationsEn,
+  signatureTranslationsTh,
+  signatureTranslationsEn,
+} from './modalTranslations.js';
+
 export const TRANSLATIONS = {
   th: {
     common: {
@@ -178,6 +187,47 @@ export const TRANSLATIONS = {
       rejectBtn: 'ไม่อนุมัติ',
       printBtn: 'พิมพ์เอกสาร A4',
       workflowTitle: 'ขั้นตอนการอนุมัติ (Workflow)',
+      defaultFormTitle: 'แบบฟอร์มมาตรฐานด้านไอที',
+      formNotFound: 'ไม่พบแบบฟอร์มที่ระบุ',
+      signModeTooltip:
+        'สลับรูปแบบช่องลงนาม: ลายเซ็นดิจิทัล (แสดงชื่อผู้อนุมัติในระบบ) หรือ เซ็นสด (เว้นเส้นประไว้เซ็นปากกาหลังพิมพ์)',
+      signDigital: 'ลายเซ็น: ดิจิทัล',
+      signWetInk: 'ลายเซ็น: เซ็นสด (กระดาษ)',
+      rejectedTitle: 'คำขอนี้ไม่ได้รับการอนุมัติ',
+      rejectedByPrefix: 'โดย',
+      rejectionReasonLabel: 'เหตุผล:',
+      rejectionReasonEmpty: 'ไม่ได้ระบุเหตุผลเพิ่มเติม กรุณาติดต่อหัวหน้าหน่วยงานหรือฝ่าย IT',
+      draftGuideStart: 'กรอกข้อมูลให้ครบตามขั้นตอน แล้วกด',
+      draftGuideMid: 'เพื่อส่งอนุมัติ หรือกด',
+      draftGuideEnd: 'หากต้องการเก็บไว้แก้ไขต่อภายหลัง',
+      validationTitle: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วนก่อนยื่นคำขอ',
+      validationMissingPrefix: 'ยังไม่ได้ระบุ:',
+      awaitingYourApproval: 'รอการลงนามอนุมัติจากคุณ',
+      deptHeadApprovalHint:
+        'กรุณาตรวจสอบรายละเอียดคำขอและกดปุ่มด้านขวา เพื่อลงนามดิจิทัลในช่อง "ผู้อนุมัติ (หัวหน้าหน่วยงาน)"',
+      generalApprovalHint:
+        'คุณสามารถตรวจสอบเอกสารและกดยืนยันอนุมัติหรือไม่อนุมัติคำขอนี้ได้ทันที',
+      approveAndSignBtn: 'อนุมัติและลงนามดิจิทัล',
+      approveDialogTitle: 'ยืนยันการอนุมัติคำขอ',
+      approveDialogMessage:
+        'คุณต้องการยืนยันการอนุมัติคำขอเลขที่ "{id}" ใช่หรือไม่? เมื่ออนุมัติแล้ว ระบบจะบันทึกผลการอนุมัติดิจิทัลลงในระบบ',
+      approveDialogConfirm: 'ยืนยันการอนุมัติ',
+      rejectModalTitle: 'ระบุเหตุผลที่ไม่อนุมัติคำขอ',
+      rejectPresetIncomplete: 'ข้อมูลไม่ครบถ้วน',
+      rejectPresetNeedDetails: 'ขอให้ระบุรายละเอียดเพิ่มเติม',
+      rejectPresetPolicy: 'ไม่ตรงตามนโยบาย',
+      rejectPlaceholder: 'กรุณาระบุเหตุผลการไม่อนุมัติ หรือสิ่งที่ต้องแก้ไข...',
+      rejectConfirmBtn: 'ยืนยันการไม่อนุมัติ',
+    },
+    forms: {
+      ...formTranslationsPart1Th,
+      ...formTranslationsPart2Th,
+    },
+    modals: {
+      ...modalTranslationsTh,
+    },
+    signature: {
+      ...signatureTranslationsTh,
     },
   },
   en: {
@@ -359,6 +409,47 @@ export const TRANSLATIONS = {
       rejectBtn: 'Reject',
       printBtn: 'Print A4 Form',
       workflowTitle: 'Approval Workflow',
+      defaultFormTitle: 'Standard IT Service Form',
+      formNotFound: 'Form not found',
+      signModeTooltip:
+        'Toggle signature mode: Digital Signature (shows approver name in system) or Wet-Ink (blank dotted line for pen signature after printing)',
+      signDigital: 'Signature: Digital',
+      signWetInk: 'Signature: Wet-Ink (Paper)',
+      rejectedTitle: 'This request was rejected',
+      rejectedByPrefix: 'by',
+      rejectionReasonLabel: 'Reason:',
+      rejectionReasonEmpty: 'No additional reason provided. Please contact your department head or IT.',
+      draftGuideStart: 'Complete all required fields, then click',
+      draftGuideMid: 'to submit for approval, or click',
+      draftGuideEnd: 'to continue editing later.',
+      validationTitle: 'Please fill in all required fields before submitting',
+      validationMissingPrefix: 'Missing:',
+      awaitingYourApproval: 'Awaiting your approval signature',
+      deptHeadApprovalHint:
+        'Please review the request details and click the button on the right to digitally sign in the "Department Head Approver" box.',
+      generalApprovalHint:
+        'You can review this document and confirm approval or rejection immediately.',
+      approveAndSignBtn: 'Approve & Digitally Sign',
+      approveDialogTitle: 'Confirm Request Approval',
+      approveDialogMessage:
+        'Are you sure you want to approve request "{id}"? Once approved, your digital signature will be recorded in the system.',
+      approveDialogConfirm: 'Confirm Approval',
+      rejectModalTitle: 'Specify Rejection Reason',
+      rejectPresetIncomplete: 'Incomplete information',
+      rejectPresetNeedDetails: 'Please provide more details',
+      rejectPresetPolicy: 'Does not comply with policy',
+      rejectPlaceholder: 'Please specify the reason for rejection or required corrections...',
+      rejectConfirmBtn: 'Confirm Rejection',
+    },
+    forms: {
+      ...formTranslationsPart1En,
+      ...formTranslationsPart2En,
+    },
+    modals: {
+      ...modalTranslationsEn,
+    },
+    signature: {
+      ...signatureTranslationsEn,
     },
   },
 };

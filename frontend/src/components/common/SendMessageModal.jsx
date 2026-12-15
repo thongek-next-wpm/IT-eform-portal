@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, Send, MessageSquare, Phone, Mail, User, Building, AlertCircle, CheckCircle } from 'lucide-react';
+import { X, Send, MessageSquare, Phone, User, AlertCircle } from 'lucide-react';
 import { DEPARTMENTS } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const MESSAGE_CATEGORIES = [
   'แจ้งปัญหาการเข้าสู่ระบบ (Login Issue)',
@@ -10,12 +11,21 @@ const MESSAGE_CATEGORIES = [
   'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)',
 ];
 
+const CATEGORY_KEY_MAP = {
+  'แจ้งปัญหาการเข้าสู่ระบบ (Login Issue)': 'loginIssue',
+  'ขอรีเซ็ตรหัสผ่านใหม่ (Password Reset)': 'passwordReset',
+  'ขอสิทธิ์ใช้งานคอมพิวเตอร์ / อีเมล (Account Request)': 'accountRequest',
+  'แจ้งเครื่องคอมพิวเตอร์มีปัญหา / เน็ตเวิร์ก (Hardware / Network)': 'hardwareNetwork',
+  'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)': 'generalInquiry',
+};
+
 export default function SendMessageModal({
   isOpen,
   onClose,
   currentUser = null,
   onSendMessage,
 }) {
+  const { t } = useLanguage();
   const [category, setCategory] = useState(MESSAGE_CATEGORIES[0]);
   const [senderName, setSenderName] = useState(
     currentUser
@@ -25,20 +35,25 @@ export default function SendMessageModal({
   const [empCode, setEmpCode] = useState(currentUser?.empId || '');
   const [department, setDepartment] = useState(currentUser?.department || DEPARTMENTS[0]);
   const [phone, setPhone] = useState(currentUser?.phone || '');
-  const [email, setEmail] = useState(currentUser?.email || '');
+  const email = currentUser?.email || '';
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!isOpen) return null;
 
+  const getCategoryLabel = (cat) => {
+    const key = CATEGORY_KEY_MAP[cat];
+    return key ? t(`modals.sendMessage.categories.${key}`, cat) : cat;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!senderName.trim()) {
-      setErrorMsg('กรุณาระบุชื่อผู้ส่งข้อความ');
+      setErrorMsg(t('modals.sendMessage.errSenderRequired'));
       return;
     }
     if (!message.trim()) {
-      setErrorMsg('กรุณากรอกข้อความที่ต้องการติดต่อฝ่ายไอที');
+      setErrorMsg(t('modals.sendMessage.errMessageRequired'));
       return;
     }
 
@@ -67,15 +82,16 @@ export default function SendMessageModal({
             </div>
             <div>
               <h3 className="text-sm font-bold leading-tight">
-                ส่งข้อความถึงฝ่ายไอที (Contact IT Helpdesk)
+                {t('modals.sendMessage.title')}
               </h3>
               <p className="text-[11px] text-slate-300">
-                ฝ่ายสารสนเทศ (IT Department)
+                {t('modals.sendMessage.subtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('modals.sendMessage.closeLabel')}
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -94,7 +110,7 @@ export default function SendMessageModal({
           {/* Category */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1">
-              ประเภทเรื่องที่ต้องการติดต่อ <span className="text-rose-500">*</span>
+              {t('modals.sendMessage.categoryLabel')} <span className="text-rose-500">*</span>
             </label>
             <select
               value={category}
@@ -103,7 +119,7 @@ export default function SendMessageModal({
             >
               {MESSAGE_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {getCategoryLabel(cat)}
                 </option>
               ))}
             </select>
@@ -113,13 +129,13 @@ export default function SendMessageModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                ชื่อ-นามสกุล ผู้ส่ง <span className="text-rose-500">*</span>
+                {t('modals.sendMessage.senderNameLabel')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <User className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder="เช่น น.ส. ศิริพร บุญมี"
+                  placeholder={t('modals.sendMessage.senderNamePlaceholder')}
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   className="w-full pl-8 pr-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
@@ -129,11 +145,11 @@ export default function SendMessageModal({
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                รหัสพนักงาน
+                {t('modals.sendMessage.empCodeLabel')}
               </label>
               <input
                 type="text"
-                placeholder="เช่น IMH-5012"
+                placeholder={t('modals.sendMessage.empCodePlaceholder')}
                 value={empCode}
                 onChange={(e) => setEmpCode(e.target.value)}
                 className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
@@ -145,7 +161,7 @@ export default function SendMessageModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                แผนก / หน่วยงาน
+                {t('modals.sendMessage.departmentLabel')}
               </label>
               <select
                 value={department}
@@ -162,13 +178,13 @@ export default function SendMessageModal({
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                เบอร์โทรศัพท์ / โทรภายใน
+                {t('modals.sendMessage.phoneLabel')}
               </label>
               <div className="relative">
                 <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder="เช่น 081-456-7890 หรือ ต่อ 102"
+                  placeholder={t('modals.sendMessage.phonePlaceholder')}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full pl-8 pr-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
@@ -180,11 +196,11 @@ export default function SendMessageModal({
           {/* Message Content */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1">
-              ข้อความ / รายละเอียดที่ต้องการแจ้ง <span className="text-rose-500">*</span>
+              {t('modals.sendMessage.messageLabel')} <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={4}
-              placeholder="กรุณาระบุรายละเอียด เช่น ไม่สามารถเข้าสู่ระบบได้ รหัสผ่านหมดอายุ หรือต้องการความช่วยเหลือเรื่อง..."
+              placeholder={t('modals.sendMessage.messagePlaceholder')}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden leading-relaxed"
@@ -198,14 +214,14 @@ export default function SendMessageModal({
               onClick={onClose}
               className="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium transition-colors"
             >
-              ยกเลิก
+              {t('modals.sendMessage.cancelBtn')}
             </button>
             <button
               type="submit"
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-xs transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>ส่งข้อความถึง IT</span>
+              <span>{t('modals.sendMessage.submitBtn')}</span>
             </button>
           </div>
         </form>

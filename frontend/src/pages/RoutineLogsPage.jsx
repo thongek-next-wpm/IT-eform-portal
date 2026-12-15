@@ -6,11 +6,6 @@ import {
   Plus,
   Printer,
   Search,
-  Filter,
-  Calendar,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
   Server,
   Thermometer,
   HardDrive,
@@ -25,7 +20,6 @@ import {
   RefreshCw,
   X,
   FileText,
-  UserCheck,
 } from 'lucide-react';
 import { F_COM_CATALOG, HOSPITAL_INFO } from '../data/masterData';
 import ConfirmDialog from '../components/common/ConfirmDialog';
@@ -119,7 +113,7 @@ function SignaturePad({ value, onChange, label, required }) {
     setHasDrawn(true);
   };
 
-  const stopDrawing = (e) => {
+  const stopDrawing = () => {
     if (!isDrawing.current) return;
     isDrawing.current = false;
     const canvas = canvasRef.current;
@@ -193,7 +187,7 @@ export default function RoutineLogsPage({
   const [summary, setSummary] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [, setSummaryLoading] = useState(true);
 
   // Sync with prop when selected from sidebar dropdown
   useEffect(() => {
@@ -218,7 +212,7 @@ export default function RoutineLogsPage({
   const [deleteTargetItem, setDeleteTargetItem] = useState(null);
 
   // Print Mode State
-  const [isPrinting, setIsPrinting] = useState(false);
+  const [, setIsPrinting] = useState(false);
   const printSheetRef = useRef(null);
 
   // Load summary for Master Checklist
@@ -463,7 +457,7 @@ export default function RoutineLogsPage({
 
             {/* Mobile Card View (< md) */}
             <div className="md:hidden divide-y divide-slate-100">
-              {F_COM_CATALOG.map((fcom, idx) => {
+              {F_COM_CATALOG.map((fcom) => {
                 const sum = getSummaryItem(fcom.code);
                 const IconComponent = ICON_MAP[fcom.icon] || FileText;
 

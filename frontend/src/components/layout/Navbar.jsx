@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { HOSPITAL_INFO } from '../../data/masterData';
 import { LogOut, Menu, X, Bell, CheckCheck, FileText, MessageSquare } from 'lucide-react';
 import BrandMark from '../common/BrandMark';
 import LanguageToggle from '../common/LanguageToggle';
@@ -49,35 +48,9 @@ export default function Navbar({
         hour: '2-digit',
         minute: '2-digit',
       });
-    } catch (_e) {
+    } catch {
       return '';
     }
-  };
-  const getRoleBadge = (user) => {
-    if (!user) return null;
-    const roleCode = user.role || user.roleCode || '';
-    const label =
-      user.roleLabel ||
-      user.roleNameTh ||
-      (roleCode === 'ADMIN'
-        ? 'ผู้ดูแลระบบ'
-        : roleCode === 'IT_MANAGER'
-        ? 'ผู้จัดการ / ผู้บริหาร'
-        : roleCode === 'IT_HEAD'
-        ? 'หัวหน้าฝ่ายไอที'
-        : roleCode === 'IT_OFFICER'
-        ? 'เจ้าหน้าที่ไอที'
-        : roleCode === 'HR'
-        ? 'ฝ่ายทรัพยากรบุคคล (HR)'
-        : roleCode === 'DEPT_HEAD'
-        ? 'หัวหน้าหน่วยงาน'
-        : 'พนักงานทั่วไป');
-
-    return (
-      <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-        {label}
-      </span>
-    );
   };
 
   return (

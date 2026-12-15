@@ -130,4 +130,59 @@ describe('Frontend Form Validation Suite (IMH-IT-001 - 008)', () => {
     assert.equal(valid.isValid, true);
     assert.equal(valid.missingLabels.length, 0);
   });
+
+  it('Forms 002, 003, 005: should accept actual UI component field names (name, reasons, purposeDetails, username)', () => {
+    const f002 = validateForm('IMH-IT-002', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      problemDescription: 'เครื่องเปิดไม่ติด',
+    });
+    assert.equal(f002.isValid, true);
+
+    const f003 = validateForm('IMH-IT-003', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      reasons: 'จำเป็นต้องใช้ในงานประจำเดือน',
+    });
+    assert.equal(f003.isValid, true);
+
+    const f003Purpose = validateForm('IMH-IT-003', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      purposeDetails: 'ขอติดตั้งโปรแกรมบัญชี',
+    });
+    assert.equal(f003Purpose.isValid, true);
+
+    const f005 = validateForm('IMH-IT-005', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      reason: 'ลืมรหัสผ่าน AD',
+    });
+    assert.equal(f005.isValid, true);
+  });
+
+  it('Form 003 (IT Request): should reject generic arrays containing only blank or nullish entries', () => {
+    const blankArrayResult = validateForm('IMH-IT-003', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      reasons: ['   '],
+    });
+    assert.equal(blankArrayResult.isValid, false);
+    assert.ok('reason' in blankArrayResult.errors);
+
+    const nullishArrayResult = validateForm('IMH-IT-003', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      reasons: [null, undefined, '  '],
+    });
+    assert.equal(nullishArrayResult.isValid, false);
+    assert.ok('reason' in nullishArrayResult.errors);
+
+    const validArrayResult = validateForm('IMH-IT-003', {
+      name: 'น.ส. ศิริพร บุญมี',
+      department: 'แผนกฝ่ายการเงิน',
+      reasons: ['   ', 'ขอสิทธิ์ใช้งานระบบ ERP'],
+    });
+    assert.equal(validArrayResult.isValid, true);
+  });
 });

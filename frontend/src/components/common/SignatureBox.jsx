@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PenTool, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 function detectTouchDevice() {
   if (typeof window === 'undefined') return false;
@@ -10,7 +11,7 @@ function detectTouchDevice() {
 }
 
 export default function SignatureBox({
-  title = 'ผู้ลงนาม',
+  title = '',
   signerName = '',
   position = '',
   date = '',
@@ -21,6 +22,8 @@ export default function SignatureBox({
   editable = false,
   onSignatureChange = null,
 }) {
+  const { t } = useLanguage();
+  const resolvedTitle = title || t('signature.defaultTitle');
   // A digital stamp is rendered only when the backend supplies a real hash.
   const showDigitalStamp = isDigital && Boolean(signatureHash) && Boolean(signerName);
   const canvasRef = useRef(null);
@@ -87,7 +90,7 @@ export default function SignatureBox({
     if (typeof canvas.setPointerCapture === 'function' && e.pointerId !== undefined) {
       try {
         canvas.setPointerCapture(e.pointerId);
-      } catch (_err) {
+      } catch {
         // ignore pointer capture error
       }
     }
@@ -136,7 +139,7 @@ export default function SignatureBox({
   return (
     <div className="signature-box border border-slate-300 rounded p-2.5 sm:p-3 text-center bg-white text-xs text-slate-800 flex flex-col justify-between min-h-[115px] sm:min-h-[120px] print:min-h-[65px] print:border-slate-700">
       <div className="font-semibold text-slate-700 border-b border-slate-100 pb-1 mb-1.5">
-        {title}
+        {resolvedTitle}
       </div>
 
       <div className="flex-1 flex flex-col justify-start items-center pt-1.5 pb-1 print:pt-1">
@@ -145,13 +148,13 @@ export default function SignatureBox({
             {signatureImage && (
               <img
                 src={signatureImage}
-                alt={`ลายเซ็น ${title}`}
+                alt={`${t('signature.altPrefix')} ${resolvedTitle}`}
                 className="h-10 max-w-[160px] object-contain mx-auto mb-0.5"
               />
             )}
             <div className="flex items-center justify-center gap-1 text-emerald-700 font-semibold text-[11px]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>อนุมัติดิจิทัลเรียบร้อย</span>
+              <span>{t('signature.digitalApproved')}</span>
             </div>
             <p className="font-bold text-slate-900 mt-0.5">{signerName}</p>
             <p className="text-[10px] text-slate-500 font-mono break-all leading-tight mt-0.5">
@@ -173,14 +176,14 @@ export default function SignatureBox({
               />
               {!hasStroke && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400 select-none px-2">
-                  {isTouchDevice ? 'เซ็นชื่อด้วยนิ้ว / ปากกาที่นี่' : 'ลากเมาส์เพื่อเซ็นชื่อที่นี่'}
+                  {isTouchDevice ? t('signature.drawTouchPrompt') : t('signature.drawMousePrompt')}
                 </span>
               )}
             </div>
             {signatureImage && (
               <img
                 src={signatureImage}
-                alt={`ลายเซ็น ${title}`}
+                alt={`${t('signature.altPrefix')} ${resolvedTitle}`}
                 className="hidden print:block h-11 max-w-[170px] object-contain mx-auto"
               />
             )}
@@ -193,10 +196,10 @@ export default function SignatureBox({
                   type="button"
                   onClick={handleClear}
                   className="print:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-slate-200 bg-white text-[10px] font-semibold text-slate-600 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer shrink-0"
-                  title={hasStroke ? 'ล้างลายเซ็น' : 'ปิดช่องวาด'}
+                  title={hasStroke ? t('signature.clearSignatureTitle') : t('signature.closePadTitle')}
                 >
                   <RotateCcw className="w-2.5 h-2.5" />
-                  <span>{hasStroke ? 'ล้าง' : 'ปิด'}</span>
+                  <span>{hasStroke ? t('signature.clearBtn') : t('signature.closeBtn')}</span>
                 </button>
               )}
             </div>
@@ -204,7 +207,7 @@ export default function SignatureBox({
         ) : editable ? (
           <div className="w-full text-center space-y-1.5">
             <p className="text-slate-400 select-none">
-              ลงชื่อ ...........................................................
+              {t('signature.signPrefix')} ...........................................................
             </p>
             <p className="font-medium text-slate-800">
               ({signerName || '...........................................................'})
@@ -215,7 +218,7 @@ export default function SignatureBox({
               className="print:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-medium text-slate-500 hover:text-emerald-700 hover:border-emerald-200 transition-colors cursor-pointer"
             >
               <PenTool className="w-2.5 h-2.5" />
-              <span>เซ็นด้วยเมาส์</span>
+              <span>{t('signature.signWithMouse')}</span>
             </button>
           </div>
         ) : (
@@ -223,12 +226,12 @@ export default function SignatureBox({
             {signatureImage ? (
               <img
                 src={signatureImage}
-                alt={`ลายเซ็น ${title}`}
+                alt={`${t('signature.altPrefix')} ${resolvedTitle}`}
                 className="h-12 max-w-[180px] object-contain mx-auto"
               />
             ) : (
               <p className="text-slate-400 select-none">
-                ลงชื่อ ...........................................................
+                {t('signature.signPrefix')} ...........................................................
               </p>
             )}
             <p className="font-medium text-slate-800">
@@ -241,7 +244,7 @@ export default function SignatureBox({
       <div className="text-[11px] text-slate-600 mt-1.5 pt-1 border-t border-slate-100">
         {position && <p className="text-slate-700 font-medium">{position}</p>}
         <p className="text-slate-500 mt-0.5">
-          วันที่: {date || '....../....../..........'}
+          {t('signature.datePrefix')} {date || '....../....../..........'}
         </p>
         {notes && <p className="text-[10px] text-slate-400 italic mt-0.5">{notes}</p>}
       </div>

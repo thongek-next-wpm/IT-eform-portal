@@ -13,7 +13,7 @@ export async function fetchMasterBootstrap() {
     const json = await res.json();
     if (!json.success || !json.data) return null;
     return json.data;
-  } catch (_err) {
+  } catch {
     return null;
   }
 }
@@ -36,7 +36,7 @@ export async function loginWithBackend({ identifier, password }) {
       credentials: 'include',
       body: JSON.stringify({ identifier, password }),
     });
-  } catch (_err) {
+  } catch {
     const netErr = new Error(
       getCurrentLang() === 'en'
         ? 'Unable to connect to the backend database server'
@@ -73,7 +73,7 @@ export async function fetchCurrentUser() {
     if (!res.ok) return { status: res.status, user: null };
     const json = await res.json().catch(() => ({}));
     return { status: res.status, user: json?.data?.user || null };
-  } catch (_err) {
+  } catch {
     return { status: 0, user: null };
   }
 }
@@ -85,7 +85,7 @@ export async function logoutFromBackend() {
       method: 'POST',
       credentials: 'include',
     });
-  } catch (_err) {
+  } catch {
     // ignore network failure on logout
   }
 }

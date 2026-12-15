@@ -141,18 +141,58 @@ async function checkDatabaseServer() {
   return checkMysqlServer();
 }
 
+function isMariaDbAuthPluginError(err) {
+  if (!err) return false;
+  if (err.code === 'ER_NOT_SUPPORTED_AUTH_MODE') return true;
+  const message = String(err.message || '').toLowerCase();
+  return (
+    message.includes('auth_gssapi') ||
+    message.includes('client does not support authentication protocol')
+  );
+}
+
+function formatMysqlConnectionError(err, dbConfig = env.db) {
+  const user = dbConfig?.user || 'imh_app';
+  const host = dbConfig?.host || '127.0.0.1';
+  const port = dbConfig?.port || 3306;
+  const database = dbConfig?.database || 'imh_it_portal';
+
+  const lines = [
+    `[DB Check] Connection failed (${err?.code || err?.message || 'UNKNOWN_ERROR'})`,
+    `[DB Check] Target: ${host}:${port} user="${user}" db="${database}"`,
+  ];
+
+  if (isMariaDbAuthPluginError(err)) {
+    lines.push(
+      '[DB Check] Detected unsupported MariaDB authentication plugin (e.g. auth_gssapi / ER_NOT_SUPPORTED_AUTH_MODE).',
+      '[DB Check] Node.js mysql2 requires mysql_native_password. Run the following as MariaDB root:',
+      `  ALTER USER '${user}'@'%' IDENTIFIED VIA mysql_native_password USING PASSWORD('CHANGE_ME_STRONG_PASSWORD');`,
+      `  ALTER USER '${user}'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('CHANGE_ME_STRONG_PASSWORD');`,
+      '  FLUSH PRIVILEGES;',
+      '[DB Check] Or provision the production account using: backend/sql/mariadb-auth-setup.sql'
+    );
+  }
+
+  return lines;
+}
+
 if (require.main === module) {
   checkDatabaseServer().catch((err) => {
-    console.error(`[DB Check] Connection failed (${err.code || err.message})`);
     if (env.db.client === 'sqlite') {
+      console.error(`[DB Check] Connection failed (${err.code || err.message})`);
       console.error(`[DB Check] SQLite path: ${env.db.sqlitePath}`);
     } else {
-      console.error(
-        `[DB Check] Target: ${env.db.host}:${env.db.port} user="${env.db.user}" db="${env.db.database}"`
-      );
+      for (const line of formatMysqlConnectionError(err, env.db)) {
+        console.error(line);
+      }
     }
     process.exit(1);
   });
 }
 
-module.exports = { checkDatabaseServer, EXPECTED_TABLES };
+module.exports = {
+  checkDatabaseServer,
+  EXPECTED_TABLES,
+  isMariaDbAuthPluginError,
+  formatMysqlConnectionError,
+};

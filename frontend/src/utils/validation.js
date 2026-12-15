@@ -10,7 +10,7 @@ export const FORM_REQUIRED_FIELDS = {
     { field: 'department', label: 'แผนก / ฝ่าย' },
   ],
   'IMH-IT-002': [
-    { field: 'requesterName', label: 'ชื่อผู้แจ้ง' },
+    { field: 'requesterName', label: 'ชื่อผู้แจ้ง', fallbackFields: ['name'] },
     { field: 'department', label: 'แผนก' },
     {
       field: 'problemDescription',
@@ -19,12 +19,12 @@ export const FORM_REQUIRED_FIELDS = {
     },
   ],
   'IMH-IT-003': [
-    { field: 'requesterName', label: 'ชื่อผู้ขอ' },
+    { field: 'requesterName', label: 'ชื่อผู้ขอ', fallbackFields: ['name'] },
     { field: 'department', label: 'แผนก' },
     {
       field: 'reason',
       label: 'เหตุผลความจำเป็น',
-      fallbackFields: ['purpose', 'details'],
+      fallbackFields: ['reasons', 'purposeDetails', 'purpose', 'details'],
     },
   ],
   'IMH-IT-004': [
@@ -49,7 +49,7 @@ export const FORM_REQUIRED_FIELDS = {
     {
       field: 'targetUser',
       label: 'ชื่อผู้ใช้งานที่ต้องการรีเซ็ต',
-      fallbackFields: ['requesterName', 'employeeName'],
+      fallbackFields: ['requesterName', 'employeeName', 'name', 'username'],
     },
     { field: 'department', label: 'แผนก' },
     {
@@ -59,7 +59,7 @@ export const FORM_REQUIRED_FIELDS = {
     },
   ],
   'IMH-IT-006': [
-    { field: 'requesterName', label: 'ชื่อผู้ขอทำลาย' },
+    { field: 'requesterName', label: 'ชื่อผู้ขอทำลาย', fallbackFields: ['originalOwner', 'name'] },
     { field: 'department', label: 'แผนก' },
     {
       field: 'mediaType',
@@ -68,7 +68,7 @@ export const FORM_REQUIRED_FIELDS = {
     },
   ],
   'IMH-IT-007': [
-    { field: 'requesterName', label: 'ชื่อผู้ขอ' },
+    { field: 'requesterName', label: 'ชื่อผู้ขอ', fallbackFields: ['name'] },
     { field: 'department', label: 'แผนก' },
     {
       field: 'transferItems',
@@ -111,7 +111,7 @@ function hasFieldValue(val, fieldName) {
     if (fieldName === 'evidencePhotos' || fieldName === 'attachments') {
       return val.some((p) => p && String(p.dataUrl ?? p.url ?? '').trim().length > 0);
     }
-    return true;
+    return val.some((v) => v !== null && v !== undefined && String(v).trim().length > 0);
   }
   return String(val).trim().length > 0;
 }

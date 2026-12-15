@@ -50,7 +50,7 @@ function setApiOffline(value) {
   offlineListeners.forEach((fn) => {
     try {
       fn(value);
-    } catch (_e) {
+    } catch {
       // keep notifying other listeners
     }
   });
@@ -82,7 +82,7 @@ async function fetchJson(endpoint, options = {}) {
     "x-actor-role": actorRole,
     "x-actor-emp-code": actorEmpCode,
     ...(actorEmpId ? { "x-actor-emp-id": actorEmpId } : {}),
-    ...(options.headers || {}),
+    ...options.headers,
   };
 
   let res;
@@ -94,7 +94,7 @@ async function fetchJson(endpoint, options = {}) {
       ...options,
       headers,
     });
-  } catch (_err) {
+  } catch {
     setApiOffline(true);
     throw new ApiError(
       "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่า Backend ทำงานอยู่",
@@ -179,7 +179,7 @@ export async function fetchRequests(filters = {}) {
     // If backend returns data, sync into localStorage as offline cache
     try {
       localStorage.setItem("imh_eform_requests_v2", JSON.stringify(json.data));
-    } catch (_e) {}
+    } catch {}
     return json.data;
   }
 
@@ -305,7 +305,7 @@ export async function fetchMessages() {
   if (json && json.success && Array.isArray(json.data)) {
     try {
       localStorage.setItem("imh_it_messages_v1", JSON.stringify(json.data));
-    } catch (_e) {}
+    } catch {}
     return json.data;
   }
   return getStoredMessages();
@@ -477,7 +477,7 @@ export async function logoutApi() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     });
-  } catch (_e) {}
+  } catch {}
   return true;
 }
 
@@ -569,7 +569,7 @@ export async function changeMyPasswordApi({ currentPassword = "", newPassword })
       },
       body: JSON.stringify({ currentPassword, newPassword }),
     });
-  } catch (_err) {
+  } catch {
     throw new Error("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
   }
   const json = await res.json().catch(() => ({}));

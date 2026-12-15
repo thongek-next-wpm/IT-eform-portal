@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import Form001ComputerAccount from '../components/forms/Form001ComputerAccount';
-import Form002ServiceRepair from '../components/forms/Form002ServiceRepair';
-import Form003ITRequest from '../components/forms/Form003ITRequest';
-import Form004AssetHandover from '../components/forms/Form004AssetHandover';
-import Form005ResetPassword from '../components/forms/Form005ResetPassword';
-import Form006MediaDisposal from '../components/forms/Form006MediaDisposal';
-import Form007DataTransfer from '../components/forms/Form007DataTransfer';
-import Form008ComputerChecklist from '../components/forms/Form008ComputerChecklist';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+const Form001ComputerAccount = lazy(() => import('../components/forms/Form001ComputerAccount'));
+const Form002ServiceRepair = lazy(() => import('../components/forms/Form002ServiceRepair'));
+const Form003ITRequest = lazy(() => import('../components/forms/Form003ITRequest'));
+const Form004AssetHandover = lazy(() => import('../components/forms/Form004AssetHandover'));
+const Form005ResetPassword = lazy(() => import('../components/forms/Form005ResetPassword'));
+const Form006MediaDisposal = lazy(() => import('../components/forms/Form006MediaDisposal'));
+const Form007DataTransfer = lazy(() => import('../components/forms/Form007DataTransfer'));
+const Form008ComputerChecklist = lazy(() => import('../components/forms/Form008ComputerChecklist'));
 import StatusBadge from '../components/common/StatusBadge';
 import { FORM_CATALOG, canUserApproveRequest, formatFormCode } from '../data/masterData';
 import {
@@ -79,7 +79,7 @@ export default function FormDetailPage({
 
   const handleSaveDraft = () => {
     onSave({
-      ...(request || {}),
+      ...request,
       formCode,
       title: request ? request.title : `${formMeta.title}`,
       department: formData.department || 'แผนกทั่วไป',
@@ -90,7 +90,14 @@ export default function FormDetailPage({
   };
 
   const handleSubmitRequest = () => {
-    const validation = validateForm(formCode, formData);
+    const resolvedRequesterName = normalizeRequesterName(formData, currentUser);
+    const dataToValidate = currentUser
+      ? {
+          ...formData,
+          requesterName: formData.requesterName || resolvedRequesterName,
+        }
+      : formData;
+    const validation = validateForm(formCode, dataToValidate);
     if (!validation.isValid) {
       setValidationErrors(validation.missingLabels);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -99,13 +106,13 @@ export default function FormDetailPage({
     setValidationErrors([]);
 
     onSubmit({
-      ...(request || {}),
+      ...request,
       formCode,
       title: request ? request.title : `${formMeta.title}`,
       department: formData.department || 'แผนกทั่วไป',
-      requesterName: normalizeRequesterName(formData, currentUser),
+      requesterName: resolvedRequesterName,
       status: 'PENDING_HEAD',
-      formData,
+      formData: dataToValidate,
     });
   };
 
@@ -139,7 +146,11 @@ export default function FormDetailPage({
       case 'IMH-IT-008':
         return <Form008ComputerChecklist {...commonProps} />;
       default:
-        return <div>ไม่พบแบบฟอร์มที่ระบุ: {formCode}</div>;
+        return (
+          <div>
+            {t('formDetail.formNotFound')}: {formCode}
+          </div>
+        );
     }
   };
 
@@ -152,8 +163,8 @@ export default function FormDetailPage({
           <button
             onClick={onBack}
             className="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors shrink-0 cursor-pointer"
-            title="กลับไปหน้ารวม"
-            aria-label="กลับไปหน้ารวม"
+            title={t('formDetail.backToList')}
+            aria-label={t('formDetail.backToList')}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -170,7 +181,7 @@ export default function FormDetailPage({
               )}
             </div>
             <h1 className="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">
-              {formMeta.title}
+              {isEn ? formMeta.titleEn || t(`formShortNames.${formCode}`, formMeta.title) : formMeta.title}
             </h1>
           </div>
         </div>
@@ -186,17 +197,17 @@ export default function FormDetailPage({
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                 : 'bg-slate-100 text-slate-700 border-slate-300'
             }`}
-            title="สลับรูปแบบช่องลงนาม: ลายเซ็นดิจิทัล (แสดงชื่อผู้อนุมัติในระบบ) หรือ เซ็นสด (เว้นเส้นประไว้เซ็นปากกาหลังพิมพ์)"
+            title={t('formDetail.signModeTooltip')}
           >
             {isDigitalSign ? (
               <>
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>ลายเซ็น: ดิจิทัล</span>
+                <span>{t('formDetail.signDigital')}</span>
               </>
             ) : (
               <>
                 <PenTool className="w-3.5 h-3.5 text-slate-600" />
-                <span>ลายเซ็น: เซ็นสด (กระดาษ)</span>
+                <span>{t('formDetail.signWetInk')}</span>
               </>
             )}
           </button>
@@ -277,11 +288,12 @@ export default function FormDetailPage({
               <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div className="text-xs text-rose-900 space-y-0.5">
                 <p className="font-bold text-sm text-rose-900">
-                  คำขอนี้ไม่ได้รับการอนุมัติ{rejectedBy ? ` (โดย ${rejectedBy})` : ''}
+                  {t('formDetail.rejectedTitle')}
+                  {rejectedBy ? ` (${t('formDetail.rejectedByPrefix')} ${rejectedBy})` : ''}
                 </p>
                 <p className="text-rose-800">
-                  <span className="font-semibold">เหตุผล:</span>{' '}
-                  {rejectionNote || 'ไม่ได้ระบุเหตุผลเพิ่มเติม กรุณาติดต่อหัวหน้าหน่วยงานหรือฝ่าย IT'}
+                  <span className="font-semibold">{t('formDetail.rejectionReasonLabel')}</span>{' '}
+                  {rejectionNote || t('formDetail.rejectionReasonEmpty')}
                 </p>
               </div>
             </div>
@@ -360,8 +372,11 @@ export default function FormDetailPage({
         <div className="no-print max-w-4xl mx-auto bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2 text-[11.5px] text-emerald-900 flex items-center gap-2">
           <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
           <span>
-            กรอกข้อมูลให้ครบตามขั้นตอน แล้วกด <strong>&quot;ยื่นคำขอ (Submit)&quot;</strong> เพื่อส่งอนุมัติ หรือกด{' '}
-            <strong>&quot;บันทึกร่าง&quot;</strong> หากต้องการเก็บไว้แก้ไขต่อภายหลัง
+            {t('formDetail.draftGuideStart')}{' '}
+            <strong>&quot;{t('formDetail.submitBtn')}&quot;</strong>{' '}
+            {t('formDetail.draftGuideMid')}{' '}
+            <strong>&quot;{t('formDetail.saveDraftBtn')}&quot;</strong>{' '}
+            {t('formDetail.draftGuideEnd')}
           </span>
         </div>
       )}
@@ -371,10 +386,13 @@ export default function FormDetailPage({
         <div className="max-w-4xl mx-auto mb-4 bg-rose-50 border border-rose-200 rounded-xl p-3 sm:p-4 text-xs text-rose-800 flex items-start gap-2.5 shadow-xs no-print">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-bold text-rose-900 text-sm">กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วนก่อนยื่นคำขอ</p>
+            <p className="font-bold text-rose-900 text-sm">{t('formDetail.validationTitle')}</p>
             <ul className="mt-1.5 list-disc list-inside space-y-0.5 text-rose-700">
               {validationErrors.map((label, idx) => (
-                <li key={idx}>ยังไม่ได้ระบุ: <span className="font-semibold">{label}</span></li>
+                <li key={idx}>
+                  {t('formDetail.validationMissingPrefix')}{' '}
+                  <span className="font-semibold">{label}</span>
+                </li>
               ))}
             </ul>
           </div>
@@ -383,7 +401,16 @@ export default function FormDetailPage({
 
       {/* Main Form Component */}
       <div className="max-w-4xl mx-auto overflow-x-auto min-w-0 pb-2">
-        {renderFormContent()}
+        <Suspense
+          fallback={
+            <div className="bg-white rounded-xl border border-slate-200 p-10 flex items-center justify-center gap-3 text-sm text-slate-500">
+              <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+              <span>{t('common.loading')}</span>
+            </div>
+          }
+        >
+          {renderFormContent()}
+        </Suspense>
       </div>
 
       {/* Prominent Bottom Approval Action Bar (for Dept Head / Manager / IT Approvers) */}
@@ -395,12 +422,12 @@ export default function FormDetailPage({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                รอการลงนามอนุมัติจากคุณ ({request?.id})
+                {t('formDetail.awaitingYourApproval')} ({request?.id})
               </h3>
               <p className="text-xs text-slate-700 mt-0.5">
                 {String(currentUser?.roleCode || currentRole).toUpperCase() === 'DEPT_HEAD'
-                  ? 'กรุณาตรวจสอบรายละเอียดคำขอและกดปุ่มด้านขวา เพื่อลงนามดิจิทัลในช่อง "ผู้อนุมัติ (หัวหน้าหน่วยงาน)"'
-                  : 'คุณสามารถตรวจสอบเอกสารและกดยืนยันอนุมัติหรือไม่อนุมัติคำขอนี้ได้ทันที'}
+                  ? t('formDetail.deptHeadApprovalHint')
+                  : t('formDetail.generalApprovalHint')}
               </p>
             </div>
           </div>
@@ -411,7 +438,7 @@ export default function FormDetailPage({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
             >
               <XCircle className="w-4 h-4" />
-              <span>ไม่อนุมัติ</span>
+              <span>{t('formDetail.rejectBtn')}</span>
             </button>
             <button
               type="button"
@@ -419,7 +446,7 @@ export default function FormDetailPage({
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>อนุมัติและลงนามดิจิทัล</span>
+              <span>{t('formDetail.approveAndSignBtn')}</span>
             </button>
           </div>
         </div>
@@ -428,11 +455,11 @@ export default function FormDetailPage({
       {/* Approve Confirmation Modal */}
       <ConfirmDialog
         isOpen={showApproveModal}
-        title="ยืนยันการอนุมัติคำขอ"
-        message={`คุณต้องการยืนยันการอนุมัติคำขอเลขที่ "${request?.id || ''}" ใช่หรือไม่? เมื่ออนุมัติแล้ว ระบบจะบันทึกผลการอนุมัติดิจิทัลลงในระบบ`}
+        title={t('formDetail.approveDialogTitle')}
+        message={t('formDetail.approveDialogMessage').replace('{id}', request?.id || '')}
         type="success"
-        confirmText="ยืนยันการอนุมัติ"
-        cancelText="ยกเลิก"
+        confirmText={t('formDetail.approveDialogConfirm')}
+        cancelText={t('common.cancel')}
         onConfirm={() => {
           setShowApproveModal(false);
           onApprove(request.id);
@@ -445,10 +472,14 @@ export default function FormDetailPage({
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 mb-2">
-              ระบุเหตุผลที่ไม่อนุมัติคำขอ
+              {t('formDetail.rejectModalTitle')}
             </h3>
             <div className="flex flex-wrap gap-1.5 mb-2.5">
-              {['ข้อมูลไม่ครบถ้วน', 'ขอให้ระบุรายละเอียดเพิ่มเติม', 'ไม่ตรงตามนโยบาย'].map((preset) => (
+              {[
+                t('formDetail.rejectPresetIncomplete'),
+                t('formDetail.rejectPresetNeedDetails'),
+                t('formDetail.rejectPresetPolicy'),
+              ].map((preset) => (
                 <button
                   key={preset}
                   type="button"
@@ -461,7 +492,7 @@ export default function FormDetailPage({
             </div>
             <textarea
               rows={3}
-              placeholder="กรุณาระบุเหตุผลการไม่อนุมัติ หรือสิ่งที่ต้องแก้ไข..."
+              placeholder={t('formDetail.rejectPlaceholder')}
               value={rejectionComment}
               onChange={(e) => setRejectionComment(e.target.value)}
               className="w-full border border-slate-300 rounded-xl p-2.5 text-xs mb-4 focus:ring-2 focus:ring-rose-500"
@@ -471,7 +502,7 @@ export default function FormDetailPage({
                 onClick={() => setShowRejectModal(false)}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
-                ยกเลิก
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => {
@@ -480,7 +511,7 @@ export default function FormDetailPage({
                 }}
                 className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700"
               >
-                ยืนยันการไม่อนุมัติ
+                {t('formDetail.rejectConfirmBtn')}
               </button>
             </div>
           </div>

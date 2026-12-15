@@ -9,7 +9,7 @@ try {
     localStorage.removeItem('imh_eform_requests_v1');
     localStorage.removeItem('imh_auth_token_v1');
   }
-} catch (e) {
+} catch {
   // ignore
 }
 
@@ -48,7 +48,7 @@ export const resetToDefaultData = () => {
 export const getActiveRole = () => {
   try {
     return localStorage.getItem(ROLE_KEY) || 'REQUESTER';
-  } catch (e) {
+  } catch {
     return 'REQUESTER';
   }
 };
@@ -71,7 +71,7 @@ export const getCurrentUser = () => {
   try {
     const raw = localStorage.getItem(USER_KEY);
     return raw ? JSON.parse(raw) : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 };
@@ -101,7 +101,7 @@ export const getStoredMessages = () => {
       return [];
     }
     return JSON.parse(raw);
-  } catch (e) {
+  } catch {
     return [];
   }
 };
