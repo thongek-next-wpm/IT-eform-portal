@@ -27,8 +27,8 @@ export default function ConfirmDialog({
   onCancel,
   isLoading = false,
 }) {
-  const { t, isEn } = useLanguage();
-  const resolvedTitle = title ?? (isEn ? 'Confirm Action' : 'ยืนยันการทำรายการ');
+  const { t } = useLanguage();
+  const resolvedTitle = title ?? t('modals.confirmDialog.defaultTitle');
   const resolvedConfirmText = confirmText ?? t('common.confirm');
   const resolvedCancelText = cancelText ?? t('common.cancel');
   useEffect(() => {
@@ -101,7 +101,7 @@ export default function ConfirmDialog({
               type="button"
               onClick={onCancel}
               className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
-              aria-label="ปิด"
+              aria-label={t('common.close')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -115,7 +115,7 @@ export default function ConfirmDialog({
             disabled={isLoading}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {cancelText}
+            {resolvedCancelText}
           </button>
           <button
             type="button"
@@ -123,7 +123,7 @@ export default function ConfirmDialog({
             disabled={isLoading}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50 ${currentStyle.confirmBtn}`}
           >
-            {isLoading ? 'กำลังดำเนินการ...' : confirmText}
+            {isLoading ? t('modals.confirmDialog.processing') : resolvedConfirmText}
           </button>
         </div>
       </div>

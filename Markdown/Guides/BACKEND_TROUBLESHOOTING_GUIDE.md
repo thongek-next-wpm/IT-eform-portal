@@ -179,6 +179,40 @@ npm run db:check
 
 ---
 
+### ปัญหาที่ 5: เชื่อมต่อ MariaDB Production ไม่ได้ (`ER_NOT_SUPPORTED_AUTH_MODE` หรือ `auth_gssapi`)
+
+#### สาเหตุ:
+เมื่อตั้งค่า `DB_CLIENT=mysql` เพื่อเชื่อมต่อกับ MariaDB บนเซิร์ฟเวอร์จริง หากบัญชีผู้ใช้ฐานข้อมูลใช้ปลั๊กอินยืนยันตัวตนแบบ `auth_gssapi` หรือ `unix_socket` ไลบรารี `mysql2` ของ Node.js จะไม่รองรับและแจ้งข้อผิดพลาด `ER_NOT_SUPPORTED_AUTH_MODE` / `auth_gssapi_client` (API จะตอบกลับ `503 DATABASE_UNAVAILABLE`)
+
+#### วิธีแก้ไข:
+1. **เปลี่ยนบัญชีผู้ใช้ MariaDB ให้ใช้ `mysql_native_password`** (รันด้วยสิทธิ์ `root` ของ MariaDB):
+   ```sql
+   ALTER USER 'imh_app'@'%'
+     IDENTIFIED VIA mysql_native_password USING PASSWORD('CHANGE_ME_STRONG_PASSWORD');
+   ALTER USER 'imh_app'@'localhost'
+     IDENTIFIED VIA mysql_native_password USING PASSWORD('CHANGE_ME_STRONG_PASSWORD');
+   FLUSH PRIVILEGES;
+   ```
+   หรือใช้สคริปต์สำเร็จรูปที่เตรียมไว้ในโปรเจกต์ (แก้ไขรหัสผ่านก่อนรัน):
+   ```bash
+   mariadb -u root -p < backend/sql/mariadb-auth-setup.sql
+   ```
+2. **ตรวจสอบปลั๊กอินของบัญชีผู้ใช้:**
+   ```sql
+   SELECT User, Host, plugin FROM mysql.user WHERE User = 'imh_app';
+   ```
+   ค่าในคอลัมน์ `plugin` ต้องเป็น `mysql_native_password`
+3. **ทดสอบการเชื่อมต่อจาก Backend:**
+   ```bash
+   npm run db:check
+   ```
+4. **หากใช้งานผ่าน Docker Compose สำหรับ Production (MariaDB 11):**
+   ```bash
+   docker compose -f docker-compose.mariadb.yml up -d --build
+   ```
+
+---
+
 ## 4. รายการคำสั่งลัดที่มีประโยชน์ (Useful NPM Commands)
 
 | คำสั่ง | ตำแหน่งที่รัน | หน้าที่การทำงาน |

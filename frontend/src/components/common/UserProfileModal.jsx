@@ -14,12 +14,15 @@ import {
   Lock,
 } from 'lucide-react';
 
+import { useLanguage } from '../../i18n/LanguageContext';
+
 export default function UserProfileModal({
   isOpen,
   onClose,
   currentUser,
   onSave,
 }) {
+  const { t, isEn } = useLanguage();
   const [formData, setFormData] = useState({
     title: '',
     firstNameTh: '',
@@ -71,12 +74,12 @@ export default function UserProfileModal({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setErrorMsg('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG, WebP)');
+      setErrorMsg(t('modals.userProfile.errInvalidImage'));
       return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
-      setErrorMsg('ขนาดไฟล์ต้นฉบับเกิน 8MB');
+      setErrorMsg(t('modals.userProfile.errFileTooLarge'));
       return;
     }
 
@@ -127,7 +130,7 @@ export default function UserProfileModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.firstNameTh.trim() || !formData.lastNameTh.trim()) {
-      setErrorMsg('กรุณาระบุชื่อจริงและนามสกุล (ภาษาไทย)');
+      setErrorMsg(t('modals.userProfile.errNameRequired'));
       return;
     }
 
@@ -149,27 +152,28 @@ export default function UserProfileModal({
       await onSave?.(updated);
       onClose();
     } catch (err) {
-      setErrorMsg(err.message || 'บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      setErrorMsg(err.message || t('modals.userProfile.errSaveFailed'));
     } finally {
       setIsSaving(false);
     }
   };
 
   const roleCode = currentUser.role || currentUser.roleCode || '';
-  const roleLabel =
-    currentUser.roleLabel ||
-    currentUser.roleNameTh ||
-    (roleCode === 'ADMIN'
-      ? 'ผู้ดูแลระบบ'
+  const roleFallback =
+    roleCode === 'ADMIN'
+      ? t('modals.userProfile.roleFallbacks.ADMIN')
       : roleCode === 'IT_MANAGER'
-      ? 'ผู้จัดการ / ผู้บริหาร'
+      ? t('modals.userProfile.roleFallbacks.IT_MANAGER')
       : roleCode === 'IT_HEAD'
-      ? 'หัวหน้าฝ่ายไอที'
+      ? t('modals.userProfile.roleFallbacks.IT_HEAD')
       : roleCode === 'IT_OFFICER'
-      ? 'เจ้าหน้าที่ไอที'
+      ? t('modals.userProfile.roleFallbacks.IT_OFFICER')
       : roleCode === 'DEPT_HEAD'
-      ? 'หัวหน้าหน่วยงาน'
-      : 'พนักงานทั่วไป');
+      ? t('modals.userProfile.roleFallbacks.DEPT_HEAD')
+      : t('modals.userProfile.roleFallbacks.DEFAULT');
+  const roleLabel = isEn
+    ? t(`roles.${roleCode}`, roleFallback)
+    : currentUser.roleLabel || currentUser.roleNameTh || roleFallback;
 
   const initials = (formData.firstNameTh?.[0] || currentUser.empId?.[0] || 'U').toUpperCase();
 
@@ -189,10 +193,10 @@ export default function UserProfileModal({
             </div>
             <div>
               <h2 id="user-profile-title" className="text-base font-bold text-slate-800 leading-tight">
-                ข้อมูลส่วนตัวผู้ใช้งาน
+                {t('modals.userProfile.title')}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                แก้ไขชื่อ ข้อมูลติดต่อ และอัปโหลดรูปโปรไฟล์
+                {t('modals.userProfile.subtitle')}
               </p>
             </div>
           </div>
@@ -200,7 +204,7 @@ export default function UserProfileModal({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-            aria-label="ปิดหน้าต่าง"
+            aria-label={t('modals.userProfile.closeLabel')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -221,7 +225,7 @@ export default function UserProfileModal({
                 {previewAvatar ? (
                   <img
                     src={previewAvatar}
-                    alt="รูปโปรไฟล์"
+                    alt={t('modals.userProfile.avatarAlt')}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -231,7 +235,7 @@ export default function UserProfileModal({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="เปลี่ยนรูปภาพ"
+                title={t('modals.userProfile.changePhotoTitle')}
                 className="absolute bottom-0 right-0 p-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-2 border-white transition-transform hover:scale-105 cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -246,9 +250,9 @@ export default function UserProfileModal({
             </div>
 
             <div className="flex-1 text-center sm:text-left space-y-1">
-              <div className="text-xs font-bold text-slate-700">รูปภาพประจำตัว (Avatar)</div>
+              <div className="text-xs font-bold text-slate-700">{t('modals.userProfile.avatarHeading')}</div>
               <p className="text-[11px] text-slate-500">
-                รองรับไฟล์ PNG, JPG, WebP ระบบจะย่อขนาดให้อัตโนมัติ (~256px)
+                {t('modals.userProfile.avatarHint')}
               </p>
               <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
                 <button
@@ -257,7 +261,7 @@ export default function UserProfileModal({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
-                  <span>เลือกรูปใหม่</span>
+                  <span>{t('modals.userProfile.choosePhotoBtn')}</span>
                 </button>
                 {previewAvatar && (
                   <button
@@ -266,7 +270,7 @@ export default function UserProfileModal({
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>ลบรูป</span>
+                    <span>{t('modals.userProfile.removePhotoBtn')}</span>
                   </button>
                 )}
               </div>
@@ -278,7 +282,7 @@ export default function UserProfileModal({
             <div>
               <div className="text-[10.5px] text-slate-400 font-medium flex items-center gap-1">
                 <Lock className="w-3 h-3 text-slate-400" />
-                รหัสพนักงาน
+                {t('modals.userProfile.empCodeLabel')}
               </div>
               <div className="font-bold text-slate-800 font-mono mt-0.5">
                 {currentUser.empId || currentUser.empCode || '-'}
@@ -287,7 +291,7 @@ export default function UserProfileModal({
             <div>
               <div className="text-[10.5px] text-slate-400 font-medium flex items-center gap-1">
                 <Lock className="w-3 h-3 text-slate-400" />
-                ชื่อผู้ใช้ (Username)
+                {t('modals.userProfile.usernameLabel')}
               </div>
               <div className="font-bold text-slate-800 font-mono mt-0.5">
                 {currentUser.username || '-'}
@@ -296,7 +300,7 @@ export default function UserProfileModal({
             <div>
               <div className="text-[10.5px] text-slate-400 font-medium flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                สิทธิ์การใช้งาน
+                {t('modals.userProfile.roleLabel')}
               </div>
               <div className="mt-0.5">
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
@@ -307,11 +311,11 @@ export default function UserProfileModal({
             <div className="col-span-2 sm:col-span-3 pt-1 border-t border-slate-200/60 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
               <span className="flex items-center gap-1">
                 <Building2 className="w-3 h-3 text-slate-400" />
-                แผนก: <strong className="text-slate-800">{currentUser.department || '-'}</strong>
+                {t('modals.userProfile.departmentPrefix')} <strong className="text-slate-800">{currentUser.department || '-'}</strong>
               </span>
               <span className="flex items-center gap-1">
                 <Briefcase className="w-3 h-3 text-slate-400" />
-                ตำแหน่ง: <strong className="text-slate-800">{currentUser.position || '-'}</strong>
+                {t('modals.userProfile.positionPrefix')} <strong className="text-slate-800">{currentUser.position || '-'}</strong>
               </span>
             </div>
           </div>
@@ -319,46 +323,46 @@ export default function UserProfileModal({
           {/* Form Editable Fields */}
           <div className="space-y-3">
             <div className="text-xs font-bold text-slate-800 border-b border-slate-100 pb-1 flex items-center gap-1.5">
-              <span>ข้อมูลชื่อผู้ใช้งาน (ภาษาไทย)</span>
+              <span>{t('modals.userProfile.thaiNameSection')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <div className="sm:col-span-3">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  คำนำหน้า
+                  {t('modals.userProfile.titleLabel')}
                 </label>
                 <select
                   value={formData.title}
                   onChange={(e) => handleChange('title', e.target.value)}
                   className="w-full text-xs px-2.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-emerald-500"
                 >
-                  <option value="นาย">นาย</option>
-                  <option value="นาง">นาง</option>
-                  <option value="นางสาว">นางสาว</option>
+                  <option value="นาย">{t('modals.userProfile.titleMr')}</option>
+                  <option value="นาง">{t('modals.userProfile.titleMrs')}</option>
+                  <option value="นางสาว">{t('modals.userProfile.titleMiss')}</option>
                 </select>
               </div>
               <div className="sm:col-span-5">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  ชื่อจริง (ภาษาไทย) *
+                  {t('modals.userProfile.firstNameThLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.firstNameTh}
                   onChange={(e) => handleChange('firstNameTh', e.target.value)}
-                  placeholder="เช่น สมชาย"
+                  placeholder={t('modals.userProfile.firstNameThPlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
               <div className="sm:col-span-4">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  นามสกุล (ภาษาไทย) *
+                  {t('modals.userProfile.lastNameThLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.lastNameTh}
                   onChange={(e) => handleChange('lastNameTh', e.target.value)}
-                  placeholder="เช่น ใจดี"
+                  placeholder={t('modals.userProfile.lastNameThPlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
@@ -367,69 +371,69 @@ export default function UserProfileModal({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  ชื่อเล่น (ถ้ามี)
+                  {t('modals.userProfile.nicknameLabel')}
                 </label>
                 <input
                   type="text"
                   value={formData.nickname}
                   onChange={(e) => handleChange('nickname', e.target.value)}
-                  placeholder="เช่น บอย, แอน"
+                  placeholder={t('modals.userProfile.nicknamePlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  First Name (EN)
+                  {t('modals.userProfile.firstNameEnLabel')}
                 </label>
                 <input
                   type="text"
                   value={formData.firstNameEn}
                   onChange={(e) => handleChange('firstNameEn', e.target.value)}
-                  placeholder="e.g. Somchai"
+                  placeholder={t('modals.userProfile.firstNameEnPlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Last Name (EN)
+                  {t('modals.userProfile.lastNameEnLabel')}
                 </label>
                 <input
                   type="text"
                   value={formData.lastNameEn}
                   onChange={(e) => handleChange('lastNameEn', e.target.value)}
-                  placeholder="e.g. Jaidee"
+                  placeholder={t('modals.userProfile.lastNameEnPlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
             </div>
 
             <div className="text-xs font-bold text-slate-800 border-b border-slate-100 pb-1 pt-2 flex items-center gap-1.5">
-              <span>ข้อมูลการติดต่อ</span>
+              <span>{t('modals.userProfile.contactSection')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
                   <Phone className="w-3 h-3 text-slate-500" />
-                  เบอร์โทรศัพท์ / โทรภายใน
+                  {t('modals.userProfile.phoneLabel')}
                 </label>
                 <input
                   type="text"
                   value={formData.phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
-                  placeholder="เช่น ต่อ 101 หรือ 081-xxx-xxxx"
+                  placeholder={t('modals.userProfile.phonePlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
                   <Mail className="w-3 h-3 text-slate-500" />
-                  อีเมลติดต่อ
+                  {t('modals.userProfile.emailLabel')}
                 </label>
                 <input
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleChange('email', e.target.value)}
-                  placeholder="เช่น employee@intermed.co.th"
+                  placeholder={t('modals.userProfile.emailPlaceholder')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-emerald-500"
                 />
               </div>
@@ -444,7 +448,7 @@ export default function UserProfileModal({
               disabled={isSaving}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
             >
-              ยกเลิก
+              {t('modals.userProfile.cancelBtn')}
             </button>
             <button
               type="submit"
@@ -454,12 +458,12 @@ export default function UserProfileModal({
               {isSaving ? (
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>กำลังบันทึก...</span>
+                  <span>{t('modals.userProfile.savingBtn')}</span>
                 </>
               ) : (
                 <>
                   <Save className="w-3.5 h-3.5" />
-                  <span>บันทึกข้อมูล</span>
+                  <span>{t('modals.userProfile.saveBtn')}</span>
                 </>
               )}
             </button>

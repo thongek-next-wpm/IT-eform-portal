@@ -38,11 +38,7 @@ export default function LoginPage({
   }, [reopenGuestChatKey]);
 
   useEffect(() => {
-    let active = true;
     fetchMasterBootstrap().catch(() => {});
-    return () => {
-      active = false;
-    };
   }, []);
 
   const handleFormSubmit = async (e) => {

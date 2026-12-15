@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import PrintHeader from '../common/PrintHeader';
 import SignatureBox from '../common/SignatureBox';
 import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
-import { DEPARTMENTS, isItRole, isExecutiveOrAdminRole } from '../../data/masterData';
+import { DEPARTMENTS, isExecutiveOrAdminRole } from '../../data/masterData';
 import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { User, ClipboardList, ShieldCheck } from 'lucide-react';
 
 export default function Form003ITRequest({
@@ -14,12 +15,13 @@ export default function Form003ITRequest({
   currentRole = 'REQUESTER',
   workflowApprovals = [],
 }) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
 
   const STEPS = [
-    { id: 1, title: '1. ข้อมูลผู้ขอ', desc: 'ผู้ขอ & วัตถุประสงค์งาน', icon: User },
-    { id: 2, title: '2. ความเห็น & ผล IT', desc: 'ความเห็นหัวหน้า & การดำเนินงาน IT', icon: ClipboardList },
-    { id: 3, title: '3. อนุมัติผู้บริหาร', desc: 'Executive Sign-off & ลายเซ็น', icon: ShieldCheck },
+    { id: 1, title: t('forms.f003.step1Title'), desc: t('forms.f003.step1Desc'), icon: User },
+    { id: 2, title: t('forms.f003.step2Title'), desc: t('forms.f003.step2Desc'), icon: ClipboardList },
+    { id: 3, title: t('forms.f003.step3Title'), desc: t('forms.f003.step3Desc'), icon: ShieldCheck },
   ];
   const data = {
     requestDate: formData.requestDate || new Date().toISOString().split('T')[0],
@@ -35,7 +37,7 @@ export default function Form003ITRequest({
       requestPhone: false,
       requestAccess: false,
       other: false,
-      ...(formData.purposes || {}),
+      ...formData.purposes,
     },
     purposeDetails: formData.purposeDetails || '',
     reasons: formData.reasons || '',
@@ -54,7 +56,7 @@ export default function Form003ITRequest({
       executivePosition: 'ประธานเจ้าหน้าที่บริหาร (CEO)',
       executiveDate: '',
       executiveApproved: null,
-      ...(formData.approvals || {}),
+      ...formData.approvals,
     },
   };
 
@@ -85,7 +87,7 @@ export default function Form003ITRequest({
     ['EXECUTIVE'],
     {
       signerName: data.approvals.executiveSign,
-      position: data.approvals.executivePosition || 'ประธานเจ้าหน้าที่บริหาร (CEO)',
+      position: formData.approvals?.executivePosition || t('forms.f003.sigExecutivePos'),
       date: data.approvals.executiveDate,
     },
     isDigitalSign,
@@ -125,15 +127,15 @@ export default function Form003ITRequest({
       {/* Step 1: ส่วนผู้ร้องขอ */}
       <div className={`mb-5 print:mb-3 ${currentStep === 1 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-indigo-600 print:bg-slate-200">
-          <span>ส่วนผู้ร้องขอ</span>
+          <span>{t('forms.f003.sec1Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (กรอกรายละเอียดคำขอและเหตุผลความจำเป็น)
+            {t('forms.f003.sec1Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-3">
           <div>
-            <label className="block text-slate-600 font-medium mb-1">วันที่ร้องขอ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f003.requestDate')}</label>
             <input
               type="date"
               disabled={readOnly}
@@ -144,10 +146,10 @@ export default function Form003ITRequest({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ชื่อ (นาย/นาง/น.ส.) นามสกุล</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.fullNameWithTitle')}</label>
             <input
               type="text"
-              placeholder="ชื่อ-นามสกุล ผู้ร้องขอ"
+              placeholder={t('forms.f003.requesterNamePlaceholder')}
               disabled={readOnly}
               value={data.name}
               onChange={(e) => updateField('name', e.target.value)}
@@ -156,7 +158,7 @@ export default function Form003ITRequest({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ตำแหน่ง</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.position')}</label>
             <input
               type="text"
               disabled={readOnly}
@@ -167,7 +169,7 @@ export default function Form003ITRequest({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">หน่วยงาน / แผนก</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.department')}</label>
             <select
               disabled={readOnly}
               value={data.department}
@@ -181,10 +183,10 @@ export default function Form003ITRequest({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">เบอร์ติดต่อ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.phone')}</label>
             <input
               type="text"
-              placeholder="เบอร์โทรศัพท์ / ต่อภายใน"
+              placeholder={t('forms.f003.phonePlaceholder')}
               disabled={readOnly}
               value={data.phone}
               onChange={(e) => updateField('phone', e.target.value)}
@@ -195,7 +197,7 @@ export default function Form003ITRequest({
 
         {/* Purpose Checkboxes */}
         <div className="p-3 bg-slate-50 rounded border border-slate-200 mb-3 print:bg-white print:border-slate-800">
-          <label className="block text-xs font-bold text-slate-800 mb-2">วัตถุประสงค์ในการร้องขอ:</label>
+          <label className="block text-xs font-bold text-slate-800 mb-2">{t('forms.f003.purposesLabel')}</label>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
@@ -205,7 +207,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('buyHardware', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>ขอซื้ออุปกรณ์คอมพิวเตอร์</span>
+              <span>{t('forms.f003.purposeBuyHardware')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -216,7 +218,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('installSoftware', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>ขอติดตั้งโปรแกรม</span>
+              <span>{t('forms.f003.purposeInstallSoftware')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -227,7 +229,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('requestEmail', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>ขอ E-Mail Address</span>
+              <span>{t('forms.f003.purposeRequestEmail')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -238,7 +240,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('requestInternet', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>ขอใช้งาน Internet</span>
+              <span>{t('forms.f003.purposeRequestInternet')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -249,7 +251,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('requestPhone', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>โทรศัพท์ (Office Phone)</span>
+              <span>{t('forms.f003.purposeRequestPhone')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -260,7 +262,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('requestAccess', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>ขอสิทธิ์เข้าถึงระบบ / VPN</span>
+              <span>{t('forms.f003.purposeRequestAccess')}</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -271,7 +273,7 @@ export default function Form003ITRequest({
                 onChange={(e) => updatePurpose('other', e.target.checked)}
                 className="rounded border-slate-300 text-indigo-600"
               />
-              <span>อื่น ๆ</span>
+              <span>{t('forms.common.other')}</span>
             </label>
           </div>
         </div>
@@ -280,11 +282,11 @@ export default function Form003ITRequest({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-3">
           <div>
             <label className="block text-slate-700 font-bold mb-1">
-              รายละเอียดของสิ่งที่ร้องขอ:
+              {t('forms.f003.purposeDetailsLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="ระบุรุ่น สเปก หรือโฟลเดอร์/สิทธิ์ที่ต้องการ..."
+              placeholder={t('forms.f003.purposeDetailsPlaceholder')}
               disabled={readOnly}
               value={data.purposeDetails}
               onChange={(e) => updateField('purposeDetails', e.target.value)}
@@ -294,11 +296,11 @@ export default function Form003ITRequest({
 
           <div>
             <label className="block text-slate-700 font-bold mb-1">
-              เหตุผลความจำเป็นในการขอ:
+              {t('forms.f003.reasonsLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="ระบุเหตุผลเพื่อใช้ประกอบการพิจารณาอนุมัติ..."
+              placeholder={t('forms.f003.reasonsPlaceholder')}
               disabled={readOnly}
               value={data.reasons}
               onChange={(e) => updateField('reasons', e.target.value)}
@@ -314,7 +316,7 @@ export default function Form003ITRequest({
         {/* Dept Head Review */}
         <div className="border border-slate-300 rounded p-3 bg-slate-50/70 print:bg-white print:border-slate-800">
           <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">
-            ความเห็นหัวหน้าหน่วยงาน
+            {t('forms.f003.deptHeadReviewTitle')}
           </div>
           <div className="flex gap-4 mb-2">
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -326,7 +328,7 @@ export default function Form003ITRequest({
                 checked={data.approvals.deptHeadApproved === true}
                 onChange={() => updateApprovals('deptHeadApproved', true)}
               />
-              <span className="font-semibold text-emerald-700">☐ อนุมัติ</span>
+              <span className="font-semibold text-emerald-700">☐ {t('forms.common.approve')}</span>
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
@@ -337,19 +339,19 @@ export default function Form003ITRequest({
                 checked={data.approvals.deptHeadApproved === false}
                 onChange={() => updateApprovals('deptHeadApproved', false)}
               />
-              <span className="font-semibold text-rose-700">☐ ไม่อนุมัติ</span>
+              <span className="font-semibold text-rose-700">☐ {t('forms.common.reject')}</span>
             </label>
           </div>
           <textarea
             rows={2}
-            placeholder="ความเห็นประกอบ..."
+            placeholder={t('forms.f003.opinionPlaceholder')}
             disabled={!isDeptHead && readOnly}
             value={data.approvals.deptHeadOpinion}
             onChange={(e) => updateApprovals('deptHeadOpinion', e.target.value)}
             className="w-full border border-slate-300 rounded p-1.5 text-xs mb-2 disabled:bg-slate-100"
           />
           <SignatureBox
-            title="หัวหน้าหน่วยงาน"
+            title={t('forms.f003.sigDeptHeadTitle')}
             {...deptHeadSig}
             {...getHandSignatureProps(formData, onChange, readOnly, 'deptHeadSignatureImage')}
           />
@@ -358,16 +360,16 @@ export default function Form003ITRequest({
         {/* IT Technical Review (บันทึกผลที่หลังบ้าน /db; แสดงผลเต็มตอนพิมพ์ A4) */}
         <div className="border border-slate-300 rounded p-3 bg-slate-50/70 print:bg-white print:border-slate-800">
           <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">
-            ความเห็นฝ่าย IT (ความเป็นไปได้ทางเทคนิค)
+            {t('forms.f003.itReviewTitle')}
           </div>
 
           <div className="no-print mb-2">
             {hasItReview ? (
               <div className="bg-white border border-slate-200 rounded p-2 space-y-1">
                 <div className="font-semibold">
-                  ผลการพิจารณา:{' '}
+                  {t('forms.f003.reviewResultLabel')}{' '}
                   <span className={data.approvals.itFeasible === false ? 'text-rose-700' : 'text-emerald-700'}>
-                    {data.approvals.itFeasible === false ? 'ดำเนินการไม่ได้' : 'ดำเนินการได้'}
+                    {data.approvals.itFeasible === false ? t('forms.f003.notFeasible') : t('forms.f003.feasible')}
                   </span>
                 </div>
                 {data.approvals.itOpinion && (
@@ -376,7 +378,7 @@ export default function Form003ITRequest({
               </div>
             ) : (
               <div className="bg-white/80 border border-dashed border-slate-300 rounded p-2 text-slate-600">
-                ฝ่าย IT บันทึกความเห็นทางเทคนิคผ่านระบบหลังบ้าน (<span className="font-mono">/db</span> → ตาราง <span className="font-mono">form_003_requests</span>)
+                {t('forms.f003.itReviewEmptyPrefix')}<span className="font-mono">/db</span> → {t('forms.common.tableWord')} <span className="font-mono">form_003_requests</span>)
               </div>
             )}
           </div>
@@ -384,10 +386,10 @@ export default function Form003ITRequest({
           <div className="hidden print:block">
             <div className="flex gap-4 mb-2">
               <span className="font-semibold text-emerald-700">
-                {data.approvals.itFeasible === true ? '☑' : '☐'} ดำเนินการได้
+                {data.approvals.itFeasible === true ? '☑' : '☐'} {t('forms.f003.feasible')}
               </span>
               <span className="font-semibold text-rose-700">
-                {data.approvals.itFeasible === false ? '☑' : '☐'} ดำเนินการไม่ได้
+                {data.approvals.itFeasible === false ? '☑' : '☐'} {t('forms.f003.notFeasible')}
               </span>
             </div>
             <div className="w-full border border-slate-400 rounded p-1.5 text-xs mb-2 min-h-10">
@@ -395,7 +397,7 @@ export default function Form003ITRequest({
             </div>
           </div>
 
-          <SignatureBox title="เจ้าหน้าที่ฝ่าย IT" {...itSig} />
+          <SignatureBox title={t('forms.f003.sigItTitle')} {...itSig} />
         </div>
       </div>
       </div>
@@ -404,9 +406,9 @@ export default function Form003ITRequest({
       <div className={`mb-5 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
         <div className="border border-slate-300 rounded p-3 bg-slate-50/90 print:bg-white print:border-slate-800 text-xs">
           <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2 flex items-center justify-between">
-            <span>การอนุมัติของผู้บริหาร (Executive Sign-off)</span>
+            <span>{t('forms.f003.execTitle')}</span>
             <span className="text-[11px] font-normal text-slate-500">
-              (ผู้บริหารที่ได้รับมอบอำนาจตามคำสั่งโรงพยาบาล)
+              {t('forms.f003.execSub')}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -421,7 +423,7 @@ export default function Form003ITRequest({
                     checked={data.approvals.executiveApproved === true}
                     onChange={() => updateApprovals('executiveApproved', true)}
                   />
-                  <span className="font-semibold text-emerald-700">☐ อนุมัติ</span>
+                  <span className="font-semibold text-emerald-700">☐ {t('forms.common.approve')}</span>
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -432,14 +434,14 @@ export default function Form003ITRequest({
                     checked={data.approvals.executiveApproved === false}
                     onChange={() => updateApprovals('executiveApproved', false)}
                   />
-                  <span className="font-semibold text-rose-700">☐ ไม่อนุมัติ</span>
+                  <span className="font-semibold text-rose-700">☐ {t('forms.common.reject')}</span>
                 </label>
               </div>
               <p className="text-slate-500 text-[11px]">
-                คำสั่งดำเนินการและอนุมัติงบประมาณตามอำนาจดำเนินการขององค์กร
+                {t('forms.f003.execNote')}
               </p>
             </div>
-            <SignatureBox title="ผู้มีอำนาจอนุมัติ (ผู้บริหาร)" {...executiveSig} />
+            <SignatureBox title={t('forms.f003.sigExecutiveTitle')} {...executiveSig} />
           </div>
         </div>
       </div>

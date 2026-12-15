@@ -14,9 +14,7 @@ import {
   Clock,
   RefreshCw,
   CheckCircle2,
-  PlusCircle,
   ArrowRight,
-  ShieldCheck,
   Search,
   Printer,
   X,
@@ -83,11 +81,11 @@ export default function DashboardPage({
           const merged = Array.from(new Set([...parsedV1, 'F-COM-001', 'F-COM-002']));
           try {
             localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(merged));
-          } catch (_e) {}
+          } catch {}
           return merged;
         }
       }
-    } catch (_e) {}
+    } catch {}
     return DEFAULT_PINNED_CODES;
   });
 
@@ -102,7 +100,7 @@ export default function DashboardPage({
       }
       try {
         localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(next));
-      } catch (_e) {}
+      } catch {}
       return next;
     });
   };
@@ -111,7 +109,7 @@ export default function DashboardPage({
     setPinnedCodes(DEFAULT_PINNED_CODES);
     try {
       localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(DEFAULT_PINNED_CODES));
-    } catch (_e) {}
+    } catch {}
   };
 
   const handleCardClick = (item) => {

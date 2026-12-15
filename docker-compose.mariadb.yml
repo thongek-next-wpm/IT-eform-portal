@@ -1,0 +1,50 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: imh-it-eform-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-imh_it_portal}
+      MARIADB_USER: ${DB_USER:-imh_app}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-imh_app_change_me}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-imh_root_change_me}
+      TZ: Asia/Bangkok
+    ports:
+      - "${MARIADB_HOST_PORT:-3306}:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./docker/mariadb/init/01-auth-native-password.sh:/docker-entrypoint-initdb.d/01-auth-native-password.sh:ro
+      # Note: DB_NAME should remain `imh_it_portal` when mounting backend/sql/schema.sql directly as 02-schema.sql.
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/02-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  portal:
+    build: .
+    container_name: imh-it-eform-portal
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - "${PORT:-5050}:5050"
+    environment:
+      NODE_ENV: production
+      PORT: 5050
+      SERVE_STATIC: "true"
+      DB_CLIENT: mysql
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-imh_app}
+      DB_PASSWORD: ${DB_PASSWORD:-imh_app_change_me}
+      DB_NAME: ${DB_NAME:-imh_it_portal}
+      DB_CONNECTION_LIMIT: ${DB_CONNECTION_LIMIT:-10}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      SIGN_SECRET: ${SIGN_SECRET:-change-me-in-production}
+
+volumes:
+  mariadb_data:

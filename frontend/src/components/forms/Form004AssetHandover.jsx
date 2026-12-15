@@ -4,17 +4,18 @@ import SignatureBox from '../common/SignatureBox';
 import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
 import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
 import { DEPARTMENTS } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Plus, Trash2, User, Package, ShieldCheck, Camera, Upload, X, ZoomIn, Image as ImageIcon } from 'lucide-react';
 
 const MAX_EVIDENCE_PHOTOS = 6;
 
-function compressEvidenceImage(file) {
+function compressEvidenceImage(file, errorMessages = {}) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+    reader.onerror = () => reject(new Error(errorMessages.readError || 'Unable to read image file'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง'));
+      img.onerror = () => reject(new Error(errorMessages.invalidError || 'Invalid image file'));
       img.onload = () => {
         const maxDim = 1280;
         let { width, height } = img;
@@ -46,9 +47,9 @@ export default function Form004AssetHandover({
   onChange = () => {},
   readOnly = false,
   isDigitalSign = true,
-  currentRole = 'REQUESTER',
   workflowApprovals = [],
 }) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
   const [photoError, setPhotoError] = useState('');
   const [isProcessingPhotos, setIsProcessingPhotos] = useState(false);
@@ -56,9 +57,9 @@ export default function Form004AssetHandover({
   const fileInputRef = useRef(null);
 
   const STEPS = [
-    { id: 1, title: '1. ข้อมูลผู้รับ/คืน', desc: 'ข้อมูลพนักงาน & ประเภท', icon: User },
-    { id: 2, title: '2. รายการอุปกรณ์ & หลักฐาน', desc: 'ทรัพย์สิน & รูปถ่ายหลักฐาน', icon: Package },
-    { id: 3, title: '3. ตรวจรับ & ลงนาม', desc: 'ลงนามส่งมอบ-รับคืน', icon: ShieldCheck },
+    { id: 1, title: t('forms.f004.step1Title'), desc: t('forms.f004.step1Desc'), icon: User },
+    { id: 2, title: t('forms.f004.step2Title'), desc: t('forms.f004.step2Desc'), icon: Package },
+    { id: 3, title: t('forms.f004.step3Title'), desc: t('forms.f004.step3Desc'), icon: ShieldCheck },
   ];
   const data = {
     transferType: formData.transferType || 'receive', // 'receive' or 'return'
@@ -86,7 +87,7 @@ export default function Form004AssetHandover({
       receiverDate: '',
       itInspectorSign: '',
       itInspectorDate: '',
-      ...(formData.approvals || {}),
+      ...formData.approvals,
     },
   };
 
@@ -132,13 +133,17 @@ export default function Form004AssetHandover({
     const files = Array.from(fileList);
     const remaining = MAX_EVIDENCE_PHOTOS - data.evidencePhotos.length;
     if (remaining <= 0) {
-      setPhotoError(`แนบรูปถ่ายหลักฐานได้สูงสุด ${MAX_EVIDENCE_PHOTOS} รูปต่อใบคำขอ`);
+      setPhotoError(t('forms.f004.errMaxPhotos').replace('{max}', MAX_EVIDENCE_PHOTOS));
       return;
     }
 
     const picked = files.slice(0, remaining);
     if (files.length > remaining) {
-      setPhotoError(`เลือกได้เพิ่มอีก ${remaining} รูป (จำกัดสูงสุด ${MAX_EVIDENCE_PHOTOS} รูป)`);
+      setPhotoError(
+        t('forms.f004.errRemainingPhotos')
+          .replace('{remaining}', remaining)
+          .replace('{max}', MAX_EVIDENCE_PHOTOS)
+      );
     }
 
     setIsProcessingPhotos(true);
@@ -146,10 +151,13 @@ export default function Form004AssetHandover({
       const additions = [];
       for (const file of picked) {
         if (!file.type || !file.type.startsWith('image/')) {
-          setPhotoError(`ไฟล์ "${file.name}" ไม่ใช่ไฟล์รูปภาพ (รองรับ JPG, PNG, WebP)`);
+          setPhotoError(t('forms.f004.errNotImage').replace('{name}', file.name));
           continue;
         }
-        const dataUrl = await compressEvidenceImage(file);
+        const dataUrl = await compressEvidenceImage(file, {
+          readError: t('forms.f004.errReadImage'),
+          invalidError: t('forms.f004.errInvalidImage'),
+        });
         additions.push({
           id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           name: file.name,
@@ -162,7 +170,7 @@ export default function Form004AssetHandover({
         onChange({ ...data, evidencePhotos: [...data.evidencePhotos, ...additions] });
       }
     } catch (err) {
-      setPhotoError(err?.message || 'อัปโหลดรูปภาพไม่สำเร็จ');
+      setPhotoError(err?.message || t('forms.f004.errUploadFailed'));
     } finally {
       setIsProcessingPhotos(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -189,7 +197,7 @@ export default function Form004AssetHandover({
     isReceive ? ['IT_ACTION'] : ['REQUESTER'],
     {
       signerName: data.approvals.giverSign || (isReceive ? '' : data.employeeName),
-      position: isReceive ? 'ฝ่ายสารสนเทศ (IT)' : data.position,
+      position: isReceive ? t('forms.common.itDeptRole') : data.position,
       date: data.approvals.giverDate || data.requestDate,
     },
     isDigitalSign,
@@ -199,7 +207,7 @@ export default function Form004AssetHandover({
     isReceive ? ['REQUESTER'] : ['IT_ACTION'],
     {
       signerName: data.approvals.receiverSign || (isReceive ? data.employeeName : ''),
-      position: isReceive ? data.position : 'ฝ่ายสารสนเทศ (IT)',
+      position: isReceive ? data.position : t('forms.common.itDeptRole'),
       date: data.approvals.receiverDate || data.requestDate,
     },
     isDigitalSign,
@@ -210,7 +218,7 @@ export default function Form004AssetHandover({
     [],
     {
       signerName: data.approvals.itInspectorSign,
-      position: 'เจ้าหน้าที่ผู้ดูแลทะเบียนทรัพย์สินไอที',
+      position: t('forms.f004.sigInspectorPos'),
       date: data.approvals.itInspectorDate || data.requestDate,
     },
     isDigitalSign,
@@ -241,7 +249,7 @@ export default function Form004AssetHandover({
             onChange={() => updateField('transferType', 'receive')}
             className="text-emerald-600 focus:ring-emerald-500"
           />
-          <span>📦 แบบฟอร์มรับมอบทรัพย์สิน (Handover)</span>
+          <span>{t('forms.f004.radioReceive')}</span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer font-bold text-sm text-slate-800">
           <input
@@ -253,30 +261,30 @@ export default function Form004AssetHandover({
             onChange={() => updateField('transferType', 'return')}
             className="text-amber-600 focus:ring-amber-500"
           />
-          <span>🔄 แบบฟอร์มส่งคืนทรัพย์สิน (Return)</span>
+          <span>{t('forms.f004.radioReturn')}</span>
         </label>
       </div>
 
       {/* Intro Statement */}
       <div className="text-xs text-slate-700 mb-4 bg-slate-50 p-2.5 rounded border border-slate-200 print:bg-transparent print:border-none print:p-0">
-        ตามที่ ข้าพเจ้า {isReceive ? 'ได้รับทรัพย์สินของบริษัทฯ' : 'ได้ส่งมอบคืนทรัพย์สินของบริษัทฯ'} เพื่อใช้ในกิจการงานที่ได้รับมอบหมายในหน้าที่ความรับผิดชอบ ดังมีรายละเอียดต่อไปนี้:
+        {isReceive ? t('forms.f004.introReceive') : t('forms.f004.introReturn')}
       </div>
 
       {/* Section 1: ข้อมูลผู้ได้รับ/ส่งมอบทรัพย์สิน */}
       <div className="mb-5">
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-emerald-600 print:bg-slate-200">
-          <span>{isReceive ? 'ข้อมูลผู้ได้รับทรัพย์สิน' : 'ข้อมูลผู้ส่งคืนทรัพย์สิน'}</span>
+          <span>{isReceive ? t('forms.f004.sec1ReceiveTitle') : t('forms.f004.sec1ReturnTitle')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (ข้อมูลพนักงานประจำตำแหน่ง)
+            {t('forms.f004.sec1Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="sm:col-span-2">
-            <label className="block text-slate-600 font-medium mb-1">ชื่อ (นาย/นาง/น.ส.) นามสกุล</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.fullNameWithTitle')}</label>
             <input
               type="text"
-              placeholder="ชื่อ-นามสกุล พนักงาน"
+              placeholder={t('forms.f004.employeeNamePlaceholder')}
               disabled={readOnly}
               value={data.employeeName}
               onChange={(e) => updateField('employeeName', e.target.value)}
@@ -285,10 +293,10 @@ export default function Form004AssetHandover({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">รหัสพนักงาน</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.empId')}</label>
             <input
               type="text"
-              placeholder="เช่น IMH-5012"
+              placeholder={t('forms.f004.empIdPlaceholder')}
               disabled={readOnly}
               value={data.empId}
               onChange={(e) => updateField('empId', e.target.value)}
@@ -297,7 +305,7 @@ export default function Form004AssetHandover({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ตำแหน่ง</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.position')}</label>
             <input
               type="text"
               disabled={readOnly}
@@ -308,7 +316,7 @@ export default function Form004AssetHandover({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ฝ่าย (Division)</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.division')}</label>
             <input
               type="text"
               disabled={readOnly}
@@ -319,7 +327,7 @@ export default function Form004AssetHandover({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">แผนก (Department)</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.deptShort')}</label>
             <select
               disabled={readOnly}
               value={data.department}
@@ -333,7 +341,7 @@ export default function Form004AssetHandover({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">วันที่ทำรายการ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.common.docDate')}</label>
             <input
               type="date"
               disabled={readOnly}
@@ -350,7 +358,7 @@ export default function Form004AssetHandover({
       <div className={`mb-5 print:mb-3 ${currentStep === 2 ? 'block' : 'hidden print:block'}`}>
         <div className="mb-5">
           <div className="flex items-center justify-between mb-2">
-          <span className="font-bold text-slate-800 text-xs sm:text-sm">รายละเอียดทรัพย์สิน</span>
+          <span className="font-bold text-slate-800 text-xs sm:text-sm">{t('forms.f004.assetTableTitle')}</span>
           {!readOnly && (
             <button
               type="button"
@@ -358,7 +366,7 @@ export default function Form004AssetHandover({
               className="no-print inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded font-medium border border-emerald-200"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>เพิ่มแถวอุปกรณ์</span>
+              <span>{t('forms.f004.addRowBtn')}</span>
             </button>
           )}
         </div>
@@ -367,13 +375,13 @@ export default function Form004AssetHandover({
           <table className="w-full border-collapse border border-slate-300 text-xs text-left print-table">
             <thead>
               <tr className="bg-slate-100 text-slate-800 print:bg-slate-200">
-                <th className="border border-slate-300 p-2 text-center w-10">ลำดับ</th>
-                <th className="border border-slate-300 p-2 min-w-[140px]">รายการทรัพย์สิน</th>
-                <th className="border border-slate-300 p-2 min-w-[120px]">ยี่ห้อ / รุ่น</th>
-                <th className="border border-slate-300 p-2 min-w-[130px]">หมายเลขเครื่อง / Serial No.</th>
-                <th className="border border-slate-300 p-2 min-w-[140px]">อุปกรณ์ต่อพ่วง</th>
-                <th className="border border-slate-300 p-2 min-w-[100px]">สภาพอุปกรณ์</th>
-                {!readOnly && <th className="border border-slate-300 p-2 text-center w-12 no-print print:hidden">จัดการ</th>}
+                <th className="border border-slate-300 p-2 text-center w-10">{t('forms.f004.colNo')}</th>
+                <th className="border border-slate-300 p-2 min-w-[140px]">{t('forms.f004.colItemName')}</th>
+                <th className="border border-slate-300 p-2 min-w-[120px]">{t('forms.f004.colBrandModel')}</th>
+                <th className="border border-slate-300 p-2 min-w-[130px]">{t('forms.f004.colSerialNo')}</th>
+                <th className="border border-slate-300 p-2 min-w-[140px]">{t('forms.f004.colPeripherals')}</th>
+                <th className="border border-slate-300 p-2 min-w-[100px]">{t('forms.f004.colCondition')}</th>
+                {!readOnly && <th className="border border-slate-300 p-2 text-center w-12 no-print print:hidden">{t('forms.common.actions')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -385,7 +393,7 @@ export default function Form004AssetHandover({
                   <td className="border border-slate-300 p-1">
                     <input
                       type="text"
-                      placeholder="เช่น คอมพิวเตอร์ Notebook"
+                      placeholder={t('forms.f004.itemNamePlaceholder')}
                       disabled={readOnly}
                       value={item.itemName}
                       onChange={(e) => updateItem(idx, 'itemName', e.target.value)}
@@ -395,7 +403,7 @@ export default function Form004AssetHandover({
                   <td className="border border-slate-300 p-1">
                     <input
                       type="text"
-                      placeholder="เช่น Dell Latitude 3420"
+                      placeholder={t('forms.f004.brandModelPlaceholder')}
                       disabled={readOnly}
                       value={item.brandModel}
                       onChange={(e) => updateItem(idx, 'brandModel', e.target.value)}
@@ -405,7 +413,7 @@ export default function Form004AssetHandover({
                   <td className="border border-slate-300 p-1">
                     <input
                       type="text"
-                      placeholder="S/N"
+                      placeholder={t('forms.f004.serialNoPlaceholder')}
                       disabled={readOnly}
                       value={item.serialNo}
                       onChange={(e) => updateItem(idx, 'serialNo', e.target.value)}
@@ -415,7 +423,7 @@ export default function Form004AssetHandover({
                   <td className="border border-slate-300 p-1">
                     <input
                       type="text"
-                      placeholder="เช่น สายชาร์จ, กระเป๋า"
+                      placeholder={t('forms.f004.peripheralsPlaceholder')}
                       disabled={readOnly}
                       value={item.peripherals}
                       onChange={(e) => updateItem(idx, 'peripherals', e.target.value)}
@@ -425,7 +433,7 @@ export default function Form004AssetHandover({
                   <td className="border border-slate-300 p-1">
                     <input
                       type="text"
-                      placeholder="ปกติ สมบูรณ์"
+                      placeholder={t('forms.f004.conditionPlaceholder')}
                       disabled={readOnly}
                       value={item.condition}
                       onChange={(e) => updateItem(idx, 'condition', e.target.value)}
@@ -456,7 +464,7 @@ export default function Form004AssetHandover({
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-2.5 flex items-center justify-between border-l-4 border-emerald-600 print:bg-slate-200">
           <span className="inline-flex items-center gap-1.5">
             <Camera className="w-4 h-4 text-emerald-700" />
-            <span>รูปถ่ายหลักฐานอุปกรณ์ / การส่งมอบ-รับคืน</span>
+            <span>{t('forms.f004.photosTitle')}</span>
             <span className="text-rose-600 no-print">*</span>
           </span>
           <span
@@ -467,8 +475,10 @@ export default function Form004AssetHandover({
             }`}
           >
             {data.evidencePhotos.length > 0
-              ? `แนบแล้ว ${data.evidencePhotos.length}/${MAX_EVIDENCE_PHOTOS} รูป`
-              : 'จำเป็นต้องแนบอย่างน้อย 1 รูป'}
+              ? t('forms.f004.photosAttachedBadge')
+                  .replace('{count}', data.evidencePhotos.length)
+                  .replace('{max}', MAX_EVIDENCE_PHOTOS)
+              : t('forms.f004.photosRequiredBadge')}
           </span>
         </div>
 
@@ -498,10 +508,10 @@ export default function Form004AssetHandover({
                 <Upload className="w-5 h-5" />
               </div>
               <p className="text-xs font-bold text-slate-800">
-                {isProcessingPhotos ? 'กำลังประมวลผลรูปภาพ...' : 'คลิกเพื่อเลือกรูปภาพ / ถ่ายรูปหลักฐาน (หรือลากไฟล์มาวาง)'}
+                {isProcessingPhotos ? t('forms.f004.photosProcessing') : t('forms.f004.photosDropPrompt')}
               </p>
               <p className="text-[11px] text-slate-500">
-                ถ่ายภาพตัวเครื่อง หมายเลข Serial No. และอุปกรณ์ต่อพ่วง • รองรับ JPG, PNG, WebP (สูงสุด {MAX_EVIDENCE_PHOTOS} รูป)
+                {t('forms.f004.photosHint').replace('{max}', MAX_EVIDENCE_PHOTOS)}
               </p>
             </div>
           </div>
@@ -516,7 +526,7 @@ export default function Form004AssetHandover({
         {data.evidencePhotos.length === 0 ? (
           <div className="p-4 border border-dashed border-slate-300 rounded-lg text-center text-xs text-slate-400">
             <ImageIcon className="w-6 h-6 mx-auto mb-1 text-slate-300" />
-            <span>ยังไม่มีรูปภาพหลักฐานแนบในเอกสาร</span>
+            <span>{t('forms.f004.photosEmpty')}</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 print:grid-cols-2 print:gap-2.5">
@@ -528,14 +538,14 @@ export default function Form004AssetHandover({
                 <div className="relative bg-slate-100 h-40 print:h-36 flex items-center justify-center overflow-hidden group">
                   <img
                     src={photo.dataUrl}
-                    alt={photo.caption || photo.name || `หลักฐานรูปที่ ${idx + 1}`}
+                    alt={photo.caption || photo.name || t('forms.f004.photoAltFallback').replace('{n}', idx + 1)}
                     onClick={() => setPreviewPhoto(photo)}
                     className="w-full h-full object-contain cursor-pointer"
                   />
                   <button
                     type="button"
                     onClick={() => setPreviewPhoto(photo)}
-                    title="ขยายดูรูปใหญ่"
+                    title={t('forms.f004.photoZoomTitle')}
                     className="no-print absolute bottom-2 right-2 p-1.5 rounded-lg bg-slate-900/70 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
@@ -544,20 +554,20 @@ export default function Form004AssetHandover({
                     <button
                       type="button"
                       onClick={() => removePhoto(idx)}
-                      title="ลบรูปนี้"
+                      title={t('forms.f004.photoRemoveTitle')}
                       className="no-print absolute top-2 right-2 p-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/70 text-white text-[10px] font-bold">
-                    รูปที่ {idx + 1}
+                    {t('forms.f004.photoBadge').replace('{n}', idx + 1)}
                   </span>
                 </div>
                 <div className="p-2 border-t border-slate-100 text-xs">
                   {readOnly ? (
                     <p className="text-slate-700 font-medium truncate">
-                      {photo.caption || photo.name || `หลักฐานรูปที่ ${idx + 1}`}
+                      {photo.caption || photo.name || t('forms.f004.photoAltFallback').replace('{n}', idx + 1)}
                     </p>
                   ) : (
                     <>
@@ -565,11 +575,11 @@ export default function Form004AssetHandover({
                         type="text"
                         value={photo.caption || ''}
                         onChange={(e) => updatePhotoCaption(idx, e.target.value)}
-                        placeholder={`คำอธิบายรูปที่ ${idx + 1} เช่น S/N ด้านหลังเครื่อง...`}
+                        placeholder={t('forms.f004.photoCaptionPlaceholder').replace('{n}', idx + 1)}
                         className="no-print w-full px-2 py-1 text-[11px] border border-slate-200 rounded focus:ring-1 focus:ring-emerald-500"
                       />
                       <p className="hidden print:block text-[10px] text-slate-800 font-medium">
-                        ภาพที่ {idx + 1}: {photo.caption || photo.name || '-'}
+                        {t('forms.f004.photoPrintLabel').replace('{n}', idx + 1)} {photo.caption || photo.name || '-'}
                       </p>
                     </>
                   )}
@@ -582,37 +592,33 @@ export default function Form004AssetHandover({
 
       {/* Legal & Liability Notice */}
       <div className="p-3 bg-slate-50 border border-slate-200 rounded text-[11px] text-slate-600 mb-6 leading-relaxed print:bg-white print:border-slate-800">
-        <p className="font-bold text-slate-800 mb-0.5">เงื่อนไขและการดูแลรักษาทรัพย์สิน:</p>
-        <p>
-          1. พนักงานต้องดูแลรักษาทรัพย์สินของบริษัทฯ ให้อยู่ในสภาพพร้อมใช้งานเสมอ และห้ามนำไปใช้เพื่อประโยชน์ส่วนตัวที่ไม่เกี่ยวกับงานของบริษัทฯ
-        </p>
-        <p>
-          2. หากอุปกรณ์สูญหายหรือชำรุดเสียหายอันเนื่องมาจากความประมาทเลินเล่อ พนักงานยินยอมรับผิดชอบชดใช้ค่าเสียหายตามระเบียบบริษัทฯ
-        </p>
+        <p className="font-bold text-slate-800 mb-0.5">{t('forms.f004.termsTitle')}</p>
+        <p>{t('forms.f004.termsLine1')}</p>
+        <p>{t('forms.f004.termsLine2')}</p>
       </div>
     </div>
 
       {/* Step 3: Signatures (ผู้ส่งมอบ, ผู้รับมอบ, เจ้าหน้าที่ IT ตรวจสอบ) */}
       <div className={`mb-5 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-emerald-600 print:bg-slate-200">
-          <span>ส่วนการลงนามส่งมอบและรับมอบ</span>
+          <span>{t('forms.f004.sec3Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (ผู้ส่งมอบ, ผู้รับมอบ, เจ้าหน้าที่ IT ตรวจสอบ)
+            {t('forms.f004.sec3Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <SignatureBox
-            title={isReceive ? 'ผู้ส่งมอบ (ฝ่าย IT / ผู้จัดการ)' : 'ผู้ส่งคืน (พนักงาน)'}
+            title={isReceive ? t('forms.f004.sigGiverReceiveTitle') : t('forms.f004.sigGiverReturnTitle')}
             {...giverSig}
             {...getHandSignatureProps(formData, onChange, readOnly, isReceive ? 'giverSignatureImage' : 'requesterSignatureImage')}
           />
           <SignatureBox
-            title={isReceive ? 'ผู้รับมอบ (พนักงานผู้ครอบครอง)' : 'ผู้รับมอบคืน (ฝ่าย IT)'}
+            title={isReceive ? t('forms.f004.sigReceiverReceiveTitle') : t('forms.f004.sigReceiverReturnTitle')}
             {...receiverSig}
             {...getHandSignatureProps(formData, onChange, readOnly, isReceive ? 'requesterSignatureImage' : 'receiverSignatureImage')}
           />
-          <SignatureBox title="เจ้าหน้าที่ IT ตรวจสอบความถูกต้อง" {...itInspectorSig} />
+          <SignatureBox title={t('forms.f004.sigInspectorTitle')} {...itInspectorSig} />
         </div>
       </div>
 
@@ -636,7 +642,7 @@ export default function Form004AssetHandover({
           >
             <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 truncate">
-                {previewPhoto.caption || previewPhoto.name || 'หลักฐานรูปภาพ'}
+                {previewPhoto.caption || previewPhoto.name || t('forms.f004.photoLightboxFallback')}
               </span>
               <button
                 type="button"
@@ -649,7 +655,7 @@ export default function Form004AssetHandover({
             <div className="bg-slate-950 p-3 flex items-center justify-center max-h-[75vh]">
               <img
                 src={previewPhoto.dataUrl}
-                alt={previewPhoto.caption || previewPhoto.name || 'หลักฐานรูปภาพ'}
+                alt={previewPhoto.caption || previewPhoto.name || t('forms.f004.photoLightboxFallback')}
                 className="max-h-[70vh] w-auto object-contain rounded"
               />
             </div>

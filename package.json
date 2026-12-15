@@ -14,10 +14,12 @@
     "start:backend": "npm --prefix backend start",
     "build:frontend": "npm --prefix frontend run build",
     "test:backend": "npm --prefix backend test",
+    "test:e2e": "playwright test",
     "db:init": "npm --prefix backend run db:init",
     "db:check": "npm --prefix backend run db:check"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.0.7"
   }
 }

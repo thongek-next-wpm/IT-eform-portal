@@ -33,6 +33,21 @@ Backend REST API built with Express 5, supporting both **SQLite** (via Node 24 b
    npm test
    ```
 
+## Production MariaDB Setup (`mysql_native_password`)
+
+When running in production with `DB_CLIENT=mysql`, Node.js `mysql2` requires the MariaDB user account to authenticate via **`mysql_native_password`** (instead of `auth_gssapi` or `unix_socket`, which trigger `ER_NOT_SUPPORTED_AUTH_MODE`).
+
+- **Provision an existing MariaDB server:** edit the password placeholder in `backend/sql/mariadb-auth-setup.sql` and run as root:
+  ```bash
+  mariadb -u root -p < backend/sql/mariadb-auth-setup.sql
+  ```
+  Then set `DB_CLIENT=mysql`, `DB_USER=imh_app`, and `DB_PASSWORD=<your-password>` in `backend/.env` and verify with `npm run db:check`.
+- **Docker Compose (MariaDB 11 + Portal):**
+  ```bash
+  docker compose -f docker-compose.mariadb.yml up -d --build
+  ```
+  This starts `mariadb:11` with `docker/mariadb/init/01-auth-native-password.sh` and `backend/sql/schema.sql`, waits for the MariaDB healthcheck, and connects the portal container over `DB_CLIENT=mysql`.
+
 ## Actor Context Headers
 
 Requests can pass the acting user/role via HTTP headers (matching the frontend role switcher):

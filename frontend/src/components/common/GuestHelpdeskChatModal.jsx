@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DEPARTMENTS } from '../../data/masterData';
 import { fetchGuestMessage, replyGuestMessageApi, sendMessage } from '../../utils/api';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const GUEST_CHAT_STORAGE_KEY = 'imh_guest_chat_session_v1';
 
@@ -23,6 +24,14 @@ const GUEST_CATEGORIES = [
   'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)',
 ];
 
+const GUEST_CATEGORY_KEY_MAP = {
+  'ขอสิทธิ์ใช้งานคอมพิวเตอร์ / อีเมล (Account Request)': 'accountRequest',
+  'ขอรีเซ็ตรหัสผ่านใหม่ (Password Reset)': 'passwordReset',
+  'แจ้งปัญหาการเข้าสู่ระบบ (Login Issue)': 'loginIssue',
+  'แจ้งเครื่องคอมพิวเตอร์มีปัญหา / เน็ตเวิร์ก (Hardware / Network)': 'hardwareNetwork',
+  'สอบถามข้อมูลทั่วไปด้านไอที (General IT Inquiry)': 'generalInquiry',
+};
+
 function parseReplies(itNote, defaultSender = 'เจ้าหน้าที่ IT', defaultTime = null) {
   if (!itNote || !String(itNote).trim()) return [];
   const raw = String(itNote).trim();
@@ -30,7 +39,7 @@ function parseReplies(itNote, defaultSender = 'เจ้าหน้าที่
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
-    } catch (_e) {
+    } catch {
       // fall through
     }
   }
@@ -51,7 +60,7 @@ export function loadGuestChatSession() {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && parsed.id && parsed.guestToken) return parsed;
-  } catch (_e) {
+  } catch {
     // ignore storage errors
   }
   return null;
@@ -64,7 +73,7 @@ function saveGuestChatSession(session) {
     } else {
       localStorage.setItem(GUEST_CHAT_STORAGE_KEY, JSON.stringify(session));
     }
-  } catch (_e) {
+  } catch {
     // ignore storage errors
   }
 }
@@ -77,6 +86,7 @@ export default function GuestHelpdeskChatModal({
   onSessionChange,
   onOpenGuestForm,
 }) {
+  const { t } = useLanguage();
   const [session, setSession] = useState(() => loadGuestChatSession());
   const [activeChat, setActiveChat] = useState(null);
   const [isLoadingChat, setIsLoadingChat] = useState(false);
@@ -164,13 +174,13 @@ export default function GuestHelpdeskChatModal({
           setActiveChat(null);
           onSessionChange?.(null);
         } else if (!silent) {
-          setErrorMsg(err.message || 'ไม่สามารถอัปเดตข้อความได้');
+          setErrorMsg(err.message || t('modals.guestChat.errSyncFailed'));
         }
       } finally {
         if (!silent) setIsLoadingChat(false);
       }
     },
-    [session, onSessionChange],
+    [session, onSessionChange, t],
   );
 
   useEffect(() => {
@@ -183,7 +193,7 @@ export default function GuestHelpdeskChatModal({
   }, [isOpen, session, syncGuestChat]);
 
   const replies = activeChat
-    ? parseReplies(activeChat.itNote, activeChat.resolvedBy, activeChat.updatedAt)
+    ? parseReplies(activeChat.itNote, activeChat.resolvedBy || t('modals.guestChat.itStaffFallback'), activeChat.updatedAt)
     : [];
 
   useEffect(() => {
@@ -194,15 +204,20 @@ export default function GuestHelpdeskChatModal({
 
   if (!isOpen) return null;
 
+  const getCategoryLabel = (cat) => {
+    const key = GUEST_CATEGORY_KEY_MAP[cat];
+    return key ? t(`modals.guestChat.categories.${key}`, cat) : cat;
+  };
+
   const handleStartChat = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     if (!senderName.trim()) {
-      setErrorMsg('กรุณาระบุชื่อ-นามสกุล เพื่อให้ฝ่าย IT ติดต่อกลับได้ถูกต้อง');
+      setErrorMsg(t('modals.guestChat.errSenderRequired'));
       return;
     }
     if (!message.trim()) {
-      setErrorMsg('กรุณาพิมพ์ข้อความหรือรายละเอียดที่ต้องการติดต่อฝ่าย IT');
+      setErrorMsg(t('modals.guestChat.errMessageRequired'));
       return;
     }
 
@@ -225,10 +240,10 @@ export default function GuestHelpdeskChatModal({
         onSessionChange?.(nextSession);
         setMessage('');
       } else {
-        setErrorMsg('ส่งข้อความแล้ว กรุณารอฝ่าย IT ติดต่อกลับตามข้อมูลที่แจ้ง');
+        setErrorMsg(t('modals.guestChat.errSentWait'));
       }
     } catch (err) {
-      setErrorMsg(err.message || 'ส่งข้อความไม่สำเร็จ');
+      setErrorMsg(err.message || t('modals.guestChat.errSendFailed'));
     } finally {
       setIsSending(false);
     }
@@ -243,7 +258,7 @@ export default function GuestHelpdeskChatModal({
     setErrorMsg('');
     try {
       const updated = await replyGuestMessageApi(session.id, {
-        text: trimmed || (selectedImage ? '📷 แนบรูปภาพ' : ''),
+        text: trimmed || (selectedImage ? t('modals.guestChat.imageAttachmentText') : ''),
         image: selectedImage,
         guestToken: session.guestToken,
       });
@@ -251,7 +266,7 @@ export default function GuestHelpdeskChatModal({
       setReplyText('');
       setSelectedImage(null);
     } catch (err) {
-      setErrorMsg(err.message || 'ส่งข้อความไม่สำเร็จ');
+      setErrorMsg(err.message || t('modals.guestChat.errSendFailed'));
     } finally {
       setIsSending(false);
     }
@@ -270,10 +285,10 @@ export default function GuestHelpdeskChatModal({
   const statusMeta = !activeChat
     ? null
     : activeChat.status === 'RESOLVED'
-    ? { label: 'แก้ไขเรียบร้อย / ปิดงาน', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+    ? { label: t('modals.guestChat.statusResolved'), cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
     : activeChat.status === 'IN_PROGRESS'
-    ? { label: 'IT กำลังดำเนินการ', cls: 'bg-sky-100 text-sky-800 border-sky-200' }
-    : { label: 'รอฝ่าย IT รับเรื่อง', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+    ? { label: t('modals.guestChat.statusInProgress'), cls: 'bg-sky-100 text-sky-800 border-sky-200' }
+    : { label: t('modals.guestChat.statusWaiting'), cls: 'bg-amber-100 text-amber-800 border-amber-200' };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
@@ -286,10 +301,10 @@ export default function GuestHelpdeskChatModal({
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold leading-tight truncate text-emerald-950">
-                แชทติดต่อฝ่าย IT (ยังไม่มี User / ลืมรหัสผ่าน)
+                {t('modals.guestChat.title')}
               </h3>
               <p className="text-[11px] text-emerald-700 font-medium truncate">
-                ส่งข้อความและรอรับ Username / Password จากฝ่าย IT ได้ทันที
+                {t('modals.guestChat.subtitle')}
               </p>
             </div>
           </div>
@@ -297,7 +312,7 @@ export default function GuestHelpdeskChatModal({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-emerald-700/70 hover:text-emerald-950 hover:bg-emerald-200/50 transition-colors cursor-pointer shrink-0"
-            title="ปิดหน้าต่าง"
+            title={t('modals.guestChat.closeTitle')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -314,7 +329,7 @@ export default function GuestHelpdeskChatModal({
           <form onSubmit={handleStartChat} className="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                เรื่องที่ต้องการติดต่อ
+                {t('modals.guestChat.categoryLabel')}
               </label>
               <select
                 value={category}
@@ -323,7 +338,7 @@ export default function GuestHelpdeskChatModal({
               >
                 {GUEST_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat}
+                    {getCategoryLabel(cat)}
                   </option>
                 ))}
               </select>
@@ -332,7 +347,7 @@ export default function GuestHelpdeskChatModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  ชื่อ-นามสกุล <span className="text-rose-500">*</span>
+                  {t('modals.guestChat.senderNameLabel')} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -341,20 +356,20 @@ export default function GuestHelpdeskChatModal({
                     required
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    placeholder="เช่น นาย สมชาย ใจดี"
+                    placeholder={t('modals.guestChat.senderNamePlaceholder')}
                     className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                   />
                 </div>
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  รหัสพนักงาน (ถ้ามี)
+                  {t('modals.guestChat.empCodeLabel')}
                 </label>
                 <input
                   type="text"
                   value={empCode}
                   onChange={(e) => setEmpCode(e.target.value)}
-                  placeholder="เช่น IMH-5012 (เว้นว่างได้)"
+                  placeholder={t('modals.guestChat.empCodePlaceholder')}
                   className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                 />
               </div>
@@ -363,7 +378,7 @@ export default function GuestHelpdeskChatModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  แผนก / หน่วยงาน
+                  {t('modals.guestChat.departmentLabel')}
                 </label>
                 <select
                   value={department}
@@ -379,7 +394,7 @@ export default function GuestHelpdeskChatModal({
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  เบอร์โทร
+                  {t('modals.guestChat.phoneLabel')}
                 </label>
                 <div className="relative">
                   <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -387,7 +402,7 @@ export default function GuestHelpdeskChatModal({
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="เช่น ต่อ 101 หรือ 081-xxx-xxxx"
+                    placeholder={t('modals.guestChat.phonePlaceholder')}
                     className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                   />
                 </div>
@@ -400,7 +415,7 @@ export default function GuestHelpdeskChatModal({
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="ระบุชื่อ-ตำแหน่ง แผนก หรือปัญหาที่พบ เพื่อให้ฝ่าย IT เปิด User หรือช่วยเหลือได้เร็วขึ้น..."
+                placeholder={t('modals.guestChat.messagePlaceholder')}
                 className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden leading-relaxed"
               />
             </div>
@@ -411,7 +426,7 @@ export default function GuestHelpdeskChatModal({
                 onClick={onClose}
                 className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer"
               >
-                ปิดหน้าต่าง
+                {t('modals.guestChat.closeBtn')}
               </button>
               <button
                 type="submit"
@@ -419,7 +434,7 @@ export default function GuestHelpdeskChatModal({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold shadow-xs cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{isSending ? 'กำลังส่ง...' : 'เริ่มแชทกับฝ่าย IT'}</span>
+                <span>{isSending ? t('modals.guestChat.sendingBtn') : t('modals.guestChat.startChatBtn')}</span>
               </button>
             </div>
           </form>
@@ -440,19 +455,19 @@ export default function GuestHelpdeskChatModal({
                   type="button"
                   onClick={() => syncGuestChat({ silent: false })}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer"
-                  title="รีเฟรชข้อความ"
+                  title={t('modals.guestChat.refreshTitle')}
                 >
                   <RefreshCw className={`w-3 h-3 ${isLoadingChat ? 'animate-spin' : ''}`} />
-                  <span>อัปเดต</span>
+                  <span>{t('modals.guestChat.refreshBtn')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleResetChat}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
-                  title="เริ่มหัวข้อแชทใหม่"
+                  title={t('modals.guestChat.newTopicTitle')}
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>เรื่องใหม่</span>
+                  <span>{t('modals.guestChat.newTopicBtn')}</span>
                 </button>
               </div>
             </div>
@@ -464,7 +479,7 @@ export default function GuestHelpdeskChatModal({
                   {/* Initial Guest Message (Right) */}
                   <div className="flex flex-col items-end ml-auto max-w-[85%]">
                     <span className="text-[10.5px] text-slate-500 font-semibold mb-1">
-                      {activeChat.senderName || 'คุณ'} • ข้อความเริ่มต้น
+                      {activeChat.senderName || t('modals.guestChat.youLabel')} • {t('modals.guestChat.initialMessageTag')}
                     </span>
                     <div className="bg-emerald-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs text-xs leading-relaxed whitespace-pre-wrap break-words shadow-xs">
                       {activeChat.message}
@@ -473,7 +488,7 @@ export default function GuestHelpdeskChatModal({
 
                   {replies.length === 0 ? (
                     <div className="text-center text-[11.5px] text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-3 my-2">
-                      ส่งข้อความถึงฝ่าย IT แล้ว — หน้าต่างนี้จะอัปเดตคำตอบจากเจ้าหน้าที่ให้อัตโนมัติ
+                      {t('modals.guestChat.waitingNotice')}
                     </div>
                   ) : (
                     replies.map((rep, idx) => {
@@ -490,7 +505,7 @@ export default function GuestHelpdeskChatModal({
                           }`}
                         >
                           <span className="text-[10.5px] text-slate-500 font-semibold mb-1">
-                            {rep.sender || (isUser ? activeChat.senderName : 'เจ้าหน้าที่ IT')}
+                            {rep.sender || (isUser ? activeChat.senderName : t('modals.guestChat.itStaffFallback'))}
                           </span>
                           <div
                             className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words shadow-xs ${
@@ -502,7 +517,7 @@ export default function GuestHelpdeskChatModal({
                             {rep.image && (
                               <img
                                 src={rep.image}
-                                alt="รูปภาพแนบ"
+                                alt={t('modals.guestChat.attachedImageAlt')}
                                 onClick={() => setZoomImage(rep.image)}
                                 className="mb-2 max-h-60 max-w-full rounded-xl object-contain cursor-zoom-in border border-black/10 hover:opacity-95 transition-opacity"
                               />
@@ -522,11 +537,11 @@ export default function GuestHelpdeskChatModal({
                                 <span className="inline-flex items-center gap-1.5 min-w-0">
                                   <FileText className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                                   <span className="truncate">
-                                    {rep.formTitle || `แบบฟอร์ม ${formCode}`}
+                                    {rep.formTitle || `${t('modals.guestChat.formPrefix')} ${formCode}`}
                                   </span>
                                 </span>
                                 <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10.5px] font-bold shrink-0">
-                                  เปิดกรอกฟอร์ม →
+                                  {t('modals.guestChat.openFormBtn')}
                                 </span>
                               </button>
                             )}
@@ -538,7 +553,7 @@ export default function GuestHelpdeskChatModal({
                 </>
               ) : (
                 <div className="text-center text-xs text-slate-500 py-8">
-                  กำลังโหลดประวัติการสนทนา...
+                  {t('modals.guestChat.loadingHistory')}
                 </div>
               )}
               <div ref={chatEndRef} />
@@ -550,14 +565,14 @@ export default function GuestHelpdeskChatModal({
                 <div className="relative inline-block mb-2 group">
                   <img
                     src={selectedImage}
-                    alt="รูปภาพที่เลือก"
+                    alt={t('modals.guestChat.selectedImageAlt')}
                     className="w-20 h-20 object-cover rounded-xl border-2 border-emerald-500 shadow-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setSelectedImage(null)}
                     className="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full p-1 hover:bg-rose-700 shadow-xs cursor-pointer"
-                    title="ลบรูปภาพนี้"
+                    title={t('modals.guestChat.removeImageTitle')}
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -581,7 +596,7 @@ export default function GuestHelpdeskChatModal({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="p-2.5 rounded-xl border border-slate-300 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-colors cursor-pointer shrink-0"
-                  title="แนบรูปภาพ (หรือกด Ctrl+V เพื่อวางรูป)"
+                  title={t('modals.guestChat.attachImageTitle')}
                 >
                   <ImageIcon className="w-4 h-4" />
                 </button>
@@ -596,7 +611,7 @@ export default function GuestHelpdeskChatModal({
                       handleSendReply();
                     }
                   }}
-                  placeholder="พิมพ์ข้อความตอบกลับฝ่าย IT (หรือกด Ctrl+V วางรูป)..."
+                  placeholder={t('modals.guestChat.replyPlaceholder')}
                   className="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 resize-none"
                 />
                 <button
@@ -605,12 +620,12 @@ export default function GuestHelpdeskChatModal({
                   className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>ส่ง</span>
+                  <span>{t('modals.guestChat.sendBtn')}</span>
                 </button>
               </div>
               <p className="text-[10.5px] text-slate-400 mt-1.5 flex items-center justify-between">
-                <span>เมื่อได้รับ User / รหัสผ่านจาก IT แล้ว สามารถปิดหน้าต่างนี้เพื่อเข้าสู่ระบบได้ทันที</span>
-                <span className="text-[10px] text-emerald-700/80 hidden sm:inline">รองรับการกด Ctrl+V เพื่อวางรูปภาพ</span>
+                <span>{t('modals.guestChat.footerHintLeft')}</span>
+                <span className="text-[10px] text-emerald-700/80 hidden sm:inline">{t('modals.guestChat.footerHintRight')}</span>
               </p>
             </form>
           </div>
@@ -627,14 +642,14 @@ export default function GuestHelpdeskChatModal({
           <div className="relative max-w-4xl max-h-[90vh]">
             <img
               src={zoomImage}
-              alt="รูปภาพขยาย"
+              alt={t('modals.guestChat.zoomImageAlt')}
               className="max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl"
             />
             <button
               type="button"
               onClick={() => setZoomImage(null)}
               className="absolute top-2 right-2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full cursor-pointer"
-              title="ปิด"
+              title={t('common.close')}
             >
               <X className="w-5 h-5" />
             </button>

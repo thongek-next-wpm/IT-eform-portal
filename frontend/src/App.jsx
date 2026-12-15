@@ -1,4 +1,6 @@
 import React, {
+  Suspense,
+  lazy,
   useState,
   useEffect,
   useCallback,
@@ -8,17 +10,16 @@ import React, {
 import { X, ArrowLeft, FileText } from "lucide-react";
 import Navbar from "./components/layout/Navbar";
 import Sidebar from "./components/layout/Sidebar";
-import DashboardPage from "./pages/DashboardPage";
-import ServiceCatalogPage from "./pages/ServiceCatalogPage";
-import FormDetailPage from "./pages/FormDetailPage";
-import PermissionsPage from "./pages/PermissionsPage";
-import ITChatPage from "./pages/ITChatPage";
-import ApprovalsPage from "./pages/ApprovalsPage";
-import LoginPage from "./pages/LoginPage";
-import ForceChangePasswordPage from "./pages/ForceChangePasswordPage";
-import SendMessageModal from "./components/common/SendMessageModal";
-import ITInboxModal from "./components/common/ITInboxModal";
-import UserProfileModal from "./components/common/UserProfileModal";
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ServiceCatalogPage = lazy(() => import("./pages/ServiceCatalogPage"));
+const FormDetailPage = lazy(() => import("./pages/FormDetailPage"));
+const PermissionsPage = lazy(() => import("./pages/PermissionsPage"));
+const ITChatPage = lazy(() => import("./pages/ITChatPage"));
+const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const ForceChangePasswordPage = lazy(() => import("./pages/ForceChangePasswordPage"));
+const SendMessageModal = lazy(() => import("./components/common/SendMessageModal"));
+const UserProfileModal = lazy(() => import("./components/common/UserProfileModal"));
 import {
   isApproverRole,
   isExecutiveOrAdminRole,
@@ -82,15 +83,20 @@ const getInitialUrlState = () => {
     ) {
       return { tab: tabParam, reqId: null, formCode: null };
     }
-  } catch (_e) {}
+  } catch {}
   return { tab: "dashboard", reqId: null, formCode: null };
 };
 
+const PageLoader = () => (
+  <div className="flex-1 flex items-center justify-center p-12 text-slate-500 text-sm gap-2.5">
+    <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+    <span>Loading...</span>
+  </div>
+);
+
 export default function App() {
   const [currentUser, setCurrentUserState] = useState(getCurrentUser());
-  const [dbRoles, setDbRoles] = useState([]);
   const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
-  const [isInboxOpen, setIsInboxOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const initialUrlState = useMemo(() => getInitialUrlState(), []);
@@ -143,7 +149,7 @@ export default function App() {
       if (url.search !== window.location.search) {
         window.history.pushState({ tab, reqId, formCode }, "", url.toString());
       }
-    } catch (_e) {}
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -162,7 +168,7 @@ export default function App() {
       const key = `imh_fe_seen_notifs_v1_${u?.empCode || u?.empId || "guest"}`;
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : {};
-    } catch (_e) {
+    } catch {
       return {};
     }
   });
@@ -178,7 +184,7 @@ export default function App() {
       const key = `imh_fe_seen_notifs_v1_${currentUser?.empCode || currentUser?.empId || "guest"}`;
       const raw = localStorage.getItem(key);
       setSeenNotifKeys(raw ? JSON.parse(raw) : {});
-    } catch (_e) {
+    } catch {
       setSeenNotifKeys({});
     }
     prevSnapshotRef.current = { ready: false, statuses: {}, msgIds: new Set() };
@@ -189,7 +195,7 @@ export default function App() {
       try {
         const key = `imh_fe_seen_notifs_v1_${currentUser?.empCode || currentUser?.empId || "guest"}`;
         localStorage.setItem(key, JSON.stringify(nextMap));
-      } catch (_e) {}
+      } catch {}
     },
     [currentUser?.empCode, currentUser?.empId],
   );
@@ -217,7 +223,7 @@ export default function App() {
       setRequests(reqs);
       setMessages(msgs);
       setHrEmployees(Array.isArray(emps) ? emps : []);
-    } catch (_e) {
+    } catch {
       setRequests(getStoredRequests());
       setMessages(allowIt ? getStoredMessages() : []);
     }
@@ -237,10 +243,6 @@ export default function App() {
         refreshMasterData(),
       ]);
       if (!active) return;
-
-      if (bootstrap && Array.isArray(bootstrap.roles)) {
-        setDbRoles(bootstrap.roles);
-      }
 
       if (meRes.user) {
         const stored = getCurrentUser();
@@ -557,9 +559,6 @@ export default function App() {
     if (!isItDepartmentUser(user)) {
       setActiveTab("dashboard");
     }
-    fetchMasterBootstrap().then((data) => {
-      if (data && Array.isArray(data.roles)) setDbRoles(data.roles);
-    });
     reloadData(user);
     const labelName =
       user.fullNameTh ||
@@ -574,7 +573,7 @@ export default function App() {
   const handlePasswordChanged = (updatedUser) => {
     const nextUser = {
       ...currentUser,
-      ...(updatedUser || {}),
+      ...updatedUser,
       mustChangePassword: false,
     };
     setCurrentUserState(nextUser);
@@ -610,7 +609,7 @@ export default function App() {
     logoutFromBackend();
     try {
       await logoutApi();
-    } catch (_e) {}
+    } catch {}
     setCurrentUser(null);
     setCurrentUserState(null);
     setMessages([]);
@@ -845,7 +844,7 @@ export default function App() {
           text: `✅ ยื่นแบบฟอร์ม ${requestData.formCode} เรียบร้อยแล้ว${reqId ? ` (รหัสคำขอ: ${reqId})` : ""}`,
           guestToken: guestFormContext.guestToken,
         });
-      } catch (_e) {
+      } catch {
         // non-fatal if chat session expired
       }
     }
@@ -866,61 +865,63 @@ export default function App() {
   if (!currentUser) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col font-['Sarabun'] antialiased">
-        {guestFormContext ? (
-          <div className="flex-1 flex flex-col">
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-2xs no-print">
-              <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const hadChat = Boolean(
-                        guestFormContext.messageId &&
-                        guestFormContext.guestToken,
-                      );
-                      setGuestFormContext(null);
-                      if (hadChat) setReopenGuestChatKey((k) => k + 1);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer shrink-0"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>กลับหน้าแชท / เข้าสู่ระบบ</span>
-                  </button>
-                  <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 truncate">
-                    <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span className="font-bold text-slate-900">
-                      {guestFormContext.formCode}
-                    </span>
-                    <span>• ยื่นแบบฟอร์มสำหรับผู้ที่ยังไม่มี User</span>
+        <Suspense fallback={<PageLoader />}>
+          {guestFormContext ? (
+            <div className="flex-1 flex flex-col">
+              <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-2xs no-print">
+                <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const hadChat = Boolean(
+                          guestFormContext.messageId &&
+                          guestFormContext.guestToken,
+                        );
+                        setGuestFormContext(null);
+                        if (hadChat) setReopenGuestChatKey((k) => k + 1);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer shrink-0"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>กลับหน้าแชท / เข้าสู่ระบบ</span>
+                    </button>
+                    <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 truncate">
+                      <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="font-bold text-slate-900">
+                        {guestFormContext.formCode}
+                      </span>
+                      <span>• ยื่นแบบฟอร์มสำหรับผู้ที่ยังไม่มี User</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </header>
-            <main className="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5">
-              <FormDetailPage
-                key={`${guestFormContext.formCode}:${guestFormContext.messageId || "url"}`}
-                newFormCode={guestFormContext.formCode}
-                initialFormData={guestFormContext.initialFormData}
-                isGuestMode={true}
-                onBack={() => {
-                  const hadChat = Boolean(
-                    guestFormContext.messageId && guestFormContext.guestToken,
-                  );
-                  setGuestFormContext(null);
-                  if (hadChat) setReopenGuestChatKey((k) => k + 1);
-                }}
-                onSubmit={handleGuestSubmitForm}
-              />
-            </main>
-          </div>
-        ) : (
-          <LoginPage
-            onLogin={handleLogin}
-            onSendMessage={handleSendMessage}
-            onOpenGuestForm={handleOpenGuestForm}
-            reopenGuestChatKey={reopenGuestChatKey}
-          />
-        )}
+              </header>
+              <main className="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5">
+                <FormDetailPage
+                  key={`${guestFormContext.formCode}:${guestFormContext.messageId || "url"}`}
+                  newFormCode={guestFormContext.formCode}
+                  initialFormData={guestFormContext.initialFormData}
+                  isGuestMode={true}
+                  onBack={() => {
+                    const hadChat = Boolean(
+                      guestFormContext.messageId && guestFormContext.guestToken,
+                    );
+                    setGuestFormContext(null);
+                    if (hadChat) setReopenGuestChatKey((k) => k + 1);
+                  }}
+                  onSubmit={handleGuestSubmitForm}
+                />
+              </main>
+            </div>
+          ) : (
+            <LoginPage
+              onLogin={handleLogin}
+              onSendMessage={handleSendMessage}
+              onOpenGuestForm={handleOpenGuestForm}
+              reopenGuestChatKey={reopenGuestChatKey}
+            />
+          )}
+        </Suspense>
 
         {/* Global Toast Notification */}
         {toastMessage && (
@@ -949,11 +950,13 @@ export default function App() {
   // บัญชีสร้างใหม่ / ถูกรีเซ็ตรหัสผ่าน -> ต้องตั้งรหัสผ่านใหม่ก่อนเข้าใช้งานส่วนอื่นของระบบ
   if (currentUser?.mustChangePassword) {
     return (
-      <ForceChangePasswordPage
-        currentUser={currentUser}
-        onPasswordChanged={handlePasswordChanged}
-        onLogout={handleLogout}
-      />
+      <Suspense fallback={<PageLoader />}>
+        <ForceChangePasswordPage
+          currentUser={currentUser}
+          onPasswordChanged={handlePasswordChanged}
+          onLogout={handleLogout}
+        />
+      </Suspense>
     );
   }
 
@@ -1020,87 +1023,97 @@ export default function App() {
 
         {/* Content Area */}
         <main className="flex-1 min-w-0 p-3 sm:p-4 lg:p-6 overflow-y-auto">
-          {effectiveTab === "dashboard" && (
-            <DashboardPage
-              currentUser={currentUser}
-              requests={requests}
-              onSelectForm={handleSelectForm}
-              onViewRequest={handleViewRequest}
-              onApprove={handleApprove}
-              onGoToCatalog={() => handleSelectTab("catalog")}
-              onGoToApprovals={
-                canApproveRequests
-                  ? () => handleSelectTab("approvals")
-                  : undefined
-              }
-            />
-          )}
+          <Suspense fallback={<PageLoader />}>
+            {effectiveTab === "dashboard" && (
+              <DashboardPage
+                currentUser={currentUser}
+                requests={requests}
+                onSelectForm={handleSelectForm}
+                onViewRequest={handleViewRequest}
+                onApprove={handleApprove}
+                onGoToCatalog={() => handleSelectTab("catalog")}
+                onGoToApprovals={
+                  canApproveRequests
+                    ? () => handleSelectTab("approvals")
+                    : undefined
+                }
+              />
+            )}
 
-          {canApproveRequests && effectiveTab === "approvals" && (
-            <ApprovalsPage
-              currentUser={currentUser}
-              requests={requests}
-              onViewRequest={handleViewRequest}
-              onApprove={handleApprove}
-              onReject={handleReject}
-            />
-          )}
+            {canApproveRequests && effectiveTab === "approvals" && (
+              <ApprovalsPage
+                currentUser={currentUser}
+                requests={requests}
+                onViewRequest={handleViewRequest}
+                onApprove={handleApprove}
+                onReject={handleReject}
+              />
+            )}
 
-          {effectiveTab === "catalog" && (
-            <ServiceCatalogPage onSelectForm={handleSelectForm} />
-          )}
+            {effectiveTab === "catalog" && (
+              <ServiceCatalogPage onSelectForm={handleSelectForm} />
+            )}
 
-          {effectiveTab === "inbox" && (
-            <ITChatPage
-              currentUser={currentUser}
-              messages={messages}
-              isItUser={canUseItTools}
-              onUpdateStatus={handleUpdateMessageStatus}
-              onReplyMessage={handleReplyMessage}
-              onDeleteMessage={canUseItTools ? handleDeleteMessage : undefined}
-              onOpenForm={handleOpenFormFromMessage}
-              onSendMessage={handleSendMessage}
-            />
-          )}
+            {effectiveTab === "inbox" && (
+              <ITChatPage
+                currentUser={currentUser}
+                messages={messages}
+                isItUser={canUseItTools}
+                onUpdateStatus={handleUpdateMessageStatus}
+                onReplyMessage={handleReplyMessage}
+                onDeleteMessage={canUseItTools ? handleDeleteMessage : undefined}
+                onOpenForm={handleOpenFormFromMessage}
+                onSendMessage={handleSendMessage}
+              />
+            )}
 
-          {canManageUsers && effectiveTab === "permissions" && (
-            <PermissionsPage
-              currentUser={currentUser}
-              onShowToast={showToast}
-            />
-          )}
+            {canManageUsers && effectiveTab === "permissions" && (
+              <PermissionsPage
+                currentUser={currentUser}
+                onShowToast={showToast}
+              />
+            )}
 
-          {effectiveTab === "form_detail" && (
-            <FormDetailPage
-              request={currentRequest}
-              newFormCode={selectedFormCode}
-              currentUser={currentUser}
-              currentRole={activeRole}
-              onBack={() => handleSelectTab("dashboard")}
-              onSave={handleSaveForm}
-              onSubmit={handleSubmitForm}
-              onApprove={handleApprove}
-              onReject={handleReject}
-            />
-          )}
+            {effectiveTab === "form_detail" && (
+              <FormDetailPage
+                request={currentRequest}
+                newFormCode={selectedFormCode}
+                currentUser={currentUser}
+                currentRole={activeRole}
+                onBack={() => handleSelectTab("dashboard")}
+                onSave={handleSaveForm}
+                onSubmit={handleSubmitForm}
+                onApprove={handleApprove}
+                onReject={handleReject}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
 
       {/* Send Message to IT Modal */}
-      <SendMessageModal
-        isOpen={isMessageModalOpen}
-        onClose={() => setIsMessageModalOpen(false)}
-        currentUser={currentUser}
-        onSendMessage={handleSendMessage}
-      />
+      {isMessageModalOpen && (
+        <Suspense fallback={null}>
+          <SendMessageModal
+            isOpen={isMessageModalOpen}
+            onClose={() => setIsMessageModalOpen(false)}
+            currentUser={currentUser}
+            onSendMessage={handleSendMessage}
+          />
+        </Suspense>
+      )}
 
       {/* User Profile Modal */}
-      <UserProfileModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-        currentUser={currentUser}
-        onSave={handleSaveProfile}
-      />
+      {isProfileModalOpen && (
+        <Suspense fallback={null}>
+          <UserProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            currentUser={currentUser}
+            onSave={handleSaveProfile}
+          />
+        </Suspense>
+      )}
 
       {/* Toast Notification */}
       {toastMessage && (

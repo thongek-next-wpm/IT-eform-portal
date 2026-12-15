@@ -4,7 +4,10 @@ import SignatureBox from '../common/SignatureBox';
 import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
 import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
 import { DEPARTMENTS, isItRole } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { User, ClipboardCheck, Award, ShieldAlert, CheckCheck } from 'lucide-react';
+
+const DEFAULT_NOTES_TH = 'เครื่องคอมพิวเตอร์ผ่านเกณฑ์การตรวจสอบและบำรุงรักษาประจำรอบ ITGC';
 
 const DEFAULT_CHECKLIST = [
   {
@@ -87,6 +90,7 @@ export default function Form008ComputerChecklist({
   currentRole = 'REQUESTER',
   workflowApprovals = [],
 }) {
+  const { t, isEn } = useLanguage();
   const data = {
     userFullName: formData.userFullName || '',
     empId: formData.empId || '',
@@ -97,7 +101,7 @@ export default function Form008ComputerChecklist({
     checkDate: formData.checkDate || new Date().toISOString().split('T')[0],
     checklist: formData.checklist || DEFAULT_CHECKLIST,
     overallResult: formData.overallResult || 'NORMAL', // 'NORMAL' or 'ABNORMAL'
-    notes: formData.notes || 'เครื่องคอมพิวเตอร์ผ่านเกณฑ์การตรวจสอบและบำรุงรักษาประจำรอบ ITGC',
+    notes: formData.notes || DEFAULT_NOTES_TH,
     approvals: {
       inspectorSign: '',
       inspectorPosition: 'เจ้าหน้าที่ผู้ตรวจสอบ (ฝ่าย IT)',
@@ -105,7 +109,7 @@ export default function Form008ComputerChecklist({
       inspectedSign: '',
       inspectedPosition: 'ผู้รับการตรวจสอบ (พนักงานผู้ใช้เครื่อง)',
       inspectedDate: '',
-      ...(formData.approvals || {}),
+      ...formData.approvals,
     },
   };
 
@@ -159,9 +163,14 @@ export default function Form008ComputerChecklist({
     ['IT_ACTION'],
     {
       signerName: data.approvals.inspectorSign,
-      position: data.approvals.inspectorPosition || 'เจ้าหน้าที่ผู้ตรวจสอบฝ่ายไอที',
+      position:
+        !data.approvals.inspectorPosition ||
+        data.approvals.inspectorPosition === 'เจ้าหน้าที่ผู้ตรวจสอบ (ฝ่าย IT)' ||
+        data.approvals.inspectorPosition === 'เจ้าหน้าที่ผู้ตรวจสอบฝ่ายไอที'
+          ? t('forms.f008.sigInspectorPos')
+          : data.approvals.inspectorPosition,
       date: data.approvals.inspectorDate || data.checkDate,
-      notes: 'ได้ตรวจสอบตามรายการ Checklist 10 รายการครบถ้วน',
+      notes: t('forms.f008.sigInspectorNotes'),
     },
     isDigitalSign,
   );
@@ -170,17 +179,22 @@ export default function Form008ComputerChecklist({
     ['REQUESTER'],
     {
       signerName: data.approvals.inspectedSign || data.userFullName,
-      position: data.approvals.inspectedPosition || data.position || 'ผู้ใช้งานประจำเครื่อง',
+      position:
+        !data.approvals.inspectedPosition ||
+        data.approvals.inspectedPosition === 'ผู้รับการตรวจสอบ (พนักงานผู้ใช้เครื่อง)' ||
+        data.approvals.inspectedPosition === 'ผู้ใช้งานประจำเครื่อง'
+          ? data.position || t('forms.f008.sigInspectedPos')
+          : data.approvals.inspectedPosition,
       date: data.approvals.inspectedDate || data.checkDate,
-      notes: 'รับทราบผลการตรวจสอบและบำรุงรักษา',
+      notes: t('forms.f008.sigInspectedNotes'),
     },
     isDigitalSign,
   );
 
   const STEPS = [
-    { id: 1, title: '1. ข้อมูลเครื่อง & ผู้ใช้', desc: 'ข้อมูลพนักงาน & สเปกเครื่อง', icon: User },
-    { id: 2, title: '2. รายการตรวจเช็ค (10)', desc: 'Checklist PM 10 หมวดหมู่', icon: ClipboardCheck },
-    { id: 3, title: '3. สรุปผล & ลงนาม', desc: 'สรุปการตรวจ & ลายเซ็นรับรอง', icon: Award },
+    { id: 1, title: t('forms.f008.step1Title'), desc: t('forms.f008.step1Desc'), icon: User },
+    { id: 2, title: t('forms.f008.step2Title'), desc: t('forms.f008.step2Desc'), icon: ClipboardCheck },
+    { id: 3, title: t('forms.f008.step3Title'), desc: t('forms.f008.step3Desc'), icon: Award },
   ];
 
   const updateField = (key, val) => {
@@ -211,6 +225,9 @@ export default function Form008ComputerChecklist({
     });
   };
 
+  const displayNotes =
+    isEn && data.notes === DEFAULT_NOTES_TH ? t('forms.f008.defaultNotes') : data.notes;
+
   return (
     <div className="bg-white p-6 sm:p-8 rounded-xl shadow-xs border border-slate-200 a4-print-container">
       {/* Header */}
@@ -225,18 +242,18 @@ export default function Form008ComputerChecklist({
       {/* Step 1: ข้อมูลผู้รับการตรวจสอบ */}
       <div className={`mb-5 print:mb-3 ${currentStep === 1 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-teal-600 print:bg-slate-200">
-          <span>ข้อมูลผู้รับการตรวจสอบ & อุปกรณ์</span>
+          <span>{t('forms.f008.sec1Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (เกณฑ์การตรวจเช็คตามมาตรฐาน ITGC ประจำปี 2569)
+            {t('forms.f008.sec1Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ชื่อ (นาย/นาง/น.ส.) นามสกุล</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.fullName')}</label>
             <input
               type="text"
-              placeholder="ชื่อ-นามสกุล ผู้ใช้งาน"
+              placeholder={t('forms.f008.fullNamePlaceholder')}
               disabled={readOnly}
               value={data.userFullName}
               onChange={(e) => updateField('userFullName', e.target.value)}
@@ -245,10 +262,10 @@ export default function Form008ComputerChecklist({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">รหัสพนักงาน</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.empId')}</label>
             <input
               type="text"
-              placeholder="เช่น IMH-2005"
+              placeholder={t('forms.f008.empIdPlaceholder')}
               disabled={readOnly}
               value={data.empId}
               onChange={(e) => updateField('empId', e.target.value)}
@@ -257,7 +274,7 @@ export default function Form008ComputerChecklist({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ตำแหน่ง</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.position')}</label>
             <input
               type="text"
               disabled={readOnly}
@@ -268,7 +285,7 @@ export default function Form008ComputerChecklist({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">หน่วยงาน / แผนก</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.department')}</label>
             <select
               disabled={readOnly}
               value={data.department}
@@ -282,10 +299,10 @@ export default function Form008ComputerChecklist({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">เบอร์โทรติดต่อ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.phone')}</label>
             <input
               type="text"
-              placeholder="เบอร์โทร / ต่อภายใน"
+              placeholder={t('forms.f008.phonePlaceholder')}
               disabled={readOnly}
               value={data.phone}
               onChange={(e) => updateField('phone', e.target.value)}
@@ -295,7 +312,7 @@ export default function Form008ComputerChecklist({
 
           <div className="sm:col-span-2">
             <label className="block text-slate-600 font-medium mb-1">
-              อุปกรณ์ / รหัสเครื่องที่ตรวจ (เลือกจากทะเบียนอุปกรณ์ไอที)
+              {t('forms.f008.deviceLabel')}
             </label>
             <select
               disabled={readOnly}
@@ -320,8 +337,8 @@ export default function Form008ComputerChecklist({
             >
               <option value="">
                 {assetOptions.length > 0
-                  ? '-- เลือกอุปกรณ์จากทะเบียนอุปกรณ์ไอที --'
-                  : '-- ยังไม่มีรายการในทะเบียนอุปกรณ์ (เลือกกรอกเองด้านล่าง) --'}
+                  ? t('forms.f008.deviceSelectPrompt')
+                  : t('forms.f008.deviceEmptyPrompt')}
               </option>
               {assetOptions.map((a) => {
                 const optVal = formatAssetOptionValue(a);
@@ -332,12 +349,12 @@ export default function Form008ComputerChecklist({
                   </option>
                 );
               })}
-              <option value="__CUSTOM__">อื่น ๆ (พิมพ์ระบุรหัสเครื่องเอง)</option>
+              <option value="__CUSTOM__">{t('forms.f008.deviceCustomOption')}</option>
             </select>
             {(isCustomDevice || (!matchedAssetOption && Boolean(data.deviceType))) && (
               <input
                 type="text"
-                placeholder="เช่น PC-PUR-01 (HP ProDesk 400)"
+                placeholder={t('forms.f008.deviceCustomPlaceholder')}
                 disabled={readOnly}
                 value={data.deviceType}
                 onChange={(e) => updateField('deviceType', e.target.value)}
@@ -347,7 +364,7 @@ export default function Form008ComputerChecklist({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">วันที่ตรวจสอบ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f008.checkDate')}</label>
             <input
               type="date"
               disabled={readOnly}
@@ -362,7 +379,7 @@ export default function Form008ComputerChecklist({
       {/* Step 2: รายการตรวจสอบ (10 รายการ Checklist Table - สำหรับเจ้าหน้าที่ IT) */}
       <div className={`mb-5 print:mb-3 ${currentStep === 2 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex flex-wrap items-center justify-between gap-2 border-l-4 border-teal-600 print:bg-slate-200">
-          <span>รายการตรวจเช็คและบำรุงรักษา (สำหรับเจ้าหน้าที่ฝ่าย IT)</span>
+          <span>{t('forms.f008.sec2Title')}</span>
           <div className="flex items-center gap-2 no-print print:hidden">
             {isItStaff && !readOnly ? (
               <button
@@ -371,12 +388,12 @@ export default function Form008ComputerChecklist({
                 className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded transition-colors cursor-pointer"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
-                <span>ติ๊กปกติทั้งหมด</span>
+                <span>{t('forms.f008.markAllNormalBtn')}</span>
               </button>
             ) : (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>เฉพาะเจ้าหน้าที่ฝ่าย IT เป็นผู้ตรวจเช็คและบันทึกผล</span>
+                <span>{t('forms.f008.itOnlyNotice')}</span>
               </span>
             )}
           </div>
@@ -388,23 +405,36 @@ export default function Form008ComputerChecklist({
             <thead>
               <tr className="bg-slate-100 text-slate-800 print:bg-slate-200">
                 <th className="border border-slate-300 p-2 text-center w-8">#</th>
-                <th className="border border-slate-300 p-2 min-w-[200px]">รายการตรวจสอบ (Checklist Items)</th>
-                <th className="border border-slate-300 p-2 text-center w-36">ผลการตรวจ</th>
-                <th className="border border-slate-300 p-2 min-w-[220px]">รายละเอียดที่พบ / บันทึกผล (IT)</th>
+                <th className="border border-slate-300 p-2 min-w-[200px]">{t('forms.f008.colItem')}</th>
+                <th className="border border-slate-300 p-2 text-center w-36">{t('forms.f008.colResult')}</th>
+                <th className="border border-slate-300 p-2 min-w-[220px]">{t('forms.f008.colDetail')}</th>
               </tr>
             </thead>
             <tbody>
               {data.checklist.map((item, idx) => {
                 const canEditCheck = isItStaff && !readOnly;
                 const isNorm = item.isNormal !== false;
+                const itemKey = item.id || idx + 1;
+                const defaultItem = DEFAULT_CHECKLIST.find((d) => d.id === itemKey);
+                const displayTitle = defaultItem
+                  ? t(`forms.f008.checklist.item${itemKey}Title`, item.title)
+                  : item.title;
+                const displayDesc = defaultItem
+                  ? t(`forms.f008.checklist.item${itemKey}Desc`, item.desc)
+                  : item.desc;
+                const isDefaultDetail = defaultItem && item.detail === defaultItem.detail;
+                const displayDetail =
+                  isEn && isDefaultDetail
+                    ? t(`forms.f008.checklist.item${itemKey}Detail`, item.detail)
+                    : item.detail;
                 return (
                   <tr key={item.id || idx} className="hover:bg-slate-50">
                     <td className="border border-slate-300 p-1.5 text-center font-bold text-slate-600">
                       {idx + 1}
                     </td>
                     <td className="border border-slate-300 p-1.5">
-                      <p className="font-bold text-slate-800">{item.title}</p>
-                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{item.desc}</p>
+                      <p className="font-bold text-slate-800">{displayTitle}</p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{displayDesc}</p>
                     </td>
                     <td className="border border-slate-300 p-1.5 text-center">
                       {canEditCheck ? (
@@ -418,7 +448,7 @@ export default function Form008ComputerChecklist({
                                 : 'bg-white text-slate-500 hover:bg-slate-100'
                             }`}
                           >
-                            ปกติ
+                            {t('forms.f008.normal')}
                           </button>
                           <button
                             type="button"
@@ -429,7 +459,7 @@ export default function Form008ComputerChecklist({
                                 : 'bg-white text-slate-500 hover:bg-slate-100'
                             }`}
                           >
-                            ผิดปกติ
+                            {t('forms.f008.abnormal')}
                           </button>
                         </div>
                       ) : null}
@@ -438,7 +468,7 @@ export default function Form008ComputerChecklist({
                           isNorm ? 'text-emerald-700' : 'text-rose-700'
                         }`}
                       >
-                        {isNorm ? 'ปกติ' : 'ผิดปกติ'}
+                        {isNorm ? t('forms.f008.normal') : t('forms.f008.abnormal')}
                       </span>
                     </td>
                     <td className="border border-slate-300 p-1.5 text-slate-700">
@@ -446,15 +476,15 @@ export default function Form008ComputerChecklist({
                         <>
                           <textarea
                             rows={2}
-                            value={item.detail || ''}
+                            value={displayDetail || ''}
                             onChange={(e) => updateChecklistItem(idx, 'detail', e.target.value)}
-                            placeholder="บันทึกรายละเอียดที่ตรวจพบ..."
+                            placeholder={t('forms.f008.detailPlaceholder')}
                             className="no-print print:hidden w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white focus:ring-1 focus:ring-teal-500"
                           />
-                          <span className="hidden print:inline">{item.detail || '-'}</span>
+                          <span className="hidden print:inline">{displayDetail || '-'}</span>
                         </>
                       ) : (
-                        <span>{item.detail || '-'}</span>
+                        <span>{displayDetail || '-'}</span>
                       )}
                     </td>
                   </tr>
@@ -469,16 +499,16 @@ export default function Form008ComputerChecklist({
       {/* Step 3: สรุปผล & ลงนามรับรอง */}
       <div className={`mb-5 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs sm:text-sm mb-3 flex items-center justify-between border-l-4 border-teal-600 print:bg-slate-200">
-          <span>ส่วนสรุปผลการประเมิน & ลงนามรับรอง</span>
+          <span>{t('forms.f008.sec3Title')}</span>
           <span className="text-xs font-normal text-slate-500 print:text-black">
-            (ผลการตรวจเช็คตามมาตรฐาน ITGC)
+            {t('forms.f008.sec3Sub')}
           </span>
         </div>
 
         {/* Section 3: สรุปผลการประเมินโดยรวม */}
         <div className="mb-5 p-3.5 bg-slate-50 rounded border border-slate-200 text-xs print:bg-white print:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
-            <span className="font-bold text-slate-800">ผลการประเมินโดยรวม:</span>
+            <span className="font-bold text-slate-800">{t('forms.f008.overallResultLabel')}</span>
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
@@ -490,7 +520,7 @@ export default function Form008ComputerChecklist({
                   onChange={() => updateField('overallResult', 'NORMAL')}
                   className="text-emerald-600"
                 />
-                <span className="font-bold text-emerald-700">☐ ผ่านเกณฑ์มาตรฐาน (ปกติ สมบูรณ์)</span>
+                <span className="font-bold text-emerald-700">{t('forms.f008.overallNormal')}</span>
               </label>
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
@@ -502,20 +532,20 @@ export default function Form008ComputerChecklist({
                   onChange={() => updateField('overallResult', 'ABNORMAL')}
                   className="text-rose-600"
                 />
-                <span className="font-bold text-rose-700">☐ ไม่ผ่านเกณฑ์ / ต้องดำเนินการแก้ไขปรับปรุง</span>
+                <span className="font-bold text-rose-700">{t('forms.f008.overallAbnormal')}</span>
               </label>
             </div>
           </div>
 
           <div>
             <label className="block text-slate-600 font-medium mb-1">
-              ข้อเสนอแนะเพิ่มเติม / แผนการแก้ไข:
+              {t('forms.f008.notesLabel')}
             </label>
             <input
               type="text"
-              placeholder="ระบุข้อเสนอแนะของเจ้าหน้าที่ไอที..."
+              placeholder={t('forms.f008.notesPlaceholder')}
               disabled={readOnly || !isItStaff}
-              value={data.notes}
+              value={displayNotes}
               onChange={(e) => updateField('notes', e.target.value)}
               className="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs disabled:bg-slate-100"
             />
@@ -525,12 +555,12 @@ export default function Form008ComputerChecklist({
         {/* Section 4: Signatures (เจ้าหน้าที่ผู้ตรวจสอบ, ผู้รับการตรวจสอบ) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SignatureBox
-            title="เจ้าหน้าที่ผู้ตรวจสอบ (ฝ่าย IT)"
+            title={t('forms.f008.sigInspectorTitle')}
             {...inspectorSig}
             {...getHandSignatureProps(formData, onChange, readOnly, 'itStaffSignatureImage')}
           />
           <SignatureBox
-            title="ผู้รับการตรวจสอบ (พนักงานผู้ใช้งานเครื่อง)"
+            title={t('forms.f008.sigInspectedTitle')}
             {...inspectedSig}
             {...getHandSignatureProps(formData, onChange, readOnly, 'requesterSignatureImage')}
           />

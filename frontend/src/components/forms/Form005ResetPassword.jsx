@@ -4,6 +4,7 @@ import SignatureBox from '../common/SignatureBox';
 import { FormStepperBar, FormStepperNav } from '../common/FormStepper';
 import { getHandSignatureProps, getSignatureProps } from '../../utils/approvals';
 import { DEPARTMENTS } from '../../data/masterData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { User, KeyRound, ShieldCheck, Check } from 'lucide-react';
 
 export default function Form005ResetPassword({
@@ -13,6 +14,7 @@ export default function Form005ResetPassword({
   isDigitalSign = true,
   workflowApprovals = [],
 }) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
 
   const data = {
@@ -29,7 +31,7 @@ export default function Form005ResetPassword({
       vpn: false,
       smartHealth: false,
       other: false,
-      ...(formData.targetSystems || {}),
+      ...formData.targetSystems,
     },
     targetOtherDesc: formData.targetOtherDesc || '',
     reason: formData.reason || '',
@@ -40,7 +42,7 @@ export default function Form005ResetPassword({
       deptHeadDate: '',
       itStaffSign: '',
       itStaffDate: '',
-      ...(formData.approvals || {}),
+      ...formData.approvals,
     },
   };
 
@@ -49,7 +51,7 @@ export default function Form005ResetPassword({
     ['REQUESTER'],
     {
       signerName: data.approvals.requesterSign || data.name,
-      position: 'ผู้ใช้งาน',
+      position: t('forms.f005.sigRequesterPos'),
       date: data.approvals.requesterDate || data.requestDate,
     },
     isDigitalSign,
@@ -59,9 +61,9 @@ export default function Form005ResetPassword({
     ['DEPT_HEAD'],
     {
       signerName: data.approvals.deptHeadSign,
-      position: 'หัวหน้าแผนก / ผู้จัดการ',
+      position: t('forms.f005.sigDeptHeadPos'),
       date: data.approvals.deptHeadDate,
-      notes: 'รับรองว่าเป็นเจ้าของบัญชีผู้ใช้งานจริง',
+      notes: t('forms.f005.sigDeptHeadNotes'),
     },
     isDigitalSign,
   );
@@ -70,9 +72,9 @@ export default function Form005ResetPassword({
     ['IT_ACTION'],
     {
       signerName: data.approvals.itStaffSign,
-      position: 'เจ้าหน้าที่ฝ่ายไอที',
+      position: t('forms.f005.sigItPos'),
       date: data.approvals.itStaffDate || data.requestDate,
-      notes: 'ดำเนินการรีเซ็ตและส่งมอบรหัสผ่านเรียบร้อย',
+      notes: t('forms.f005.sigItNotes'),
     },
     isDigitalSign,
   );
@@ -91,9 +93,9 @@ export default function Form005ResetPassword({
   };
 
   const STEPS = [
-    { id: 1, title: 'ข้อมูลผู้ขอ', desc: 'ยืนยันตัวตนเจ้าของบัญชี', icon: User },
-    { id: 2, title: 'ระบบ & สาเหตุ', desc: 'ระบุระบบและเหตุผล', icon: KeyRound },
-    { id: 3, title: 'ตรวจสอบ & ลงนาม', desc: 'รับรองและส่งมอบสิทธิ์', icon: ShieldCheck },
+    { id: 1, title: t('forms.f005.step1Title'), desc: t('forms.f005.step1Desc'), icon: User },
+    { id: 2, title: t('forms.f005.step2Title'), desc: t('forms.f005.step2Desc'), icon: KeyRound },
+    { id: 3, title: t('forms.f005.step3Title'), desc: t('forms.f005.step3Desc'), icon: ShieldCheck },
   ];
 
   return (
@@ -115,15 +117,15 @@ export default function Form005ResetPassword({
       {/* Step 1: ข้อมูลผู้ขอ Reset รหัสผ่าน */}
       <div className={`mb-4 print:mb-3 ${currentStep === 1 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs mb-3 flex items-center justify-between border-l-4 border-rose-500 print:bg-slate-200">
-          <span>ส่วนที่ 1: ข้อมูลผู้ขอ Reset รหัสผ่าน</span>
+          <span>{t('forms.f005.sec1Title')}</span>
           <span className="text-[11px] font-normal text-slate-500 print:text-black">
-            (ยืนยันตัวตนเจ้าของบัญชี)
+            {t('forms.f005.sec1Sub')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-3 text-xs mb-3">
           <div>
-            <label className="block text-slate-600 font-medium mb-1">วันที่ขอ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f005.requestDate')}</label>
             <input
               type="date"
               disabled={readOnly}
@@ -134,10 +136,10 @@ export default function Form005ResetPassword({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">ชื่อ (นาย/นาง/น.ส.) นามสกุล</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f005.fullName')}</label>
             <input
               type="text"
-              placeholder="ชื่อ-นามสกุล เจ้าของบัญชี"
+              placeholder={t('forms.f005.fullNamePlaceholder')}
               disabled={readOnly}
               value={data.name}
               onChange={(e) => updateField('name', e.target.value)}
@@ -146,7 +148,7 @@ export default function Form005ResetPassword({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">แผนก (Department)</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f005.department')}</label>
             <select
               disabled={readOnly}
               value={data.department}
@@ -160,10 +162,10 @@ export default function Form005ResetPassword({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">USERNAME (บัญชีผู้ใช้เดิม)</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f005.username')}</label>
             <input
               type="text"
-              placeholder="เช่น somchai.w"
+              placeholder={t('forms.f005.usernamePlaceholder')}
               disabled={readOnly}
               value={data.username}
               onChange={(e) => updateField('username', e.target.value)}
@@ -172,10 +174,10 @@ export default function Form005ResetPassword({
           </div>
 
           <div>
-            <label className="block text-slate-600 font-medium mb-1">E-MAIL ของผู้ขอ</label>
+            <label className="block text-slate-600 font-medium mb-1">{t('forms.f005.email')}</label>
             <input
               type="email"
-              placeholder="email@intermed.co.th"
+              placeholder={t('forms.f005.emailPlaceholder')}
               disabled={readOnly}
               value={data.email}
               onChange={(e) => updateField('email', e.target.value)}
@@ -185,12 +187,12 @@ export default function Form005ResetPassword({
 
           <div>
             <label className="block text-slate-600 font-medium mb-1">
-              รหัสผ่านชั่วคราวใหม่ (IT ดำเนินการ)
+              {t('forms.f005.tempPasswordLabel')}
             </label>
             <div className="no-print w-full border border-dashed border-slate-300 bg-slate-50 rounded px-2.5 py-1.5 text-xs text-slate-600">
               {data.hasTempPassword
-                ? 'กำหนดรหัสผ่านชั่วคราวแล้ว (••••••••)'
-                : 'ฝ่าย IT กำหนดรหัสผ่านผ่านระบบหลังบ้าน (/db)'}
+                ? t('forms.f005.tempPasswordSet')
+                : t('forms.f005.tempPasswordPending')}
             </div>
             <div className="hidden print:block w-full border border-slate-400 rounded px-2.5 py-1 text-xs font-mono">
               {data.hasTempPassword ? data.passwordMasked : '........................'}
@@ -202,16 +204,16 @@ export default function Form005ResetPassword({
       {/* Step 2: ระบบที่ขอ Reset & สาเหตุ */}
       <div className={`mb-4 print:mb-3 ${currentStep === 2 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs mb-3 flex items-center justify-between border-l-4 border-rose-500 print:bg-slate-200">
-          <span>ส่วนที่ 2: ระบบที่ต้องการ Reset & สาเหตุ</span>
+          <span>{t('forms.f005.sec2Title')}</span>
           <span className="text-[11px] font-normal text-slate-500 print:text-black">
-            (ระบุระบบและเหตุผล)
+            {t('forms.f005.sec2Sub')}
           </span>
         </div>
 
         {/* Target Systems Checkboxes */}
         <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 mb-3 print:bg-white print:border-slate-800">
           <label className="block text-xs font-bold text-slate-800 mb-2">
-            ขอ Reset รหัสผ่านของระบบใด:
+            {t('forms.f005.targetPrompt')}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition">
@@ -222,7 +224,7 @@ export default function Form005ResetPassword({
                 onChange={(e) => updateTarget('ad', e.target.checked)}
                 className="rounded border-slate-300 text-rose-600"
               />
-              <span>AD (รหัสเข้าคอมพิวเตอร์ / Windows Domain)</span>
+              <span>{t('forms.f005.targetAd')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition">
@@ -233,7 +235,7 @@ export default function Form005ResetPassword({
                 onChange={(e) => updateTarget('email', e.target.checked)}
                 className="rounded border-slate-300 text-rose-600"
               />
-              <span>E-MAIL (@intermed.co.th)</span>
+              <span>{t('forms.f005.targetEmail')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition">
@@ -244,7 +246,7 @@ export default function Form005ResetPassword({
                 onChange={(e) => updateTarget('vpn', e.target.checked)}
                 className="rounded border-slate-300 text-rose-600"
               />
-              <span>VPN (Fortinet)</span>
+              <span>{t('forms.f005.targetVpn')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition">
@@ -255,7 +257,7 @@ export default function Form005ResetPassword({
                 onChange={(e) => updateTarget('smartHealth', e.target.checked)}
                 className="rounded border-slate-300 text-rose-600"
               />
-              <span>Smart Health (ระบบบริหารโรงพยาบาล)</span>
+              <span>{t('forms.f005.targetSmartHealth')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition sm:col-span-2">
@@ -266,14 +268,14 @@ export default function Form005ResetPassword({
                 onChange={(e) => updateTarget('other', e.target.checked)}
                 className="rounded border-slate-300 text-rose-600"
               />
-              <span>อื่น ๆ</span>
+              <span>{t('forms.f005.targetOther')}</span>
             </label>
           </div>
 
           {data.targetSystems.other && (
             <input
               type="text"
-              placeholder="ระบุระบบอื่น ๆ..."
+              placeholder={t('forms.f005.targetOtherPlaceholder')}
               disabled={readOnly}
               value={data.targetOtherDesc}
               onChange={(e) => updateField('targetOtherDesc', e.target.value)}
@@ -285,11 +287,11 @@ export default function Form005ResetPassword({
         {/* Reason for Reset */}
         <div>
           <label className="block text-xs font-bold text-slate-800 mb-1.5">
-            สาเหตุในการขอ Reset รหัสผ่าน:
+            {t('forms.f005.reasonLabel')}
           </label>
           <textarea
             rows={3}
-            placeholder="ระบุสาเหตุ เช่น ลืมรหัสผ่าน, บัญชีถูกระงับชั่วคราว, ใส่รหัสผ่านผิดเกินกำหนด..."
+            placeholder={t('forms.f005.reasonPlaceholder')}
             disabled={readOnly}
             value={data.reason}
             onChange={(e) => updateField('reason', e.target.value)}
@@ -301,9 +303,9 @@ export default function Form005ResetPassword({
       {/* Step 3: ตรวจสอบความถูกต้อง & ลงนามรับรอง (Signatures) */}
       <div className={`mb-4 print:mb-3 ${currentStep === 3 ? 'block' : 'hidden print:block'}`}>
         <div className="bg-slate-100 px-3 py-1.5 rounded font-bold text-slate-800 text-xs mb-3 flex items-center justify-between border-l-4 border-rose-500 print:bg-slate-200">
-          <span>ส่วนที่ 3: การรับรองและลงนาม (Signatures & Approvals)</span>
+          <span>{t('forms.f005.sec3Title')}</span>
           <span className="text-[11px] font-normal text-slate-500 print:text-black">
-            (ผู้ขอ, หัวหน้าแผนกรับรอง, เจ้าหน้าที่ไอทีดำเนินการ)
+            {t('forms.f005.sec3Sub')}
           </span>
         </div>
 
@@ -311,25 +313,25 @@ export default function Form005ResetPassword({
         <div className="no-print mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-700">
           <div className="font-bold text-slate-800 mb-1.5 text-xs flex items-center gap-1.5">
             <Check className="w-3.5 h-3.5 text-emerald-600" />
-            สรุปข้อมูลคำขอก่อนลงนาม:
+            {t('forms.f005.summaryTitle')}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
-            <div>• ผู้ขอ Reset: <b className="text-slate-800">{data.name || '-'}</b> ({data.department})</div>
-            <div>• บัญชี Username: <b className="text-slate-800 font-mono">{data.username || '-'}</b></div>
-            <div>• วันที่ยื่นคำขอ: <b className="text-slate-800">{data.requestDate || '-'}</b></div>
+            <div>• {t('forms.f005.summaryRequester')} <b className="text-slate-800">{data.name || '-'}</b> ({data.department})</div>
+            <div>• {t('forms.f005.summaryUsername')} <b className="text-slate-800 font-mono">{data.username || '-'}</b></div>
+            <div>• {t('forms.f005.summaryDate')} <b className="text-slate-800">{data.requestDate || '-'}</b></div>
             <div>
-              • ระบบที่ขอ: <b className="text-slate-800">
+              • {t('forms.f005.summarySystems')} <b className="text-slate-800">
                 {[
                   data.targetSystems.ad && 'AD',
                   data.targetSystems.email && 'Email',
                   data.targetSystems.vpn && 'VPN',
                   data.targetSystems.smartHealth && 'Smart Health',
-                  data.targetSystems.other && (data.targetOtherDesc || 'อื่น ๆ'),
-                ].filter(Boolean).join(', ') || 'ยังไม่ได้เลือกระบบ'}
+                  data.targetSystems.other && (data.targetOtherDesc || t('forms.f005.targetOther')),
+                ].filter(Boolean).join(', ') || t('forms.f005.summaryNoSystem')}
               </b>
             </div>
             <div className="sm:col-span-2">
-              • สาเหตุ: <span className="text-slate-800">{data.reason || '-'}</span>
+              • {t('forms.f005.summaryReason')} <span className="text-slate-800">{data.reason || '-'}</span>
             </div>
           </div>
         </div>
@@ -337,12 +339,12 @@ export default function Form005ResetPassword({
         {/* 3 Signature Boxes */}
         <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-2.5">
           <SignatureBox
-            title="ผู้ขอ Reset รหัสผ่าน"
+            title={t('forms.f005.sigRequesterTitle')}
             {...requesterSig}
             {...getHandSignatureProps(formData, onChange, readOnly, 'requesterSignatureImage')}
           />
-          <SignatureBox title="หัวหน้าหน่วยงาน (รับรองตัวตน)" {...deptHeadSig} />
-          <SignatureBox title="เจ้าหน้าที่ฝ่าย IT (ผู้ดำเนินการ)" {...itSig} />
+          <SignatureBox title={t('forms.f005.sigDeptHeadTitle')} {...deptHeadSig} />
+          <SignatureBox title={t('forms.f005.sigItTitle')} {...itSig} />
         </div>
       </div>
 

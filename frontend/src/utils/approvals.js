@@ -76,7 +76,7 @@ export function getHandSignatureProps(
       onChange({
         ...formData,
         approvals: {
-          ...(formData.approvals || {}),
+          ...formData.approvals,
           [key]: dataUrl,
         },
       });

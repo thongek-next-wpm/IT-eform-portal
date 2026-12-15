@@ -12,6 +12,7 @@ const EXACT_EN_MESSAGES = {
   'ข้อมูลอ้างอิงไม่ถูกต้องหรือไม่สามารถลบได้เนื่องจากมีรายการที่เชื่อมโยงอยู่': 'Invalid reference or cannot delete because linked records exist',
   'ข้อมูลบางคอลัมน์ห้ามเป็นค่าว่าง (NOT NULL)': 'Required fields cannot be empty (NOT NULL)',
   'ไม่สามารถเชื่อมต่อฐานข้อมูล MariaDB/MySQL ได้ กรุณาตรวจสอบการตั้งค่า .env และสถานะบริการฐานข้อมูล': 'Unable to connect to MariaDB/MySQL database. Please check .env configuration and database service status',
+  'ฐานข้อมูล MariaDB ใช้ปลั๊กอินยืนยันตัวตนที่ไม่รองรับ (เช่น auth_gssapi) กรุณาเปลี่ยนบัญชีผู้ใช้ฐานข้อมูลให้ใช้ mysql_native_password (ดู backend/sql/mariadb-auth-setup.sql)': 'MariaDB uses an unsupported authentication plugin (e.g. auth_gssapi). Please switch the database account to mysql_native_password (see backend/sql/mariadb-auth-setup.sql)',
   'เกิดข้อผิดพลาดภายในระบบ': 'Internal server error',
 };
 

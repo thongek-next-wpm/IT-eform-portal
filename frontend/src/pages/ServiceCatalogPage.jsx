@@ -222,7 +222,7 @@ export default function ServiceCatalogPage({ onSelectForm }) {
               <span className="text-xs">ไม่พบแบบฟอร์มที่ตรงกับเงื่อนไขการค้นหา</span>
             </div>
           ) : (
-            filteredForms.map((item, index) => {
+            filteredForms.map((item) => {
               const Icon = ICON_MAP[item.icon] || FileText;
               const meta = FORM_META[item.code];
               const categoryThai = CATEGORY_THAI[item.category] || item.category;
