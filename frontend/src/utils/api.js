@@ -24,6 +24,13 @@ import {
   demoUpdateRoutineLog,
   demoDeleteRoutineLog,
   demoLogin,
+  demoGetAdminOverview,
+  demoGetRolesMatrix,
+  demoGetAuditTrails,
+  demoSeedScenario,
+  demoResetScenario,
+  demoAdvanceRequest,
+  demoBulkTriageRequests,
 } from "./demoStore";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
@@ -588,9 +595,19 @@ export async function fetchRoutineSummaryApi() {
     const logs = demoGetRoutineLogs();
     const map = {};
     logs.forEach((l) => {
-      map[l.formCode] = (map[l.formCode] || 0) + 1;
+      if (!l.formCode) return;
+      const existing = map[l.formCode] || { count: 0, lastLogDate: null };
+      existing.count += 1;
+      if (l.logDate && (!existing.lastLogDate || l.logDate > existing.lastLogDate)) {
+        existing.lastLogDate = l.logDate;
+      }
+      map[l.formCode] = existing;
     });
-    return Object.entries(map).map(([formCode, totalLogs]) => ({ formCode, totalLogs }));
+    return Object.entries(map).map(([formCode, info]) => ({
+      formCode,
+      count: info.count,
+      lastLogDate: info.lastLogDate,
+    }));
   }
   const json = await callApi("/routine/summary");
   if (json && json.success && Array.isArray(json.data)) {
@@ -689,4 +706,97 @@ export async function deleteRoutineLogApi(id) {
     success: false,
     error: json?.error?.message || "ลบบันทึกงานไม่สำเร็จ",
   };
+}
+
+// ---------------------------------------------------------------------------
+// 6. Admin Operations & Capability Showcase APIs
+// ---------------------------------------------------------------------------
+
+async function runAdminRequest(endpoint, options = {}) {
+  try {
+    const json = await fetchJson(endpoint, options);
+    return {
+      ok: true,
+      data: json.data ?? json,
+      error: null,
+      status: 200,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      data: null,
+      error: err?.message || "เรียกใช้งาน Admin API ไม่สำเร็จ",
+      status: Number(err?.status || 0),
+    };
+  }
+}
+
+export async function fetchAdminOverviewApi() {
+  if (isDemoMode()) {
+    return demoGetAdminOverview();
+  }
+  return runAdminRequest("/admin/overview");
+}
+
+export async function fetchAdminRolesMatrixApi() {
+  if (isDemoMode()) {
+    return demoGetRolesMatrix();
+  }
+  return runAdminRequest("/admin/roles-matrix");
+}
+
+export async function fetchAdminAuditTrailsApi(filters = {}) {
+  if (isDemoMode()) {
+    return demoGetAuditTrails(filters);
+  }
+  const q = new URLSearchParams();
+  if (filters.requestId) q.set("requestId", filters.requestId);
+  if (filters.actionType && filters.actionType !== "ALL") {
+    q.set("actionType", filters.actionType);
+  }
+  if (filters.actorEmpId) q.set("actorEmpId", String(filters.actorEmpId));
+  if (filters.limit) q.set("limit", String(filters.limit));
+  if (filters.offset) q.set("offset", String(filters.offset));
+  const queryStr = q.toString() ? `?${q.toString()}` : "";
+  return runAdminRequest(`/admin/audit-trails${queryStr}`);
+}
+
+export async function seedAdminDemoApi(scenario = "FULL_ITGC_SUITE") {
+  if (isDemoMode()) {
+    return demoSeedScenario(scenario);
+  }
+  return runAdminRequest("/admin/demo/seed", {
+    method: "POST",
+    body: JSON.stringify({ scenario }),
+  });
+}
+
+export async function resetAdminDemoApi() {
+  if (isDemoMode()) {
+    return demoResetScenario();
+  }
+  return runAdminRequest("/admin/demo/reset", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function advanceAdminRequestApi(id, payload = {}) {
+  if (isDemoMode()) {
+    return demoAdvanceRequest(id, payload);
+  }
+  return runAdminRequest(`/admin/requests/${encodeURIComponent(id)}/advance`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function bulkTriageAdminRequestsApi(payload = {}) {
+  if (isDemoMode()) {
+    return demoBulkTriageRequests(payload);
+  }
+  return runAdminRequest("/admin/requests/bulk-triage", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

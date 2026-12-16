@@ -31,6 +31,7 @@ export default function FormDetailPage({
   newFormCode = null,
   initialFormData = null,
   isGuestMode = false,
+  readOnly = false,
   currentUser = null,
   currentRole = 'REQUESTER',
   onBack,
@@ -66,7 +67,8 @@ export default function FormDetailPage({
 
   // Determine permissions
   const canApprove = Boolean(
-    request &&
+    !readOnly &&
+      request &&
       canUserApproveRequest(
         currentUser || { roleCode: currentRole, role: currentRole },
         request
@@ -119,8 +121,8 @@ export default function FormDetailPage({
   const renderFormContent = () => {
     const commonProps = {
       formData,
-      onChange: setFormData,
-      readOnly: false,
+      onChange: readOnly ? () => {} : setFormData,
+      readOnly: Boolean(readOnly),
       isDigitalSign,
       currentRole,
       // Real workflow decisions from the backend — the only source of digital signatures.
@@ -179,6 +181,14 @@ export default function FormDetailPage({
                   ID: {request.id}
                 </span>
               )}
+              {readOnly && (
+                <span
+                  data-testid="form-detail-readonly-badge"
+                  className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200"
+                >
+                  {t('formDetail.readOnlyBadge')}
+                </span>
+              )}
             </div>
             <h1 className="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">
               {isEn ? formMeta.titleEn || t(`formShortNames.${formCode}`, formMeta.title) : formMeta.title}
@@ -223,7 +233,7 @@ export default function FormDetailPage({
           </button>
 
           {/* Save Draft */}
-          {!isGuestMode && onSave && (!request || status === 'DRAFT') && (
+          {!readOnly && !isGuestMode && onSave && (!request || status === 'DRAFT') && (
             <button
               type="button"
               onClick={handleSaveDraft}
@@ -235,7 +245,7 @@ export default function FormDetailPage({
           )}
 
           {/* Submit Request */}
-          {(!request || status === 'DRAFT') && (
+          {!readOnly && (!request || status === 'DRAFT') && (
             <button
               type="button"
               onClick={handleSubmitRequest}
@@ -368,7 +378,7 @@ export default function FormDetailPage({
       })()}
 
       {/* Helpful Guidance for New / Draft Forms */}
-      {(!request || status === 'DRAFT') && !isGuestMode && (
+      {!readOnly && (!request || status === 'DRAFT') && !isGuestMode && (
         <div className="no-print max-w-4xl mx-auto bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2 text-[11.5px] text-emerald-900 flex items-center gap-2">
           <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
           <span>

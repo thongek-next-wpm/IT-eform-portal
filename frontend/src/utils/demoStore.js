@@ -12,7 +12,210 @@ const KEYS = {
   MESSAGES: "imh_demo_messages_v1",
   EMPLOYEES: "imh_demo_employees_v1",
   ROUTINE_LOGS: "imh_demo_routine_logs_v1",
+  ASSETS: "imh_demo_assets_v1",
+  AUDIT_TRAILS: "imh_demo_audit_trails_v1",
 };
+
+export const DEMO_DEFAULT_ROLE_PERMISSIONS = {
+  REQUESTER: ["create_request", "view_own_requests", "print_a4"],
+  DEPT_HEAD: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "approve_dept_head",
+    "print_a4",
+  ],
+  HR: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "print_a4",
+    "manage_users",
+  ],
+  AUDIT: [
+    "create_request",
+    "view_own_requests",
+    "view_all_requests",
+    "print_a4",
+    "audit_tracker",
+    "audit_trails",
+  ],
+  IT_OFFICER: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "view_all_requests",
+    "it_action",
+    "helpdesk_chat",
+    "print_a4",
+    "routine_logs",
+    "audit_tracker",
+    "audit_trails",
+  ],
+  IT_HEAD: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "view_all_requests",
+    "approve_dept_head",
+    "it_action",
+    "approve_executive",
+    "helpdesk_chat",
+    "print_a4",
+    "routine_logs",
+    "audit_tracker",
+    "audit_trails",
+    "manage_users",
+    "db_viewer",
+  ],
+  IT_MANAGER: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "view_all_requests",
+    "approve_dept_head",
+    "it_action",
+    "approve_executive",
+    "helpdesk_chat",
+    "print_a4",
+    "routine_logs",
+    "audit_tracker",
+    "audit_trails",
+    "manage_users",
+    "db_viewer",
+  ],
+  EXECUTIVE: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "view_all_requests",
+    "approve_dept_head",
+    "approve_executive",
+    "print_a4",
+    "audit_tracker",
+    "audit_trails",
+    "manage_users",
+    "db_viewer",
+  ],
+  ADMIN: [
+    "create_request",
+    "view_own_requests",
+    "view_dept_requests",
+    "view_all_requests",
+    "approve_dept_head",
+    "it_action",
+    "approve_executive",
+    "helpdesk_chat",
+    "print_a4",
+    "routine_logs",
+    "audit_tracker",
+    "audit_trails",
+    "manage_users",
+    "db_viewer",
+  ],
+};
+
+const DEMO_ROLE_METADATA = [
+  {
+    roleCode: "REQUESTER",
+    roleNameTh: "พนักงานทั่วไป (Requester)",
+    description: "ผู้ยื่นแบบฟอร์มคำขอด้านไอที",
+  },
+  {
+    roleCode: "DEPT_HEAD",
+    roleNameTh: "หัวหน้าหน่วยงาน (Dept Head)",
+    description: "ผู้อนุมัติขั้นต้นระดับแผนก",
+  },
+  {
+    roleCode: "HR",
+    roleNameTh: "ฝ่ายทรัพยากรบุคคล (HR)",
+    description: "จัดการข้อมูลพนักงาน แผนก และนำเข้ารายชื่อบุคลากร",
+  },
+  {
+    roleCode: "AUDIT",
+    roleNameTh: "ผู้ตรวจสอบ (Audit)",
+    description: "ผู้ตรวจสอบภายใน ตรวจสอบคำขอ ประวัติการใช้งาน และรายงานสรุป (ดูข้อมูลอย่างเดียว)",
+  },
+  {
+    roleCode: "IT_OFFICER",
+    roleNameTh: "เจ้าหน้าที่ฝ่ายไอที (IT Staff)",
+    description: "ผู้รับเรื่องและดำเนินการทางเทคนิค",
+  },
+  {
+    roleCode: "IT_HEAD",
+    roleNameTh: "หัวหน้าฝ่ายไอที (IT Head)",
+    description: "หัวหน้าฝ่ายไอที ดูแล อนุมัติ และบริหารงานสารสนเทศ",
+  },
+  {
+    roleCode: "IT_MANAGER",
+    roleNameTh: "ผู้จัดการฝ่ายไอที (IT Manager)",
+    description: "ผู้จัดการฝ่ายไอที กำกับดูแลและอนุมัติงานสารสนเทศ",
+  },
+  {
+    roleCode: "EXECUTIVE",
+    roleNameTh: "ผู้บริหาร (Executive)",
+    description: "ผู้อนุมัติสิทธิ์พิเศษและลงนามจัดซื้อ/ทำลาย",
+  },
+  {
+    roleCode: "ADMIN",
+    roleNameTh: "ผู้ดูแลระบบ (Admin)",
+    description: "ผู้ดูแลระบบหลังบ้านและจัดการสิทธิ์ผู้ใช้งานทั้งหมด",
+  },
+];
+
+const DEMO_DEPARTMENTS = [
+  { id: 1, code: "ENV", nameTh: "แผนกสิ่งแวดล้อม" },
+  { id: 2, code: "PUR", nameTh: "แผนกจัดซื้อ" },
+  { id: 3, code: "LAB", nameTh: "แผนกห้องปฏิบัติการแลบ" },
+  { id: 4, code: "HR", nameTh: "แผนกฝ่ายบุคคล" },
+  { id: 5, code: "FIN", nameTh: "แผนกฝ่ายการเงิน" },
+  { id: 6, code: "PRC", nameTh: "แผนกประมวล" },
+  { id: 7, code: "OUT", nameTh: "แผนกหน่วยปฏิบัติการนอกสถานที่" },
+  { id: 8, code: "ACC", nameTh: "แผนกบัญชี" },
+  { id: 9, code: "MKT", nameTh: "แผนกการตลาด" },
+  { id: 10, code: "IT", nameTh: "ฝ่ายสารสนเทศ (IT)" },
+  { id: 11, code: "EXEC", nameTh: "ฝ่ายบริหาร / คณะกรรมการบริหาร" },
+];
+
+const DEMO_TABLE_NAMES = [
+  "departments",
+  "roles",
+  "employees",
+  "assets",
+  "service_requests",
+  "form_001_accounts",
+  "form_002_repairs",
+  "form_003_requests",
+  "form_004_assets",
+  "form_004_asset_items",
+  "form_005_reset_passwords",
+  "form_006_media_disposals",
+  "form_007_data_transfers",
+  "form_008_maintenance_checklists",
+  "form_008_checklist_items",
+  "approval_workflows",
+  "audit_trails",
+  "it_helpdesk_messages",
+  "it_routine_logs",
+];
+
+export function createDemoSignatureHash(seedInput = "") {
+  const input = String(seedInput || "IMH-SIG");
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  let h3 = 0x85ebca6b;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+    h3 = Math.imul(h3 ^ (ch * 31 + i), 0xc2b2ae35) >>> 0;
+  }
+  const hex24 =
+    h1.toString(16).padStart(8, "0") +
+    h2.toString(16).padStart(8, "0") +
+    h3.toString(16).padStart(8, "0");
+  return `IMH-${hex24.toUpperCase()}`;
+}
 
 export const DEMO_USERS = [
   {
@@ -32,7 +235,7 @@ export const DEMO_USERS = [
     phone: "1204",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "view_own_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.REQUESTER],
   },
   {
     id: 102,
@@ -51,7 +254,7 @@ export const DEMO_USERS = [
     phone: "1201",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "approve_department"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.DEPT_HEAD],
   },
   {
     id: 103,
@@ -70,7 +273,7 @@ export const DEMO_USERS = [
     phone: "1105",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "view_hr"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.HR],
   },
   {
     id: 104,
@@ -89,7 +292,7 @@ export const DEMO_USERS = [
     phone: "101",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "process_it", "view_all_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.IT_OFFICER],
   },
   {
     id: 105,
@@ -108,7 +311,7 @@ export const DEMO_USERS = [
     phone: "102",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "approve_it", "manage_users", "view_all_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.IT_HEAD],
   },
   {
     id: 106,
@@ -127,7 +330,7 @@ export const DEMO_USERS = [
     phone: "100",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "approve_it", "approve_executive", "manage_users", "view_all_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.IT_MANAGER],
   },
   {
     id: 107,
@@ -146,7 +349,7 @@ export const DEMO_USERS = [
     phone: "900",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["approve_executive", "view_all_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.EXECUTIVE],
   },
   {
     id: 108,
@@ -165,7 +368,7 @@ export const DEMO_USERS = [
     phone: "1501",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["view_all_requests", "view_audit"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.AUDIT],
   },
   {
     id: 109,
@@ -184,7 +387,7 @@ export const DEMO_USERS = [
     phone: "100",
     isActive: true,
     mustChangePassword: false,
-    permissions: ["create_request", "approve_it", "approve_executive", "manage_users", "view_all_requests"],
+    permissions: [...DEMO_DEFAULT_ROLE_PERMISSIONS.ADMIN],
   },
 ];
 
@@ -521,39 +724,86 @@ export const DEMO_INITIAL_ROUTINE_LOGS = [
     id: 1,
     formCode: "F-COM-001",
     logDate: "2026-12-06",
-    title: "ตรวจเช็คสถานะ Server ห้อง Data Center ประจำวัน",
+    logTime: "08:30",
+    itemName: "ตรวจเช็คสถานะ Server ห้อง Data Center ประจำวัน",
+    department: "ฝ่ายสารสนเทศ (IT)",
     status: "NORMAL",
-    performedBy: "ธนกฤต ไอที",
-    notes: "อุณหภูมิห้อง 21.5°C, UPS 100%, RAID Status Healthy",
+    operatorName: "ธนกฤต ไอที",
+    remark: "อุณหภูมิห้อง 21.5°C, UPS 100%, RAID Status Healthy",
+    details: {
+      server_status: "ปกติ",
+      switch_status: "ปกติ",
+      cleanliness_status: "สะอาด",
+    },
     createdAt: "2026-12-06T08:30:00.000Z",
   },
   {
     id: 2,
     formCode: "F-COM-002",
     logDate: "2026-12-06",
-    title: "ตรวจสอบการสำรองข้อมูล (Daily Backup Verification)",
+    logTime: "09:00",
+    itemName: "เครื่องวัดอุณหภูมิห้องเซิร์ฟเวอร์",
+    department: "ฝ่ายสารสนเทศ (IT)",
     status: "NORMAL",
-    performedBy: "สุรศักดิ์ ดูแลระบบ",
-    notes: "HIS & Accounting DB Backup สำเร็จ 100% (NAS + Offsite)",
+    operatorName: "สุรศักดิ์ ดูแลระบบ",
+    remark: "อุณหภูมิอยู่ในเกณฑ์มาตรฐาน 18-22°C",
+    details: {
+      temperature_c: "21.5",
+      aircon_status: "ปกติ",
+    },
     createdAt: "2026-12-06T09:00:00.000Z",
   },
   {
     id: 3,
     formCode: "F-COM-003",
     logDate: "2026-12-05",
-    title: "ตรวจสอบ Antivirus & Windows Patch Management",
+    logTime: "23:00",
+    itemName: "HIS & Accounting Daily Backup",
+    department: "ฝ่ายสารสนเทศ (IT)",
     status: "NORMAL",
-    performedBy: "ธนกฤต ไอที",
-    notes: "อัปเดต Signature ครบทุกเครื่องลูกข่าย 142 เครื่อง",
+    operatorName: "ธนกฤต ไอที",
+    remark: "HIS & Accounting DB Backup สำเร็จ 100% (NAS + Offsite)",
+    details: {
+      job_name: "HIS SmartHealth & Accounting DB",
+      backup_status: "SUCCESS",
+      file_size_gb: "48.6",
+      storage_path: "192.168.3.20/Backup",
+    },
     createdAt: "2026-12-05T16:00:00.000Z",
   },
 ];
 
 export const DEMO_ASSETS = [
-  { id: 1, assetCode: "IMH-PC-012", name: "Dell OptiPlex 7010", department: "แผนกห้องปฏิบัติการแลบ", serialNo: "DL7010-0012" },
-  { id: 2, assetCode: "IMH-PC-084", name: "HP ProDesk 400 G9", department: "แผนกบัญชี", serialNo: "HP400-0084" },
-  { id: 3, assetCode: "IMH-NB-021", name: "Dell Latitude 5440", department: "แผนกการตลาด", serialNo: "DL5440-99218" },
+  {
+    id: 1,
+    assetCode: "IMH-PC-012",
+    name: "Dell OptiPlex 7010",
+    category: "Desktop PC",
+    department: "แผนกห้องปฏิบัติการแลบ",
+    serialNo: "DL7010-0012",
+    status: "ACTIVE",
+  },
+  {
+    id: 2,
+    assetCode: "IMH-PC-084",
+    name: "HP ProDesk 400 G9",
+    category: "Desktop PC",
+    department: "แผนกบัญชี",
+    serialNo: "HP400-0084",
+    status: "REPAIRING",
+  },
+  {
+    id: 3,
+    assetCode: "IMH-NB-021",
+    name: "Dell Latitude 5440",
+    category: "Notebook",
+    department: "แผนกการตลาด",
+    serialNo: "DL5440-99218",
+    status: "ACTIVE",
+  },
 ];
+
+export const DEMO_INITIAL_AUDIT_TRAILS = [];
 
 function readStore(key, fallback) {
   try {
@@ -581,6 +831,8 @@ export function resetAllDemoData() {
   writeStore(KEYS.MESSAGES, DEMO_INITIAL_MESSAGES);
   writeStore(KEYS.EMPLOYEES, DEMO_USERS);
   writeStore(KEYS.ROUTINE_LOGS, DEMO_INITIAL_ROUTINE_LOGS);
+  writeStore(KEYS.ASSETS, DEMO_ASSETS);
+  writeStore(KEYS.AUDIT_TRAILS, DEMO_INITIAL_AUDIT_TRAILS);
 }
 
 // --- Requests ---
@@ -848,6 +1100,10 @@ export function demoGetRoutineLogs(params = {}) {
     const q = params.search.toLowerCase();
     list = list.filter(
       (l) =>
+        l.itemName?.toLowerCase().includes(q) ||
+        l.operatorName?.toLowerCase().includes(q) ||
+        l.remark?.toLowerCase().includes(q) ||
+        l.department?.toLowerCase().includes(q) ||
         l.title?.toLowerCase().includes(q) ||
         l.notes?.toLowerCase().includes(q) ||
         l.performedBy?.toLowerCase().includes(q),
@@ -897,4 +1153,1225 @@ export function demoLogin(identifier) {
         u.email?.toLowerCase() === q,
     ) || list[0];
   return found;
+}
+
+// --- Admin Showcase & Operations Parity ---
+
+const ADMIN_READ_ROLES = new Set([
+  "ADMIN",
+  "IT_MANAGER",
+  "IT_HEAD",
+  "IT_OFFICER",
+  "EXECUTIVE",
+  "AUDIT",
+]);
+
+const ADMIN_WRITE_ROLES = new Set([
+  "ADMIN",
+  "IT_MANAGER",
+  "IT_HEAD",
+  "IT_OFFICER",
+  "EXECUTIVE",
+]);
+
+const SHOWCASE_SCENARIOS = new Set([
+  "FULL_ITGC_SUITE",
+  "APPROVAL_BACKLOG",
+  "SECURITY_INCIDENT_AUDIT",
+]);
+
+function resolveDemoActor(actorOverride = null) {
+  if (actorOverride && (actorOverride.roleCode || actorOverride.role)) {
+    return actorOverride;
+  }
+  try {
+    const raw = localStorage.getItem("imh_current_user_v1");
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function getDemoActorAccess(actorOverride = null) {
+  const actor = resolveDemoActor(actorOverride);
+  if (!actor) {
+    return { ok: false, status: 401, error: "Authentication required" };
+  }
+  const roleCode = String(actor.roleCode || actor.role || "REQUESTER")
+    .trim()
+    .toUpperCase();
+  const canRead = ADMIN_READ_ROLES.has(roleCode);
+  const canWrite = roleCode !== "AUDIT" && ADMIN_WRITE_ROLES.has(roleCode);
+  return {
+    ok: true,
+    actor,
+    roleCode,
+    empCode: actor.empCode || actor.empId || "ADMIN",
+    empId: actor.id || 109,
+    empName: actor.fullName || actor.name || actor.firstNameTh || "System Admin",
+    position: actor.position || roleCode,
+    canRead,
+    canWrite,
+  };
+}
+
+function buildFourStageApprovals({
+  requestId,
+  requesterName = "ศิริพร บุญมี",
+  submittedAt = "2026-12-10T08:30:00.000Z",
+  status = "PENDING_HEAD",
+  headApprover = { name: "สมชาย วัฒนกุล", position: "หัวหน้าแผนก", at: "2026-12-10T09:15:00.000Z" },
+  itApprover = { name: "ธนกฤต สุวรรณดี", position: "เจ้าหน้าที่สารสนเทศ", at: "2026-12-10T11:00:00.000Z" },
+  execApprover = { name: "ดร.สิทธิวัตน์ กำกัดวงษ์", position: "ผู้บริหาร / IT Manager", at: "2026-12-10T14:30:00.000Z" },
+  rejectComment = "",
+}) {
+  const requesterDone = status !== "DRAFT";
+  const headApproved = ["PENDING_IT", "IN_PROGRESS", "COMPLETED"].includes(status);
+  const itApproved = ["IN_PROGRESS", "COMPLETED"].includes(status);
+  const execApproved = status === "COMPLETED";
+
+  return [
+    {
+      stepOrder: 1,
+      stepName: "REQUESTER",
+      roleCode: "REQUESTER",
+      status: requesterDone ? "APPROVED" : "PENDING",
+      approverName: requesterDone ? requesterName : "",
+      approverPosition: requesterDone ? "ผู้ยื่นคำขอ" : "",
+      decisionTimestamp: requesterDone ? submittedAt : null,
+      actedAt: requesterDone ? submittedAt : null,
+      digitalSignatureHash: requesterDone
+        ? createDemoSignatureHash(`${requestId}:REQUESTER:${submittedAt}`)
+        : "",
+      comments: requesterDone ? "ยื่นคำขอเข้าสู่ระบบ" : "",
+    },
+    {
+      stepOrder: 2,
+      stepName: "DEPT_HEAD",
+      roleCode: "DEPT_HEAD",
+      status:
+        status === "REJECTED" && !headApproved
+          ? "REJECTED"
+          : headApproved
+            ? "APPROVED"
+            : "PENDING",
+      approverName: headApproved || status === "REJECTED" ? headApprover.name : "",
+      approverPosition: headApproved || status === "REJECTED" ? headApprover.position : "",
+      decisionTimestamp: headApproved ? headApprover.at : status === "REJECTED" && !headApproved ? headApprover.at : null,
+      actedAt: headApproved ? headApprover.at : status === "REJECTED" && !headApproved ? headApprover.at : null,
+      digitalSignatureHash: headApproved
+        ? createDemoSignatureHash(`${requestId}:DEPT_HEAD:${headApprover.at}`)
+        : "",
+      comments:
+        status === "REJECTED" && !headApproved
+          ? rejectComment || "ไม่อนุมัติ"
+          : headApproved
+            ? "เห็นควรอนุมัติตามความจำเป็นของหน่วยงาน"
+            : "",
+    },
+    {
+      stepOrder: 3,
+      stepName: "IT_ACTION",
+      roleCode: "IT_OFFICER",
+      status:
+        status === "REJECTED" && headApproved && !itApproved
+          ? "REJECTED"
+          : itApproved
+            ? "APPROVED"
+            : headApproved
+              ? "PENDING"
+              : "WAITING",
+      approverName:
+        itApproved || (status === "REJECTED" && headApproved && !itApproved)
+          ? itApprover.name
+          : "",
+      approverPosition:
+        itApproved || (status === "REJECTED" && headApproved && !itApproved)
+          ? itApprover.position
+          : "",
+      decisionTimestamp:
+        itApproved || (status === "REJECTED" && headApproved && !itApproved)
+          ? itApprover.at
+          : null,
+      actedAt:
+        itApproved || (status === "REJECTED" && headApproved && !itApproved)
+          ? itApprover.at
+          : null,
+      digitalSignatureHash: itApproved
+        ? createDemoSignatureHash(`${requestId}:IT_ACTION:${itApprover.at}`)
+        : "",
+      comments:
+        status === "REJECTED" && headApproved && !itApproved
+          ? rejectComment || "ไม่ผ่านเกณฑ์ความปลอดภัย ITGC"
+          : itApproved
+            ? "ตรวจสอบทางเทคนิคและดำเนินการแล้ว"
+            : "",
+    },
+    {
+      stepOrder: 4,
+      stepName: "EXECUTIVE",
+      roleCode: "EXECUTIVE",
+      status:
+        status === "REJECTED" && itApproved
+          ? "REJECTED"
+          : execApproved
+            ? "APPROVED"
+            : itApproved
+              ? "PENDING"
+              : "WAITING",
+      approverName:
+        execApproved || (status === "REJECTED" && itApproved) ? execApprover.name : "",
+      approverPosition:
+        execApproved || (status === "REJECTED" && itApproved) ? execApprover.position : "",
+      decisionTimestamp:
+        execApproved || (status === "REJECTED" && itApproved) ? execApprover.at : null,
+      actedAt:
+        execApproved || (status === "REJECTED" && itApproved) ? execApprover.at : null,
+      digitalSignatureHash: execApproved
+        ? createDemoSignatureHash(`${requestId}:EXECUTIVE:${execApprover.at}`)
+        : "",
+      comments:
+        status === "REJECTED" && itApproved
+          ? rejectComment || "ไม่อนุมัติในขั้นตอนผู้บริหาร"
+          : execApproved
+            ? "อนุมัติปิดงานเรียบร้อย (ITGC Compliant)"
+            : "",
+    },
+  ];
+}
+
+function appendDemoAuditTrail({
+  requestId = null,
+  formCode = null,
+  requestTitle = null,
+  requestStatus = null,
+  actionType,
+  actor = null,
+  details = null,
+}) {
+  const list = readStore(KEYS.AUDIT_TRAILS, DEMO_INITIAL_AUDIT_TRAILS);
+  const access = actor ? resolveDemoActor(actor) : resolveDemoActor();
+  const nextId = list.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+  const entry = {
+    id: nextId,
+    requestId,
+    formCode,
+    requestTitle,
+    requestStatus,
+    actionType,
+    actorEmpId: access?.id || null,
+    actorEmpCode: access?.empCode || access?.empId || "ADMIN",
+    actorName: access?.fullName || access?.name || "System Admin",
+    ipAddress: "127.0.0.1",
+    userAgent: "IMH-Demo-Store/1.0",
+    details,
+    createdAt: new Date().toISOString(),
+  };
+  list.unshift(entry);
+  writeStore(KEYS.AUDIT_TRAILS, list.slice(0, 300));
+  return entry;
+}
+
+export function demoGetAssets() {
+  return readStore(KEYS.ASSETS, DEMO_ASSETS);
+}
+
+export function demoGetAuditTrails(filters = {}, actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canRead) {
+    return { ok: false, status: 403, error: "Access denied for Audit Trails" };
+  }
+
+  let list = readStore(KEYS.AUDIT_TRAILS, DEMO_INITIAL_AUDIT_TRAILS);
+  if (filters.requestId) {
+    const reqQ = String(filters.requestId).trim().toLowerCase();
+    list = list.filter((e) => String(e.requestId || "").toLowerCase().includes(reqQ));
+  }
+  if (filters.actionType && filters.actionType !== "ALL") {
+    const act = String(filters.actionType).trim().toUpperCase();
+    list = list.filter((e) => String(e.actionType || "").toUpperCase() === act);
+  }
+  if (filters.actorEmpId) {
+    list = list.filter(
+      (e) =>
+        String(e.actorEmpId || "") === String(filters.actorEmpId) ||
+        String(e.actorEmpCode || "") === String(filters.actorEmpId),
+    );
+  }
+  const parsedOffset = Number.parseInt(filters.offset, 10);
+  const offset = Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0;
+  const parsedLimit = Number.parseInt(filters.limit, 10);
+  const rawLimit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 100;
+  const limit = Math.min(200, rawLimit);
+
+  return {
+    ok: true,
+    status: 200,
+    data: list.slice(offset, offset + limit),
+  };
+}
+
+export function demoGetAdminOverview(actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canRead) {
+    return { ok: false, status: 403, error: "Access denied for Admin Showcase" };
+  }
+
+  const requests = readStore(KEYS.REQUESTS, DEMO_INITIAL_REQUESTS);
+  const assets = readStore(KEYS.ASSETS, DEMO_ASSETS);
+  const messages = readStore(KEYS.MESSAGES, DEMO_INITIAL_MESSAGES).filter((m) => !m.isArchived);
+  const routineLogs = readStore(KEYS.ROUTINE_LOGS, DEMO_INITIAL_ROUTINE_LOGS);
+  const employees = readStore(KEYS.EMPLOYEES, DEMO_USERS);
+  const auditTrails = readStore(KEYS.AUDIT_TRAILS, DEMO_INITIAL_AUDIT_TRAILS);
+
+  const formCountMap = {};
+  const deptCountMap = {};
+  let draft = 0;
+  let pendingHead = 0;
+  let pendingIt = 0;
+  let inProgress = 0;
+  let completed = 0;
+  let rejected = 0;
+  let demoCount = 0;
+  let approvalRows = 0;
+
+  for (const r of requests) {
+    if (String(r.id || "").startsWith("REQ-9999-")) demoCount += 1;
+    if (r.status === "DRAFT") draft += 1;
+    else if (r.status === "PENDING_HEAD") pendingHead += 1;
+    else if (r.status === "PENDING_IT") pendingIt += 1;
+    else if (r.status === "IN_PROGRESS") inProgress += 1;
+    else if (r.status === "COMPLETED") completed += 1;
+    else if (r.status === "REJECTED") rejected += 1;
+
+    if (r.formCode) {
+      formCountMap[r.formCode] = (formCountMap[r.formCode] || 0) + 1;
+    }
+    if (r.department) {
+      deptCountMap[r.department] = (deptCountMap[r.department] || 0) + 1;
+    }
+    if (Array.isArray(r.approvals)) {
+      approvalRows += r.approvals.length;
+    }
+  }
+
+  const byFormCode = Object.entries(formCountMap)
+    .map(([formCode, count]) => ({ formCode, count }))
+    .sort((a, b) => a.formCode.localeCompare(b.formCode));
+
+  const byDepartment = DEMO_DEPARTMENTS.map((d) => ({
+    code: d.code,
+    nameTh: d.nameTh,
+    count: deptCountMap[d.nameTh] || 0,
+  }));
+
+  const auditActionMap = {};
+  for (const a of auditTrails) {
+    if (a.actionType) {
+      auditActionMap[a.actionType] = (auditActionMap[a.actionType] || 0) + 1;
+    }
+  }
+  const recentActions = Object.entries(auditActionMap).map(([actionType, count]) => ({
+    actionType,
+    count,
+  }));
+
+  const formTableRowCounts = {
+    form_001_accounts: formCountMap["IMH-IT-001"] || 0,
+    form_002_repairs: formCountMap["IMH-IT-002"] || 0,
+    form_003_requests: formCountMap["IMH-IT-003"] || 0,
+    form_004_assets: formCountMap["IMH-IT-004"] || 0,
+    form_004_asset_items: (formCountMap["IMH-IT-004"] || 0) * 2,
+    form_005_reset_passwords: formCountMap["IMH-IT-005"] || 0,
+    form_006_media_disposals: formCountMap["IMH-IT-006"] || 0,
+    form_007_data_transfers: formCountMap["IMH-IT-007"] || 0,
+    form_008_maintenance_checklists: formCountMap["IMH-IT-008"] || 0,
+    form_008_checklist_items: (formCountMap["IMH-IT-008"] || 0) * 10,
+  };
+
+  const tableCounts = DEMO_TABLE_NAMES.map((table) => {
+    let rowCount = 0;
+    if (table === "departments") rowCount = DEMO_DEPARTMENTS.length;
+    else if (table === "roles") rowCount = DEMO_ROLE_METADATA.length;
+    else if (table === "employees") rowCount = employees.length;
+    else if (table === "assets") rowCount = assets.length;
+    else if (table === "service_requests") rowCount = requests.length;
+    else if (table === "approval_workflows") rowCount = approvalRows;
+    else if (table === "audit_trails") rowCount = auditTrails.length;
+    else if (table === "it_helpdesk_messages") rowCount = messages.length;
+    else if (table === "it_routine_logs") rowCount = routineLogs.length;
+    else rowCount = formTableRowCounts[table] || 0;
+    return { table, rowCount };
+  });
+
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      runtime: {
+        dbClient: "demo",
+        nodeEnv: "demo-static",
+        standardCode: "ITGC-01",
+        fiscalYear: "2569",
+        generatedAt: new Date().toISOString(),
+      },
+      requests: {
+        total: requests.length,
+        draft,
+        pendingApproval: pendingHead + pendingIt,
+        pendingHead,
+        pendingIt,
+        inProgress,
+        completed,
+        rejected,
+        demoCount,
+        byFormCode,
+        byDepartment,
+      },
+      assets: {
+        total: assets.length,
+        active: assets.filter((a) => (a.status || "ACTIVE") === "ACTIVE").length,
+        repairing: assets.filter((a) => a.status === "REPAIRING").length,
+        disposed: assets.filter((a) => a.status === "DISPOSED").length,
+      },
+      messages: {
+        total: messages.length,
+        newCount: messages.filter((m) => m.status === "NEW" || m.status === "OPEN").length,
+        inProgressCount: messages.filter((m) => m.status === "IN_PROGRESS").length,
+        resolvedCount: messages.filter((m) => m.status === "RESOLVED").length,
+      },
+      routineLogs: {
+        total: routineLogs.length,
+        abnormalCount: routineLogs.filter((l) => l.status === "ABNORMAL").length,
+      },
+      employees: {
+        total: employees.length,
+        active: employees.filter((e) => e.isActive !== false).length,
+        mustChangePassword: employees.filter((e) => Boolean(e.mustChangePassword)).length,
+      },
+      audit: {
+        totalEvents: auditTrails.length,
+        recentActions,
+      },
+      tableCounts,
+    },
+  };
+}
+
+export function demoGetRolesMatrix(actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canRead) {
+    return { ok: false, status: 403, error: "Access denied for Roles Matrix" };
+  }
+
+  const roles = DEMO_ROLE_METADATA.map((meta) => ({
+    roleCode: meta.roleCode,
+    roleNameTh: meta.roleNameTh,
+    description: meta.description,
+    permissions: [...(DEMO_DEFAULT_ROLE_PERMISSIONS[meta.roleCode] || [])],
+  }));
+
+  const permissionSet = new Set();
+  for (const r of roles) {
+    for (const p of r.permissions) permissionSet.add(p);
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      roles,
+      permissionKeys: Array.from(permissionSet),
+      currentActor: {
+        empCode: access.empCode,
+        roleCode: access.roleCode,
+        canReadAdminShowcase: access.canRead,
+        canWriteAdminShowcase: access.canWrite,
+      },
+    },
+  };
+}
+
+function purgeShowcaseRecordsInStore() {
+  const reqs = readStore(KEYS.REQUESTS, DEMO_INITIAL_REQUESTS);
+  const assets = readStore(KEYS.ASSETS, DEMO_ASSETS);
+  const msgs = readStore(KEYS.MESSAGES, DEMO_INITIAL_MESSAGES);
+  const logs = readStore(KEYS.ROUTINE_LOGS, DEMO_INITIAL_ROUTINE_LOGS);
+  const audits = readStore(KEYS.AUDIT_TRAILS, DEMO_INITIAL_AUDIT_TRAILS);
+
+  const nextReqs = reqs.filter((r) => !String(r.id || "").startsWith("REQ-9999-"));
+  const nextAssets = assets.filter((a) => !String(a.assetCode || "").startsWith("AST-DEMO-"));
+  const nextMsgs = msgs.filter((m) => !String(m.id || "").startsWith("MSG-9999-"));
+  const nextLogs = logs.filter(
+    (l) =>
+      !String(l.itemName || "").startsWith("REQ-9999-") &&
+      !String(l.remark || "").includes("[DEMO-SHOWCASE]"),
+  );
+  const nextAudits = audits.filter((a) => !String(a.requestId || "").startsWith("REQ-9999-"));
+
+  writeStore(KEYS.REQUESTS, nextReqs);
+  writeStore(KEYS.ASSETS, nextAssets);
+  writeStore(KEYS.MESSAGES, nextMsgs);
+  writeStore(KEYS.ROUTINE_LOGS, nextLogs);
+  writeStore(KEYS.AUDIT_TRAILS, nextAudits);
+
+  return {
+    removed: {
+      requests: reqs.length - nextReqs.length,
+      assets: assets.length - nextAssets.length,
+      messages: msgs.length - nextMsgs.length,
+      routineLogs: logs.length - nextLogs.length,
+    },
+    lists: {
+      requests: nextReqs,
+      assets: nextAssets,
+      messages: nextMsgs,
+      routineLogs: nextLogs,
+      audits: nextAudits,
+    },
+  };
+}
+
+export function demoSeedScenario(scenario = "FULL_ITGC_SUITE", actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canWrite) {
+    return { ok: false, status: 403, error: "Read-only or unauthorized role cannot seed showcase data" };
+  }
+
+  const normalizedScenario = String(scenario || "FULL_ITGC_SUITE").trim().toUpperCase();
+  if (!SHOWCASE_SCENARIOS.has(normalizedScenario)) {
+    return { ok: false, status: 400, error: `Invalid scenario: ${scenario}` };
+  }
+
+  const { lists } = purgeShowcaseRecordsInStore();
+  const now = new Date().toISOString();
+
+  const buildReq = ({
+    id,
+    formCode,
+    title,
+    status,
+    department,
+    departmentId,
+    requesterName = "ศิริพร บุญมี",
+    requesterEmpCode = "IMH-5012",
+    formData = {},
+    rejectComment = "",
+  }) => ({
+    id,
+    requestNo: id,
+    formCode,
+    title,
+    formTitle: title,
+    requesterId: 101,
+    requesterEmpId: requesterEmpCode,
+    requesterEmpCode,
+    requesterName,
+    department,
+    departmentId,
+    status,
+    createdAt: "2026-12-10T08:30:00.000Z",
+    updatedAt: now,
+    submittedAt: status === "DRAFT" ? null : "2026-12-10T08:30:00.000Z",
+    formData,
+    approvals: buildFourStageApprovals({
+      requestId: id,
+      requesterName,
+      status,
+      rejectComment,
+    }),
+  });
+
+  let seededRequests = [];
+  let seededAssets = [];
+  let seededMessages = [];
+  let seededLogs = [];
+
+  if (normalizedScenario === "FULL_ITGC_SUITE") {
+    seededRequests = [
+      buildReq({
+        id: "REQ-9999-001",
+        formCode: "IMH-IT-001",
+        title: "ขอเปิดบัญชี AD / Email / SmartHealth พนักงานการเงินใหม่",
+        status: "PENDING_HEAD",
+        department: "แผนกฝ่ายการเงิน",
+        departmentId: 5,
+        formData: {
+          requestType: "NEW_USER",
+          firstNameTh: "ศิริพร",
+          lastNameTh: "บุญมี",
+          department: "แผนกฝ่ายการเงิน",
+          services: ["AD_USER", "EMAIL", "WINSPEED"],
+          hardwareType: "PC",
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-002",
+        formCode: "IMH-IT-002",
+        title: "แจ้งซ่อมเครื่องพิมพ์ใบเสร็จห้องแลบ (AST-DEMO-02)",
+        status: "PENDING_IT",
+        department: "แผนกห้องปฏิบัติการแลบ",
+        departmentId: 3,
+        formData: {
+          issueCategory: "HARDWARE",
+          assetCode: "AST-DEMO-02",
+          problemDetail: "เครื่องพิมพ์ฉลากบาร์โค้ดไม่ฟีดกระดาษ",
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-003",
+        formCode: "IMH-IT-003",
+        title: "ขอติดตั้งระบบ BI Dashboard วิเคราะห์ต้นทุนจัดซื้อ",
+        status: "IN_PROGRESS",
+        department: "แผนกจัดซื้อ",
+        departmentId: 2,
+        formData: {
+          requestCategory: "SOFTWARE_INSTALL",
+          purposeDetails: "ติดตั้ง Power BI Desktop และเชื่อมต่อ Data Mart",
+          reasons: "ใช้จัดทำรายงานเปรียบเทียบราคาจัดซื้อประจำเดือน",
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-004",
+        formCode: "IMH-IT-004",
+        title: "ส่งมอบ Notebook Dell Latitude สำหรับงานบัญชี",
+        status: "COMPLETED",
+        department: "แผนกบัญชี",
+        departmentId: 8,
+        formData: {
+          actionType: "HANDOVER",
+          items: [{ itemName: "Dell Latitude 5440", serialNo: "SN-DEMO-01", condition: "ปกติ" }],
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-005",
+        formCode: "IMH-IT-005",
+        title: "ขอ Reset Password บัญชี Active Directory (ล็อคชั่วคราว)",
+        status: "PENDING_IT",
+        department: "แผนกฝ่ายบุคคล",
+        departmentId: 4,
+        formData: {
+          targetSystem: ["AD_DOMAIN"],
+          reason: "ป้อนรหัสผ่านผิดเกิน 5 ครั้งหลังเปลี่ยนเครื่อง",
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-006",
+        formCode: "IMH-IT-006",
+        title: "ขออนุมัติทำลาย HDD เสื่อมสภาพตามเกณฑ์ ITGC-01",
+        status: "COMPLETED",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        departmentId: 10,
+        formData: {
+          docNo: "MD-9999-001",
+          serialNo: "SN-DEMO-04",
+          mediaType: "HDD 3.5 SATA",
+          disposalMethod: "PHYSICAL_DESTRUCTION",
+          reason: "HDD เกิด Bad Sector จากเครื่อง Server เก่า",
+        },
+      }),
+      buildReq({
+        id: "REQ-9999-007",
+        formCode: "IMH-IT-007",
+        title: "ขอโอนย้ายข้อมูลผู้ป่วยออก USB ส่วนตัว (ไม่ผ่าน PDPA)",
+        status: "REJECTED",
+        department: "แผนกการตลาด",
+        departmentId: 9,
+        formData: {
+          docNo: "DT-9999-001",
+          sourceSystem: "HIS Reports",
+          destination: "Personal USB Flash Drive",
+        },
+        rejectComment: "ไม่อนุญาตนำข้อมูลออกผ่าน USB ส่วนตัวตามนโยบาย PDPA/ITGC",
+      }),
+      buildReq({
+        id: "REQ-9999-008",
+        formCode: "IMH-IT-008",
+        title: "ตรวจเช็ค PM ประจำไตรมาสเครื่อง Workstation ห้องแลบ",
+        status: "DRAFT",
+        department: "แผนกห้องปฏิบัติการแลบ",
+        departmentId: 3,
+        formData: {
+          pcAssetNo: "AST-DEMO-01",
+          deviceType: "Desktop PC",
+        },
+      }),
+    ];
+    seededAssets = [
+      { id: 9901, assetCode: "AST-DEMO-01", name: "Dell OptiPlex 7020", serialNo: "SN-DEMO-01", department: "แผนกห้องปฏิบัติการแลบ", status: "ACTIVE" },
+      { id: 9902, assetCode: "AST-DEMO-02", name: "Epson TM-T82X Receipt Printer", serialNo: "SN-DEMO-02", department: "แผนกห้องปฏิบัติการแลบ", status: "REPAIRING" },
+      { id: 9903, assetCode: "AST-DEMO-03", name: "Dell Latitude 5440", serialNo: "SN-DEMO-03", department: "แผนกบัญชี", status: "ACTIVE" },
+      { id: 9904, assetCode: "AST-DEMO-04", name: "WD Enterprise HDD 2TB", serialNo: "SN-DEMO-04", department: "ฝ่ายสารสนเทศ (IT)", status: "DISPOSED" },
+    ];
+    seededMessages = [
+      {
+        id: "MSG-9999-01",
+        subject: "สอบถามสิทธิ์เข้าใช้งานระบบบัญชี Winspeed",
+        category: "สิทธิ์การใช้งานระบบ (Access Rights)",
+        senderName: "ศิริพร บุญมี",
+        senderEmpCode: "IMH-5012",
+        department: "แผนกฝ่ายการเงิน",
+        status: "NEW",
+        createdAt: now,
+        updatedAt: now,
+        replies: [{ id: "R-9901", sender: "ศิริพร บุญมี", role: "REQUESTER", text: "ขอตรวจสอบสิทธิ์การออกใบแจ้งหนี้", createdAt: now }],
+      },
+      {
+        id: "MSG-9999-02",
+        subject: "เครื่องพิมพ์ฉลากห้องแลบติดขัด",
+        category: "แจ้งซ่อมอุปกรณ์ (Hardware)",
+        senderName: "สมชาย วัฒนกุล",
+        senderEmpCode: "IMH-4022",
+        department: "แผนกห้องปฏิบัติการแลบ",
+        status: "IN_PROGRESS",
+        createdAt: now,
+        updatedAt: now,
+        replies: [{ id: "R-9902", sender: "ธนกฤต ไอที", role: "IT_OFFICER", text: "กำลังเข้าตรวจสอบหัวพิมพ์", createdAt: now }],
+      },
+      {
+        id: "MSG-9999-03",
+        subject: "ติดตั้ง VPN สำหรับทำงานนอกสถานที่",
+        category: "เครือข่าย / VPN",
+        senderName: "นภา รักงาน",
+        senderEmpCode: "IMH-3011",
+        department: "แผนกฝ่ายบุคคล",
+        status: "RESOLVED",
+        createdAt: now,
+        updatedAt: now,
+        replies: [{ id: "R-9903", sender: "ธนกฤต ไอที", role: "IT_OFFICER", text: "ติดตั้งและทดสอบเชื่อมต่อเรียบร้อย", createdAt: now }],
+      },
+    ];
+    seededLogs = [
+      {
+        id: 9901,
+        formCode: "F-COM-001",
+        logDate: "2026-12-16",
+        logTime: "08:30",
+        itemName: "ตรวจห้อง Server ประจำวัน [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "ธนกฤต ไอที",
+        remark: "[DEMO-SHOWCASE] Server, UPS และ Switch ทำงานปกติ",
+        details: { server_status: "ปกติ", switch_status: "ปกติ", cleanliness_status: "สะอาด" },
+        createdAt: now,
+      },
+      {
+        id: 9902,
+        formCode: "F-COM-002",
+        logDate: "2026-12-16",
+        logTime: "09:00",
+        itemName: "อุณหภูมิห้อง Data Center [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "ธนกฤต ไอที",
+        remark: "[DEMO-SHOWCASE] อุณหภูมิ 20.8°C อยู่ในเกณฑ์",
+        details: { temperature_c: "20.8", aircon_status: "ปกติ" },
+        createdAt: now,
+      },
+      {
+        id: 9903,
+        formCode: "F-COM-003",
+        logDate: "2026-12-16",
+        logTime: "01:00",
+        itemName: "HIS Nightly Backup [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "สุรศักดิ์ ดูแลระบบ",
+        remark: "[DEMO-SHOWCASE] Backup เสร็จสมบูรณ์",
+        details: { job_name: "HIS-PROD-NIGHTLY", backup_status: "SUCCESS", file_size_gb: "62.4", storage_path: "192.168.3.20/Backup" },
+        createdAt: now,
+      },
+      {
+        id: 9904,
+        formCode: "F-COM-006",
+        logDate: "2026-12-16",
+        logTime: "10:15",
+        itemName: "ตรวจสอบ Firewall & VPN [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "ธนกฤต ไอที",
+        remark: "[DEMO-SHOWCASE] CPU 18%, Memory 42%, Link ปกติ",
+        details: { cpu_usage_pct: "18", memory_usage_pct: "42", link_status: "ปกติ", vpn_status: "ปกติ" },
+        createdAt: now,
+      },
+      ...seededRequests
+        .filter((r) => r.status !== "DRAFT")
+        .map((r, i) => ({
+          id: 9920 + i,
+          formCode: "F-COM-008",
+          logDate: "2026-12-16",
+          logTime: "10:30",
+          itemName: r.id,
+          department: r.department,
+          status: r.status === "COMPLETED" ? "NORMAL" : "PENDING",
+          operatorName: "ธนกฤต ไอที",
+          remark: `[DEMO-SHOWCASE] Auto-sync ${r.formCode}: ${r.title}`,
+          details: {
+            service_status: r.status === "COMPLETED" ? "เรียบร้อย" : "รอดำเนินการ",
+            issue_description: r.title,
+            solution_description: r.status === "COMPLETED" ? "ดำเนินการเสร็จสิ้น" : "อยู่ระหว่างดำเนินการ",
+          },
+          createdAt: now,
+        })),
+    ];
+  } else if (normalizedScenario === "APPROVAL_BACKLOG") {
+    const deptPairs = [
+      { dept: "แผนกฝ่ายการเงิน", deptId: 5, status: "PENDING_HEAD", formCode: "IMH-IT-001" },
+      { dept: "แผนกห้องปฏิบัติการแลบ", deptId: 3, status: "PENDING_HEAD", formCode: "IMH-IT-002" },
+      { dept: "แผนกบัญชี", deptId: 8, status: "PENDING_IT", formCode: "IMH-IT-003" },
+      { dept: "แผนกการตลาด", deptId: 9, status: "PENDING_IT", formCode: "IMH-IT-004" },
+      { dept: "แผนกจัดซื้อ", deptId: 2, status: "IN_PROGRESS", formCode: "IMH-IT-003" },
+      { dept: "แผนกฝ่ายการเงิน", deptId: 5, status: "IN_PROGRESS", formCode: "IMH-IT-005" },
+    ];
+    seededRequests = deptPairs.map((item, idx) =>
+      buildReq({
+        id: `REQ-9999-00${idx + 1}`,
+        formCode: item.formCode,
+        title: `คำขอค้างพิจารณา #${idx + 1} (${item.dept})`,
+        status: item.status,
+        department: item.dept,
+        departmentId: item.deptId,
+      }),
+    );
+    seededMessages = [
+      {
+        id: "MSG-9999-01",
+        subject: "เร่งรัดการอนุมัติสิทธิ์แผนกการเงิน",
+        category: "สิทธิ์การใช้งานระบบ (Access Rights)",
+        senderName: "ศิริพร บุญมี",
+        senderEmpCode: "IMH-5012",
+        department: "แผนกฝ่ายการเงิน",
+        status: "NEW",
+        createdAt: now,
+        updatedAt: now,
+        replies: [{ id: "R-9911", sender: "ศิริพร บุญมี", role: "REQUESTER", text: "ขอติดตามสถานะคำขอ", createdAt: now }],
+      },
+      {
+        id: "MSG-9999-02",
+        subject: "ติดตามงานติดตั้งโปรแกรมจัดซื้อ",
+        category: "บริการด้านซอฟต์แวร์",
+        senderName: "สมชาย วัฒนกุล",
+        senderEmpCode: "IMH-4022",
+        department: "แผนกจัดซื้อ",
+        status: "IN_PROGRESS",
+        createdAt: now,
+        updatedAt: now,
+        replies: [{ id: "R-9912", sender: "ธนกฤต ไอที", role: "IT_OFFICER", text: "กำลังดำเนินการในคิว", createdAt: now }],
+      },
+    ];
+  } else if (normalizedScenario === "SECURITY_INCIDENT_AUDIT") {
+    seededRequests = [
+      buildReq({
+        id: "REQ-9999-001",
+        formCode: "IMH-IT-005",
+        title: "รีเซ็ตรหัสผ่านเร่งด่วนหลังตรวจพบการล็อคบัญชี VPN",
+        status: "PENDING_IT",
+        department: "แผนกฝ่ายการเงิน",
+        departmentId: 5,
+        formData: { targetSystem: ["VPN", "AD_DOMAIN"], reason: "Suspected failed login attempts" },
+      }),
+      buildReq({
+        id: "REQ-9999-002",
+        formCode: "IMH-IT-006",
+        title: "ทำลายสื่อบันทึกข้อมูล SSD ที่เก็บสำเนาเวชระเบียน",
+        status: "COMPLETED",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        departmentId: 10,
+        formData: { docNo: "MD-9999-001", serialNo: "SN-DEMO-01", disposalMethod: "DEGAUSS_AND_SHRED" },
+      }),
+      buildReq({
+        id: "REQ-9999-003",
+        formCode: "IMH-IT-007",
+        title: "โอนย้ายข้อมูล PDPA ไปยังอุปกรณ์พกพาภายนอก",
+        status: "REJECTED",
+        department: "แผนกการตลาด",
+        departmentId: 9,
+        formData: { docNo: "DT-9999-001", destination: "External HDD", pdpaCheck: false },
+        rejectComment: "ไม่ผ่านการประเมินความปลอดภัย PDPA",
+      }),
+      buildReq({
+        id: "REQ-9999-004",
+        formCode: "IMH-IT-001",
+        title: "ขอเปิดสิทธิ์ VPN สำหรับผู้ตรวจสอบภายนอก (Time-bound)",
+        status: "PENDING_IT",
+        department: "แผนกประมวล",
+        departmentId: 6,
+        formData: { services: ["VPN"], reason: "External Audit Inspection Window" },
+      }),
+      buildReq({
+        id: "REQ-9999-005",
+        formCode: "IMH-IT-008",
+        title: "ตรวจประเมิน Security Patch & Endpoint Compliance",
+        status: "COMPLETED",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        departmentId: 10,
+        formData: { pcAssetNo: "AST-DEMO-02", checkResult: "PASS" },
+      }),
+    ];
+    seededAssets = [
+      { id: 9901, assetCode: "AST-DEMO-01", name: "Encrypted SSD Media Vault", serialNo: "SN-DEMO-01", department: "ฝ่ายสารสนเทศ (IT)", status: "DISPOSED" },
+      { id: 9902, assetCode: "AST-DEMO-02", name: "Security Audit Terminal", serialNo: "SN-DEMO-02", department: "ฝ่ายสารสนเทศ (IT)", status: "ACTIVE" },
+    ];
+    seededLogs = [
+      {
+        id: 9905,
+        formCode: "F-COM-005",
+        logDate: "2026-12-16",
+        logTime: "09:10",
+        itemName: "Endpoint Antivirus Security Scan [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "ABNORMAL",
+        operatorName: "ธนกฤต ไอที",
+        remark: "[DEMO-SHOWCASE] ตรวจพบไฟล์ต้องสงสัย 1 เครื่อง และกักกันเรียบร้อย",
+        details: { itemName: "PC แผนกการเงิน", update_status: "อัปเดตล่าสุด", scan_result: "พบภัยคุกคาม", action_taken: "Quarantined" },
+        createdAt: now,
+      },
+      {
+        id: 9906,
+        formCode: "F-COM-006",
+        logDate: "2026-12-16",
+        logTime: "09:30",
+        itemName: "Firewall Intrusion Check [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "สุรศักดิ์ ดูแลระบบ",
+        remark: "[DEMO-SHOWCASE] ตรวจสอบ VPN & Intrusion Prevention ปกติ",
+        details: { cpu_usage_pct: "24", memory_usage_pct: "51", link_status: "ปกติ", vpn_status: "ปกติ" },
+        createdAt: now,
+      },
+      {
+        id: 9907,
+        formCode: "F-COM-007",
+        logDate: "2026-12-16",
+        logTime: "10:00",
+        itemName: "Firewall 90-Day Log Archive [Showcase]",
+        department: "ฝ่ายสารสนเทศ (IT)",
+        status: "NORMAL",
+        operatorName: "สุรศักดิ์ ดูแลระบบ",
+        remark: "[DEMO-SHOWCASE] สำรอง Traffic Log ตาม พ.ร.บ.คอมพิวเตอร์",
+        details: { log_range: "2026-12-01 ถึง 2026-12-16", exported_file_name: "fw_audit_9999.tar.gz", storage_path: "/Archive/Log_Firewall_90days" },
+        createdAt: now,
+      },
+    ];
+  }
+
+  writeStore(KEYS.REQUESTS, [...seededRequests, ...lists.requests]);
+  writeStore(KEYS.ASSETS, [...seededAssets, ...lists.assets]);
+  writeStore(KEYS.MESSAGES, [...seededMessages, ...lists.messages]);
+  writeStore(KEYS.ROUTINE_LOGS, [...seededLogs, ...lists.routineLogs]);
+
+  appendDemoAuditTrail({
+    actionType: "DEMO_SEED",
+    actor: access.actor,
+    details: {
+      scenario: normalizedScenario,
+      seeded: {
+        requests: seededRequests.length,
+        assets: seededAssets.length,
+        messages: seededMessages.length,
+        routineLogs: seededLogs.length,
+      },
+    },
+  });
+
+  const overviewRes = demoGetAdminOverview(access.actor);
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      scenario: normalizedScenario,
+      seeded: {
+        requests: seededRequests.length,
+        assets: seededAssets.length,
+        messages: seededMessages.length,
+        routineLogs: seededLogs.length,
+      },
+      requestIds: seededRequests.map((r) => r.id),
+      overview: overviewRes.data,
+    },
+  };
+}
+
+export function demoResetScenario(actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canWrite) {
+    return { ok: false, status: 403, error: "Read-only or unauthorized role cannot reset showcase data" };
+  }
+
+  const { removed } = purgeShowcaseRecordsInStore();
+
+  appendDemoAuditTrail({
+    actionType: "DEMO_RESET",
+    actor: access.actor,
+    details: { removed },
+  });
+
+  const overviewRes = demoGetAdminOverview(access.actor);
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      removed,
+      overview: overviewRes.data,
+    },
+  };
+}
+
+export function demoAdvanceRequest(id, payload = {}, actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canWrite) {
+    return { ok: false, status: 403, error: "Read-only or unauthorized role cannot advance requests" };
+  }
+
+  const list = readStore(KEYS.REQUESTS, DEMO_INITIAL_REQUESTS);
+  const idx = list.findIndex((r) => r.id === id);
+  if (idx < 0) {
+    return { ok: false, status: 404, error: `Request ${id} not found` };
+  }
+
+  const req = { ...list[idx] };
+  const status = String(req.status || "").toUpperCase();
+  if (["DRAFT", "COMPLETED", "REJECTED"].includes(status)) {
+    return { ok: false, status: 400, error: `Request ${id} in status ${status} cannot be advanced` };
+  }
+
+  const completeImmediately = Boolean(payload?.completeImmediately);
+  let stepName = "IT_ACTION";
+  let nextStatus = "COMPLETED";
+
+  if (status === "PENDING_HEAD") {
+    if (access.roleCode === "IT_OFFICER") {
+      return { ok: false, status: 403, error: "IT_OFFICER cannot approve PENDING_HEAD requests" };
+    }
+    stepName = "DEPT_HEAD";
+    nextStatus = completeImmediately ? "COMPLETED" : "PENDING_IT";
+  } else if (status === "PENDING_IT") {
+    stepName = "IT_ACTION";
+    nextStatus = completeImmediately ? "COMPLETED" : "IN_PROGRESS";
+  } else if (status === "IN_PROGRESS") {
+    stepName = access.roleCode === "IT_OFFICER" ? "IT_ACTION" : "EXECUTIVE";
+    nextStatus = "COMPLETED";
+  }
+
+  const now = new Date().toISOString();
+  const sigHash = createDemoSignatureHash(`${id}:${stepName}:${access.empCode}:${now}`);
+  const comment = String(payload?.comments || payload?.comment || "").trim() || "อนุมัติและดำเนินการตามขั้นตอน";
+
+  const approvals = Array.isArray(req.approvals) ? [...req.approvals] : [];
+  const stepIdx = approvals.findIndex((s) => s.stepName === stepName);
+  const updatedStep = {
+    stepOrder: stepIdx >= 0 ? approvals[stepIdx].stepOrder : approvals.length + 1,
+    stepName,
+    roleCode: access.roleCode,
+    status: "APPROVED",
+    approverName: access.empName,
+    approverPosition: access.position,
+    approverRole: access.roleCode,
+    decisionTimestamp: now,
+    actedAt: now,
+    digitalSignatureHash: sigHash,
+    comments: comment,
+  };
+
+  if (stepIdx >= 0) {
+    approvals[stepIdx] = updatedStep;
+  } else {
+    approvals.push(updatedStep);
+  }
+
+  const nextStepName =
+    nextStatus === "PENDING_IT"
+      ? "IT_ACTION"
+      : nextStatus === "IN_PROGRESS"
+        ? "EXECUTIVE"
+        : null;
+  if (nextStepName) {
+    const nextIdx = approvals.findIndex((s) => s.stepName === nextStepName);
+    if (nextIdx >= 0 && approvals[nextIdx].status === "WAITING") {
+      approvals[nextIdx] = { ...approvals[nextIdx], status: "PENDING" };
+    }
+  }
+
+  const updatedReq = {
+    ...req,
+    status: nextStatus,
+    approvals,
+    updatedAt: now,
+  };
+  list[idx] = updatedReq;
+  writeStore(KEYS.REQUESTS, list);
+
+  appendDemoAuditTrail({
+    requestId: updatedReq.id,
+    formCode: updatedReq.formCode,
+    requestTitle: updatedReq.title,
+    requestStatus: updatedReq.status,
+    actionType: "APPROVE",
+    actor: access.actor,
+    details: {
+      previousStatus: status,
+      newStatus: nextStatus,
+      stepName,
+      digitalSignatureHash: sigHash,
+      comments: comment,
+    },
+  });
+
+  return { ok: true, status: 200, data: updatedReq };
+}
+
+export function demoBulkTriageRequests(payload = {}, actorOverride = null) {
+  const access = getDemoActorAccess(actorOverride);
+  if (!access.ok) return access;
+  if (!access.canWrite) {
+    return { ok: false, status: 403, error: "Read-only or unauthorized role cannot perform bulk triage" };
+  }
+
+  const requestIds = Array.isArray(payload.requestIds) ? payload.requestIds : [];
+  const action = String(payload.action || "").trim().toUpperCase();
+  const comment =
+    payload.comment !== undefined && payload.comment !== null
+      ? String(payload.comment).trim()
+      : "";
+  const completeImmediately = Boolean(payload.completeImmediately);
+
+  if (requestIds.length === 0 || requestIds.length > 50) {
+    return { ok: false, status: 400, error: "requestIds must contain between 1 and 50 IDs" };
+  }
+  if (!["APPROVE", "REJECT"].includes(action)) {
+    return { ok: false, status: 400, error: "action must be APPROVE or REJECT" };
+  }
+  if (action === "REJECT" && !comment) {
+    return { ok: false, status: 400, error: "comment is required when action is REJECT" };
+  }
+
+  const results = [];
+  for (const id of requestIds) {
+    if (action === "APPROVE") {
+      const listBefore = readStore(KEYS.REQUESTS, DEMO_INITIAL_REQUESTS);
+      const targetBefore = listBefore.find((r) => r.id === id);
+      const prevStatus = targetBefore?.status || null;
+      const res = demoAdvanceRequest(
+        id,
+        { completeImmediately, comments: comment || "อนุมัติแบบกลุ่ม (Bulk Triage)" },
+        access.actor,
+      );
+      if (res.ok) {
+        results.push({
+          id,
+          ok: true,
+          previousStatus: prevStatus,
+          newStatus: res.data.status,
+        });
+      } else {
+        results.push({ id, ok: false, error: res.error });
+      }
+    } else {
+      const list = readStore(KEYS.REQUESTS, DEMO_INITIAL_REQUESTS);
+      const idx = list.findIndex((r) => r.id === id);
+      if (idx < 0) {
+        results.push({ id, ok: false, error: `Request ${id} not found` });
+        continue;
+      }
+      const req = list[idx];
+      const currentStatus = String(req.status || "").toUpperCase();
+      if (["DRAFT", "COMPLETED", "REJECTED"].includes(currentStatus)) {
+        results.push({ id, ok: false, error: `Request ${id} in status ${req.status} cannot be rejected` });
+        continue;
+      }
+      if (access.roleCode === "IT_OFFICER" && currentStatus === "PENDING_HEAD") {
+        results.push({ id, ok: false, error: "IT_OFFICER cannot reject PENDING_HEAD requests" });
+        continue;
+      }
+      const prevStatus = req.status;
+      const now = new Date().toISOString();
+      const stepName =
+        prevStatus === "PENDING_HEAD"
+          ? "DEPT_HEAD"
+          : prevStatus === "PENDING_IT"
+            ? "IT_ACTION"
+            : "EXECUTIVE";
+      const sigHash = createDemoSignatureHash(`${id}:REJECT:${access.empCode}:${now}`);
+      const approvals = Array.isArray(req.approvals) ? [...req.approvals] : [];
+      const sIdx = approvals.findIndex((s) => s.stepName === stepName);
+      const rejectEntry = {
+        stepOrder: sIdx >= 0 ? approvals[sIdx].stepOrder : approvals.length + 1,
+        stepName,
+        roleCode: access.roleCode,
+        status: "REJECTED",
+        approverName: access.empName,
+        approverPosition: access.position,
+        approverRole: access.roleCode,
+        decisionTimestamp: now,
+        actedAt: now,
+        digitalSignatureHash: sigHash,
+        comments: comment,
+      };
+      if (sIdx >= 0) approvals[sIdx] = rejectEntry;
+      else approvals.push(rejectEntry);
+
+      const updatedReq = {
+        ...req,
+        status: "REJECTED",
+        rejectionReason: comment,
+        approvals,
+        updatedAt: now,
+      };
+      list[idx] = updatedReq;
+      writeStore(KEYS.REQUESTS, list);
+
+      appendDemoAuditTrail({
+        requestId: updatedReq.id,
+        formCode: updatedReq.formCode,
+        requestTitle: updatedReq.title,
+        requestStatus: "REJECTED",
+        actionType: "REJECT",
+        actor: access.actor,
+        details: { previousStatus: prevStatus, newStatus: "REJECTED", comments: comment },
+      });
+
+      results.push({
+        id,
+        ok: true,
+        previousStatus: prevStatus,
+        newStatus: "REJECTED",
+      });
+    }
+  }
+
+  const succeededCount = results.filter((r) => r.ok).length;
+  const failedCount = results.length - succeededCount;
+
+  appendDemoAuditTrail({
+    actionType: "ADMIN_BULK_TRIAGE",
+    actor: access.actor,
+    details: {
+      action,
+      totalRequested: requestIds.length,
+      succeededCount,
+      failedCount,
+      comment,
+    },
+  });
+
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      action,
+      totalRequested: requestIds.length,
+      succeededCount,
+      failedCount,
+      results,
+    },
+  };
 }

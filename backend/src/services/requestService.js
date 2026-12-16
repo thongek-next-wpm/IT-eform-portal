@@ -848,7 +848,7 @@ async function applyStepDecisionToWorkflow(
   return signatureHash;
 }
 
-async function approveRequest(id, payload = {}, actorContext = {}, meta = {}) {
+async function approveRequest(id, payload = {}, actorContext = {}, meta = {}, options = {}) {
   let actorEmpForLog = null;
   const result = await withTransaction(async (conn) => {
     const existing = await requestRepo.findRequestById(id, conn);
@@ -877,11 +877,15 @@ async function approveRequest(id, payload = {}, actorContext = {}, meta = {}) {
         !headStep || headStep.status === APPROVAL_STATUSES.PENDING,
       );
     }
-    const { nextStatus, stepName } = resolveApprovalTransition(
-      actingRole,
-      existing.current_status,
-      { ...payload, allowPendingDeptHeadStep },
-    );
+    const override = options?.transitionOverride;
+    const { nextStatus, stepName } =
+      override && override.nextStatus && override.stepName
+        ? { nextStatus: override.nextStatus, stepName: override.stepName }
+        : resolveApprovalTransition(
+            actingRole,
+            existing.current_status,
+            { ...payload, allowPendingDeptHeadStep },
+          );
 
     const handler = getFormHandler(existing.form_code);
     if (payload.formData && handler) {

@@ -14,6 +14,9 @@ const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ServiceCatalogPage = lazy(() => import("./pages/ServiceCatalogPage"));
 const FormDetailPage = lazy(() => import("./pages/FormDetailPage"));
 const PermissionsPage = lazy(() => import("./pages/PermissionsPage"));
+const AdminShowcasePage = lazy(() => import("./pages/AdminShowcasePage"));
+const AuditTrackerPage = lazy(() => import("./pages/AuditTrackerPage"));
+const RoutineLogsPage = lazy(() => import("./pages/RoutineLogsPage"));
 const ITChatPage = lazy(() => import("./pages/ITChatPage"));
 const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -77,9 +80,16 @@ const getInitialUrlState = () => {
     }
     if (
       tabParam &&
-      ["dashboard", "catalog", "inbox", "approvals", "permissions"].includes(
-        tabParam,
-      )
+      [
+        "dashboard",
+        "catalog",
+        "inbox",
+        "approvals",
+        "permissions",
+        "admin_showcase",
+        "audit_tracker",
+        "routine_logs",
+      ].includes(tabParam)
     ) {
       return { tab: tabParam, reqId: null, formCode: null };
     }
@@ -102,11 +112,28 @@ export default function App() {
   const initialUrlState = useMemo(() => getInitialUrlState(), []);
   const [activeTab, setActiveTab] = useState(() => initialUrlState.tab);
   const activeRole = currentUser?.roleCode || currentUser?.role || "REQUESTER";
+  const upperRole = String(activeRole).trim().toUpperCase();
   const canUseItTools = isItDepartmentUser(currentUser);
   const canManageUsers = Array.isArray(currentUser?.permissions)
     ? currentUser.permissions.includes("manage_users")
     : canManageUsersRole(activeRole);
   const canApproveRequests = isApproverRole(activeRole);
+  const canViewAdminShowcase = [
+    "ADMIN",
+    "IT_MANAGER",
+    "IT_HEAD",
+    "IT_OFFICER",
+    "EXECUTIVE",
+    "AUDIT",
+  ].includes(upperRole);
+  const canViewAuditTracker = [
+    "AUDIT",
+    "IT_OFFICER",
+    "IT_HEAD",
+    "IT_MANAGER",
+    "EXECUTIVE",
+    "ADMIN",
+  ].includes(upperRole);
   const [requests, setRequests] = useState([]);
   const [messages, setMessages] = useState([]);
   const [hrEmployees, setHrEmployees] = useState([]);
@@ -962,7 +989,10 @@ export default function App() {
 
   const effectiveTab =
     (!canManageUsers && activeTab === "permissions") ||
-    (!canApproveRequests && activeTab === "approvals")
+    (!canApproveRequests && activeTab === "approvals") ||
+    (!canViewAdminShowcase && activeTab === "admin_showcase") ||
+    (!canViewAuditTracker && activeTab === "audit_tracker") ||
+    (!canUseItTools && activeTab === "routine_logs")
       ? "dashboard"
       : activeTab;
 
@@ -999,11 +1029,16 @@ export default function App() {
           canUseItTools={canUseItTools}
           canManageUsers={canManageUsers}
           canApproveRequests={canApproveRequests}
+          canViewAdminShowcase={canViewAdminShowcase}
+          canViewAuditTracker={canViewAuditTracker}
           pendingApprovalCount={pendingApprovalCount}
           onSelectTab={(tab) => {
             if (
               (!canManageUsers && tab === "permissions") ||
-              (!canApproveRequests && tab === "approvals")
+              (!canApproveRequests && tab === "approvals") ||
+              (!canViewAdminShowcase && tab === "admin_showcase") ||
+              (!canViewAuditTracker && tab === "audit_tracker") ||
+              (!canUseItTools && tab === "routine_logs")
             ) {
               handleSelectTab("dashboard");
               setIsMobileMenuOpen(false);
@@ -1074,10 +1109,35 @@ export default function App() {
               />
             )}
 
+            {canViewAdminShowcase && effectiveTab === "admin_showcase" && (
+              <AdminShowcasePage
+                currentUser={currentUser}
+                requests={requests}
+                onDataChanged={() => reloadData()}
+                onViewRequest={handleViewRequest}
+                onShowToast={showToast}
+              />
+            )}
+
+            {canUseItTools && effectiveTab === "routine_logs" && (
+              <RoutineLogsPage
+                currentUser={currentUser}
+                onShowToast={showToast}
+              />
+            )}
+
+            {canViewAuditTracker && effectiveTab === "audit_tracker" && (
+              <AuditTrackerPage
+                requests={requests}
+                onViewRequest={handleViewRequest}
+              />
+            )}
+
             {effectiveTab === "form_detail" && (
               <FormDetailPage
                 request={currentRequest}
                 newFormCode={selectedFormCode}
+                readOnly={upperRole === "AUDIT"}
                 currentUser={currentUser}
                 currentRole={activeRole}
                 onBack={() => handleSelectTab("dashboard")}

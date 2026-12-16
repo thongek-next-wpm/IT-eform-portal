@@ -7,6 +7,7 @@ const masterRoutes = require('./masterRoutes');
 const assetRoutes = require('./assetRoutes');
 const requestRoutes = require('./requestRoutes');
 const auditRoutes = require('./auditRoutes');
+const adminRoutes = require('./adminRoutes');
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.use('/', masterRoutes);
 router.use('/assets', assetRoutes);
 router.use('/requests', requestRoutes);
 router.use('/audit-trails', auditRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;

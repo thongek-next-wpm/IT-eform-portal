@@ -7,6 +7,9 @@ import {
   ChevronDown,
   ClipboardCheck,
   Users,
+  Activity,
+  ClipboardList,
+  FileSearch,
 } from 'lucide-react';
 import { FORM_CATALOG, HOSPITAL_INFO, formatFormCode } from '../../data/masterData';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -38,6 +41,8 @@ export default function Sidebar({
   canUseItTools = false,
   canManageUsers = false,
   canApproveRequests = false,
+  canViewAdminShowcase = false,
+  canViewAuditTracker = false,
   isMobileOpen = false,
   onCloseMobile,
 }) {
@@ -272,29 +277,98 @@ export default function Sidebar({
             </div>
           )}
 
-          {canManageUsers && (
+          {(canViewAdminShowcase || canUseItTools || canViewAuditTracker || canManageUsers) && (
             <div className="space-y-1 pt-2 border-t border-slate-100">
               <p className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
                 {t('nav.itAndAdmin')}
               </p>
-              <button
-                type="button"
-                onClick={() => handleSelectTab('permissions')}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap cursor-pointer border ${
-                  activeTab === 'permissions'
-                    ? 'bg-pink-50 text-pink-900 font-bold border-pink-200 shadow-2xs'
-                    : 'text-slate-700 border-transparent hover:bg-pink-50/60 hover:text-pink-900 hover:border-pink-200/70'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 truncate">
-                  <Users
-                    className={`w-4 h-4 shrink-0 ${
-                      activeTab === 'permissions' ? 'text-pink-600' : 'text-pink-500'
-                    }`}
-                  />
-                  <span className="truncate">{t('nav.permissions')}</span>
-                </div>
-              </button>
+
+              {canViewAdminShowcase && (
+                <button
+                  type="button"
+                  data-testid="nav-admin-showcase"
+                  onClick={() => handleSelectTab('admin_showcase')}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap cursor-pointer border ${
+                    activeTab === 'admin_showcase'
+                      ? 'bg-purple-50 text-purple-900 font-bold border-purple-200 shadow-2xs'
+                      : 'text-slate-700 border-transparent hover:bg-purple-50/60 hover:text-purple-900 hover:border-purple-200/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 truncate">
+                    <Activity
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'admin_showcase' ? 'text-purple-600' : 'text-purple-500'
+                      }`}
+                    />
+                    <span className="truncate">{t('nav.adminShowcase')}</span>
+                  </div>
+                </button>
+              )}
+
+              {canUseItTools && (
+                <button
+                  type="button"
+                  data-testid="nav-routine-logs"
+                  onClick={() => handleSelectTab('routine_logs')}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap cursor-pointer border ${
+                    activeTab === 'routine_logs'
+                      ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200 shadow-2xs'
+                      : 'text-slate-700 border-transparent hover:bg-emerald-50/60 hover:text-emerald-900 hover:border-emerald-200/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 truncate">
+                    <ClipboardList
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'routine_logs' ? 'text-emerald-600' : 'text-emerald-500'
+                      }`}
+                    />
+                    <span className="truncate">{t('nav.routineLogs')}</span>
+                  </div>
+                </button>
+              )}
+
+              {canViewAuditTracker && (
+                <button
+                  type="button"
+                  data-testid="nav-audit-tracker"
+                  onClick={() => handleSelectTab('audit_tracker')}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap cursor-pointer border ${
+                    activeTab === 'audit_tracker'
+                      ? 'bg-teal-50 text-teal-900 font-bold border-teal-200 shadow-2xs'
+                      : 'text-slate-700 border-transparent hover:bg-teal-50/60 hover:text-teal-900 hover:border-teal-200/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 truncate">
+                    <FileSearch
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'audit_tracker' ? 'text-teal-600' : 'text-teal-500'
+                      }`}
+                    />
+                    <span className="truncate">{t('nav.auditTracker')}</span>
+                  </div>
+                </button>
+              )}
+
+              {canManageUsers && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('permissions')}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap cursor-pointer border ${
+                    activeTab === 'permissions'
+                      ? 'bg-pink-50 text-pink-900 font-bold border-pink-200 shadow-2xs'
+                      : 'text-slate-700 border-transparent hover:bg-pink-50/60 hover:text-pink-900 hover:border-pink-200/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 truncate">
+                    <Users
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'permissions' ? 'text-pink-600' : 'text-pink-500'
+                      }`}
+                    />
+                    <span className="truncate">{t('nav.permissions')}</span>
+                  </div>
+                </button>
+              )}
             </div>
           )}
         </div>
